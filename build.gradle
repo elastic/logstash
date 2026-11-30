@@ -915,8 +915,10 @@ class JDKDetails {
         }
         println "Retrieving JDK location URL from Elastic catalog..."
         def catalogMetadataUrl = URI.create(url).toURL()
-        int maxAttempts = 5
-        long retryDelayMillis = 3000
+        int maxAttempts = 6
+        // Back off exponentially (5s, 10s, 20s, 40s, 80s) so a catalog outage of a few minutes is covered
+        long initialRetryDelayMillis = 5000
+        def retryDelayMillis = { int failedAttempt -> initialRetryDelayMillis << (failedAttempt - 1) }
         int connectTimeoutMillis = 15000
         int readTimeoutMillis = 60000
         int lastResponseCode = -1
@@ -953,9 +955,10 @@ class JDKDetails {
                     statusMessage += ": ${lastErrorBody.take(200)}"
                 }
                 if (attempt < maxAttempts) {
-                    println "Attempt ${attempt} of ${maxAttempts} failed with HTTP ${statusMessage}. Retrying..."
+                    long delayMillis = retryDelayMillis(attempt)
+                    println "Attempt ${attempt} of ${maxAttempts} failed with HTTP ${statusMessage}. Retrying in ${delayMillis / 1000}s..."
                     try {
-                        Thread.sleep(retryDelayMillis)
+                        Thread.sleep(delayMillis)
                     } catch (InterruptedException interruptedException) {
                         Thread.currentThread().interrupt()
                         throw new GradleException("Interrupted while retrying Elastic JVM catalog metadata request", interruptedException)
@@ -967,9 +970,10 @@ class JDKDetails {
                 lastResponseMessage = null
                 lastErrorBody = null
                 if (attempt < maxAttempts) {
-                    println "Attempt ${attempt} of ${maxAttempts} failed: ${e.message}. Retrying..."
+                    long delayMillis = retryDelayMillis(attempt)
+                    println "Attempt ${attempt} of ${maxAttempts} failed: ${e.message}. Retrying in ${delayMillis / 1000}s..."
                     try {
-                        Thread.sleep(retryDelayMillis)
+                        Thread.sleep(delayMillis)
                     } catch (InterruptedException interruptedException) {
                         Thread.currentThread().interrupt()
                         throw new GradleException("Interrupted while retrying Elastic JVM catalog metadata request", interruptedException)
