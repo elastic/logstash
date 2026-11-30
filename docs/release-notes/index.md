@@ -35,7 +35,7 @@ To check for security updates, go to [Security announcements for the Elastic sta
 
 * Update bundled Ruby gems, including `json` 2.21.2, `faraday` 2.15.1, `net-http` 0.10.0, `rubyzip` 3.7.0 and `sequel` 5.109.0 [#19698](https://github.com/elastic/logstash/pull/19698) [#19752](https://github.com/elastic/logstash/pull/19752)
 
-### Updates to documentations [logstash-9.6.0-documentations]
+### Updates to documentation [logstash-9.6.0-documentations]
 
 * Document that Cloud ID cannot be used for Elastic Cloud Hosted deployments protected by an AWS PrivateLink VPC filter, and how to connect with the private Elasticsearch endpoint instead [#19462](https://github.com/elastic/logstash/pull/19462)
 * Add failure store information to the data resiliency section [#18595](https://github.com/elastic/logstash/pull/18595)
