@@ -21,6 +21,43 @@ To check for security updates, go to [Security announcements for the Elastic sta
 % ### Fixes [logstash-next-fixes]
 % *
 
+## 9.6.0 [logstash-9.6.0-release-notes]
+
+### Features and enhancements [logstash-9.6.0-features-enhancements]
+
+* Log whether the JVM uses compressed ordinary object pointers (compressed oops), together with the maximum heap size, at startup [#19267](https://github.com/elastic/logstash/pull/19267)
+
+### Fixes [logstash-9.6.0-fixes]
+
+* Detect `input` and `output` blocks when the opening brace is on a new line or preceded by a tab, preventing an unintended default `stdin` input or `stdout` output from being added. A warning is now logged when defaults are added [#19268](https://github.com/elastic/logstash/pull/19268)
+
+### Updates to dependencies [logstash-9.6.0-dependencies]
+
+* Update bundled Ruby gems, including `json` 2.21.2, `faraday` 2.15.1, `net-http` 0.10.0, `rubyzip` 3.7.0 and `sequel` 5.109.0 [#19698](https://github.com/elastic/logstash/pull/19698) [#19752](https://github.com/elastic/logstash/pull/19752)
+
+### Updates to documentation [logstash-9.6.0-documentations]
+
+* Document that Cloud ID cannot be used for Elastic Cloud Hosted deployments protected by an AWS PrivateLink VPC filter, and how to connect with the private Elasticsearch endpoint instead [#19462](https://github.com/elastic/logstash/pull/19462)
+* Add failure store information to the data resiliency section [#18595](https://github.com/elastic/logstash/pull/18595)
+
+### Plugins [logstash-plugin-9.6.0-changes]
+
+**Elastic_integration Filter - 9.6.1**
+
+* Sync up with Elasticsearch 9.6 branch to pull latest dependencies [#541](https://github.com/elastic/logstash-filter-elastic_integration/pull/541)
+* Embeds Ingest Node components from Elasticsearch 9.6 [#517](https://github.com/elastic/logstash-filter-elastic_integration/pull/517)
+
+**Http Input - 4.3.0**
+
+* Add `response_content` setting to customize the response body, and honor a `Content-Type` set in `response_headers` [#247](https://github.com/logstash-plugins/logstash-input-http/pull/247)
+
+**Snmp Integration - 4.5.0**
+
+* Add `map_enum_values` option to replace integer values that have a MIB named-number (enum) definition with their textual name [#99](https://github.com/logstash-plugins/logstash-integration-snmp/pull/99)
+* Add `split_tables` option to emit one event per `tables` row instead of a single aggregated event [#100](https://github.com/logstash-plugins/logstash-integration-snmp/pull/100)
+* Fix that avoids random null fields on table read [#98](https://github.com/logstash-plugins/logstash-integration-snmp/pull/98)
+* Expose `max_repetitions` config option to the SNMP input plugin, allowing users to control the max-repetitions field in GETBULK PDUs used by walk and table operations [#97](https://github.com/logstash-plugins/logstash-integration-snmp/pull/97)
+
 ## 9.5.7 [logstash-9.5.7-release-notes]
 
 ::::{important}
