@@ -43,7 +43,7 @@ Any unexpected HTTP error during discovery fails the step, so cleanup never runs
 
 ## Operational notes
 
-BC projects use a separate Snyk target from release and snapshot scans, so the [stale-project cleanup](snyk_cleanup_stale_projects_pipeline.md) does not touch them. Because already scanned build ids are skipped, a frequent schedule only does work when a new BC or respin appears.
+BC projects use a separate Snyk target from release and snapshot scans, so the stale-project cleanup in the [artifact Snyk scan pipeline](logstash_artifact_scan_pipeline.md) does not touch them. Because already scanned build ids are skipped, a frequent schedule only does work when a new BC or respin appears.
 
 ## Sources
 

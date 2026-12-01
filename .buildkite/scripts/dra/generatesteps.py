@@ -1,3 +1,4 @@
+import copy
 import os
 import sys
 
@@ -14,6 +15,20 @@ def to_bk_key_friendly_string(key):
     mapping_table = str.maketrans({'.': '_'})
 
     return key.translate(mapping_table)
+
+# Build and ship steps talk to external services (docker.elastic.co, GCS, JDK catalog).
+# Retry them to absorb transient network timeouts.
+AUTOMATIC_RETRY = {"automatic": [{"exit_status": "*", "limit": 2}]}
+
+def with_automatic_retry(steps):
+    """
+    Add the automatic retry policy to every step in the list and return the list.
+    """
+
+    for step in steps:
+        step["retry"] = copy.deepcopy(AUTOMATIC_RETRY)
+
+    return steps
 
 def package_x86_step(branch, workflow_type):
     step = f'''
@@ -182,6 +197,7 @@ def dra_prep_step(branch, workflow_type, depends_on, stack_version, dra_upload):
 def dra_annotate_step(workflow_type, depends_on):
     step = f'''
 - label: ":memo: Annotate DRA summary / {workflow_type.upper()}"
+  key: "logstash_dra_annotate"
   depends_on: "{depends_on}"
   command: ".buildkite/scripts/dra/dra-annotate.sh {workflow_type}"
   agents:
@@ -206,6 +222,24 @@ def dra_trigger_step(workflow_type, stack_version, depends_on):
 '''
     return step
 
+def delete_build_artifacts(depends_on):
+    step = f'''
+- label: ":wastebasket: Delete build artifacts"
+  key: "delete_build_artifacts"
+  depends_on: "{depends_on}"
+  command: "true"
+  plugins:
+    - elastic/vault-secrets#v0.1.1:
+        path: "kv/ci-shared/manage-buildkite-artifacts/delete"
+        field: "token"
+        env_var: "BUILDKITE_API_TOKEN"
+    - elastic/delete-build-artifacts#v0.1.0:
+        continue-on-error: true
+  agents:
+    provider: k8s
+'''
+    return step
+
 def get_base_version():
     with open("versions.yml") as f:
         for line in f:
@@ -220,7 +254,7 @@ def build_steps_to_yaml(branch, workflow_type):
     steps.extend(yaml.safe_load(package_x86_docker_step(branch, workflow_type)))
     steps.extend(yaml.safe_load(package_aarch64_docker_step(branch, workflow_type)))
 
-    return steps
+    return with_automatic_retry(steps)
 
 if __name__ == "__main__":
     try:
@@ -276,10 +310,13 @@ if __name__ == "__main__":
             structure["steps"].extend(
                 yaml.safe_load(dra_annotate_step(workflow_type, depends_on="logstash_dra_trigger")),
             )
+            structure["steps"].extend(
+                yaml.safe_load(delete_build_artifacts(depends_on="logstash_dra_annotate")),
+            )
 
         # Once published, do the same for observabilitySRE image
         structure["steps"].extend(
-            yaml.safe_load(ship_observability_sre_image_steps(branch, workflow_type)),
+            with_automatic_retry(yaml.safe_load(ship_observability_sre_image_steps(branch, workflow_type))),
         )
 
     print(YAML_HEADER + yaml.dump(structure, Dumper=yaml.Dumper, sort_keys=False))
