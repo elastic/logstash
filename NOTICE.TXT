@@ -722,7 +722,7 @@ Notice for: aws-eventstream-1.4.1
    limitations under the License.
 
 ==========
-Notice for: aws-partitions-1.1309.0
+Notice for: aws-partitions-1.1315.0
 ----------
 
 
@@ -929,7 +929,7 @@ Notice for: aws-partitions-1.1309.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-cloudfront-1.170.0
+Notice for: aws-sdk-cloudfront-1.172.0
 ----------
 
 
@@ -1136,7 +1136,7 @@ Notice for: aws-sdk-cloudfront-1.170.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-cloudwatch-1.162.0
+Notice for: aws-sdk-cloudwatch-1.163.0
 ----------
 
 
@@ -1343,7 +1343,7 @@ Notice for: aws-sdk-cloudwatch-1.162.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-core-3.271.0
+Notice for: aws-sdk-core-3.273.0
 ----------
 
 
@@ -1964,7 +1964,7 @@ Notice for: aws-sdk-resourcegroups-1.114.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-s3-1.245.0
+Notice for: aws-sdk-s3-1.246.0
 ----------
 
 
@@ -12133,7 +12133,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==========
-Notice for: puma-8.0.4
+Notice for: puma-8.0.5
 ----------
 
 Some code copyright (c) 2005, Zed Shaw
@@ -12221,7 +12221,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 ==========
-Notice for: rack-3.1.23
+Notice for: rack-3.1.24
 ----------
 
 The MIT License (MIT)
