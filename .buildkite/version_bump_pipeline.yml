@@ -19,20 +19,49 @@ notify:
         ${BUILDKITE_BUILD_URL}
     if: build.state == "blocked"
 
+# Trigger parameters (set by the central version bump orchestrator):
+#   NEW_VERSION  version to bump to (e.g. 9.5.9 for a patch, 9.6.0 for a minor)
+#   BRANCH       major.minor release branch (e.g. 9.5)
+#   WORKFLOW     patch | minor
+# Optional, patch only:
+#   AUTO_MERGE   "false" restores the manual flow: the bump PR is left for a
+#                human to review and merge, DRA builds are not triggered, and
+#                the pipeline blocks before fetching artifacts.
+#   DRY_RUN      "true" checks everything without opening, approving or merging
+#                a PR and without triggering DRA builds.
+
 steps:
+  - label: "Validate trigger parameters"
+    key: validate-params
+    command: |
+      set -euo pipefail
+      : "$${NEW_VERSION:?NEW_VERSION must be set}"
+      : "$${BRANCH:?BRANCH must be set}"
+      : "$${WORKFLOW:?WORKFLOW must be set}"
+      if ! [[ "$${NEW_VERSION}" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$$ ]]; then
+        echo "NEW_VERSION ($${NEW_VERSION}) must be X.Y.Z"; exit 1
+      fi
+      if [[ "$${BASH_REMATCH[1]}.$${BASH_REMATCH[2]}" != "$${BRANCH}" ]]; then
+        echo "BRANCH ($${BRANCH}) does not match NEW_VERSION ($${NEW_VERSION})"; exit 1
+      fi
+      case "$${WORKFLOW}" in
+        patch) [[ "$${BASH_REMATCH[3]}" != "0" ]] || { echo "patch needs a non-zero patch version"; exit 1; } ;;
+        minor) [[ "$${BASH_REMATCH[3]}" == "0" ]] || { echo "minor needs an X.Y.0 version"; exit 1; } ;;
+        *) echo "WORKFLOW must be patch or minor, got $${WORKFLOW}"; exit 1 ;;
+      esac
+      echo "NEW_VERSION=$${NEW_VERSION} BRANCH=$${BRANCH} WORKFLOW=$${WORKFLOW} AUTO_MERGE=$${AUTO_MERGE:-true} DRY_RUN=$${DRY_RUN:-false}"
+
+  - wait
+
   # BRANCH is major.minor (e.g. 9.4 for a 9.4.0 minor release, 9.3 for a 9.3.3 patch).
+  # The patch bump runs updatecli here with the pipeline's vault token, so the PR
+  # is authored by elastic-vault-github-plugin-prod[bot] and github-actions[bot]
+  # can approve it.
   - label: "Bump version patch"
     if: build.env("WORKFLOW") == "patch"
+    command: ".buildkite/scripts/version-bump/run-updatecli.sh"
     plugins:
       - elastic/vault-github-token#v0.1.0:
-      - elastic/gh-cli#v0.1.1:
-          version: "2.88.1"
-          wait: true
-          workflow-file: "bump-logstash.yml"
-          workflow-ref: "main"
-          workflow-inputs:
-            logstash-version: "${NEW_VERSION}"
-            logstash-branch: "${BRANCH}"
 
   - label: "Bump version minor"
     if: build.env("WORKFLOW") == "minor"
@@ -47,7 +76,22 @@ steps:
             logstash-version: "${NEW_VERSION}"
             logstash-branch: "${BRANCH}"
 
+  - wait
+
+  - label: "Merge version bump PR"
+    key: merge-bump-pr
+    if: build.env("WORKFLOW") == "patch" && build.env("AUTO_MERGE") != "false"
+    command: ".buildkite/scripts/version-bump/merge-bump-pr.sh"
+    concurrency: 1
+    concurrency_group: "logstash-version-bump-merge-${BRANCH}"
+    timeout_in_minutes: 150
+    plugins:
+      - elastic/vault-github-token#v0.1.0:
+      - elastic/gh-cli#v0.1.1:
+          version: "2.88.1"
+
   - block: "Ready to fetch for DRA artifacts?"
+    if: build.env("WORKFLOW") == "minor" || build.env("AUTO_MERGE") == "false"
     prompt: |
       Unblock when your team is ready to proceed.
 
@@ -58,15 +102,34 @@ steps:
     key: block-get-dra-artifacts
     blocked_state: running
 
+  - wait
+
+  # The staging DRA pipeline has no schedule and the snapshot one only runs
+  # nightly, so build both on the release branch once the bump is merged.
+  - label: ":rocket: DRA staging on ${BRANCH}"
+    if: build.env("WORKFLOW") == "patch" && build.env("AUTO_MERGE") != "false" && build.env("DRY_RUN") != "true"
+    trigger: logstash-dra-staging-pipeline
+    build:
+      branch: "${BRANCH}"
+      message: "DRA staging for version bump to ${NEW_VERSION}"
+
+  - label: ":rocket: DRA snapshot on ${BRANCH}"
+    if: build.env("WORKFLOW") == "patch" && build.env("AUTO_MERGE") != "false" && build.env("DRY_RUN") != "true"
+    trigger: logstash-dra-snapshot-pipeline
+    build:
+      branch: "${BRANCH}"
+      message: "DRA snapshot for version bump to ${NEW_VERSION}"
+
+  - wait
+
   - label: "Fetch DRA Artifacts"
     key: fetch-dra-artifacts
-    depends_on: block-get-dra-artifacts
     agents:
       image: docker.elastic.co/release-eng/wolfi-build-essential-release-eng:latest
       cpu: 250m
       memory: 512Mi
       ephemeralStorage: 1Gi
-    timeout_in_minutes: 240
+    timeout_in_minutes: 480
     retry:
       automatic:
         - exit_status: "*"
@@ -80,3 +143,4 @@ steps:
           version: "${NEW_VERSION}"
           workflow: "${WORKFLOW}"
           polling_interval: 30
+          dry_run: "${DRY_RUN:-false}"

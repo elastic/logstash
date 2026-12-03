@@ -1,0 +1,71 @@
+name: approve-version-bump
+
+# Approves the automated patch version bump PR as github-actions[bot] so the
+# logstash-version-bump Buildkite pipeline can merge it without a human review.
+# The PR is opened by elastic-vault-github-plugin-prod[bot] and a token cannot
+# approve its own PR, so the approval comes from this workflow's GITHUB_TOKEN.
+#
+# Dispatched only by .buildkite/scripts/version-bump/merge-bump-pr.sh after the
+# PR pipeline has passed. The PR is re-verified here against the given head
+# commit, and the approval is pinned to that commit.
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr-number:
+        description: 'Version bump pull request number'
+        required: true
+        type: string
+      head-sha:
+        description: 'Head commit of the pull request that was verified and passed CI'
+        required: true
+        type: string
+      branch:
+        description: 'Release branch (example: 9.5)'
+        required: true
+        type: string
+      new-version:
+        description: 'Version the pull request bumps to (example: 9.5.9)'
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  approve:
+    name: Approve version bump
+    runs-on: ubuntu-latest
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'elastic-vault-github-plugin-prod[bot]'
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify the pull request is only the version bump
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr-number }}
+          HEAD_SHA: ${{ inputs.head-sha }}
+          BRANCH: ${{ inputs.branch }}
+          NEW_VERSION: ${{ inputs.new-version }}
+        run: .buildkite/scripts/version-bump/verify-bump-pr.sh
+
+      - name: Approve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr-number }}
+          HEAD_SHA: ${{ inputs.head-sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api -X POST "repos/${REPO}/pulls/${PR_NUMBER}/reviews" \
+            -f event=APPROVE \
+            -f commit_id="${HEAD_SHA}" \
+            -f body="Automated approval: version bump only, verified and CI passed at ${HEAD_SHA}. ${RUN_URL}" \
+            --jq '"approved review \(.id) on \(.commit_id)"'
