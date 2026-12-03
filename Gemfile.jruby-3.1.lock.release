@@ -65,7 +65,7 @@ GEM
     aws-sdk-resourcegroups (1.114.0)
       aws-sdk-core (~> 3, >= 3.270.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-s3 (1.246.0)
+    aws-sdk-s3 (1.246.1)
       aws-sdk-core (~> 3, >= 3.269.0)
       aws-sdk-kms (~> 1)
       aws-sigv4 (~> 1.5)
@@ -185,7 +185,7 @@ GEM
       semantic_logger
     jruby-openssl (0.16.3-java)
     jruby-stdin-channel (0.2.0-java)
-    json (2.12.2-java)
+    json (2.21.2-java)
     json-schema (2.8.1)
       addressable (>= 2.4)
     jwt (3.2.0)

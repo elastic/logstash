@@ -1991,7 +1991,7 @@ Notice for: aws-sdk-resourcegroups-1.114.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-s3-1.246.0
+Notice for: aws-sdk-s3-1.246.1
 ----------
 
 
@@ -10407,7 +10407,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 ==========
-Notice for: json-2.12.2
+Notice for: json-2.21.2
 ----------
 
 source: https://github.com/tmattia/json-generator/blob/v0.1.0/LICENSE.txt
