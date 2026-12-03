@@ -56,12 +56,31 @@ steps:
   # BRANCH is major.minor (e.g. 9.4 for a 9.4.0 minor release, 9.3 for a 9.3.3 patch).
   # The patch bump runs updatecli here with the pipeline's vault token, so the PR
   # is authored by elastic-vault-github-plugin-prod[bot] and github-actions[bot]
-  # can approve it.
+  # can approve it, then merges it unless AUTO_MERGE=false. Both run in one step
+  # so builds for the same branch never edit the same PR at the same time.
+  # Exit 75 means CI is still running and the job is near the end of its token's
+  # life; the retry gets a fresh token and picks up where it left off.
   - label: "Bump version patch"
+    key: bump-patch
     if: build.env("WORKFLOW") == "patch"
-    command: ".buildkite/scripts/version-bump/run-updatecli.sh"
+    command: |
+      set -euo pipefail
+      export JOB_START="$$(date +%s)"
+      .buildkite/scripts/version-bump/run-updatecli.sh
+      if [[ "$${AUTO_MERGE:-true}" != "false" ]]; then
+        .buildkite/scripts/version-bump/merge-bump-pr.sh
+      fi
+    concurrency: 1
+    concurrency_group: "logstash-version-bump-patch-${BRANCH}"
+    timeout_in_minutes: 60
+    retry:
+      automatic:
+        - exit_status: 75
+          limit: 3
     plugins:
       - elastic/vault-github-token#v0.1.0:
+      - elastic/gh-cli#v0.1.1:
+          version: "2.88.1"
 
   - label: "Bump version minor"
     if: build.env("WORKFLOW") == "minor"
@@ -77,18 +96,6 @@ steps:
             logstash-branch: "${BRANCH}"
 
   - wait
-
-  - label: "Merge version bump PR"
-    key: merge-bump-pr
-    if: build.env("WORKFLOW") == "patch" && build.env("AUTO_MERGE") != "false"
-    command: ".buildkite/scripts/version-bump/merge-bump-pr.sh"
-    concurrency: 1
-    concurrency_group: "logstash-version-bump-merge-${BRANCH}"
-    timeout_in_minutes: 150
-    plugins:
-      - elastic/vault-github-token#v0.1.0:
-      - elastic/gh-cli#v0.1.1:
-          version: "2.88.1"
 
   - block: "Ready to fetch for DRA artifacts?"
     if: build.env("WORKFLOW") == "minor" || build.env("AUTO_MERGE") == "false"

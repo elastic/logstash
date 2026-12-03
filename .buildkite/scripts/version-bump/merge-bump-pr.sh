@@ -11,15 +11,23 @@
 # If anything fails after the approval, the approval is dismissed and the PR is
 # closed so a stale approval cannot be used to merge other changes.
 #
+# The vault token lives about an hour and is issued when the job starts. If CI
+# is still running when this job's time budget runs out, the script exits with
+# RETRY_EXIT_CODE and the pipeline retries the step, which starts with a fresh
+# token. The step is safe to rerun: the same PR is found again and an existing
+# approval on the same commit is reused.
+#
 # Required env:
 #   GITHUB_TOKEN   vault token for the logstash-version-bump pipeline
 #   BRANCH         release branch, e.g. 9.5
 #   NEW_VERSION    version to bump to, e.g. 9.5.9
 # Optional env:
-#   DRY_RUN                  "true" to verify and wait for CI but not approve or merge
-#   CI_TIMEOUT_SECONDS       max wait for the PR pipeline (default 5400)
-#   APPROVAL_TIMEOUT_SECONDS max wait for the approval (default 600)
-#   POLL_INTERVAL_SECONDS    poll interval (default 60)
+#   DRY_RUN                   "true" to verify and wait for CI but not approve or merge
+#   JOB_START                 epoch seconds when the job (and its token) started
+#   JOB_BUDGET_SECONDS        token work allowed per job before retrying (default 2400)
+#   APPROVAL_TIMEOUT_SECONDS  max wait for the approval (default 600)
+#   POLL_INTERVAL_SECONDS     CI poll interval (default 60)
+#   MAX_RETRIES               must match the step's automatic retry limit (default 3)
 
 set -euo pipefail
 
@@ -28,11 +36,14 @@ CI_CONTEXT="buildkite/logstash-pull-request-pipeline"
 CI_CREATOR="buildkite-limited-access[bot]"
 APPROVER="github-actions[bot]"
 APPROVE_WORKFLOW="approve-version-bump.yml"
+RETRY_EXIT_CODE=75
 
 DRY_RUN="${DRY_RUN:-false}"
-CI_TIMEOUT_SECONDS="${CI_TIMEOUT_SECONDS:-5400}"
+JOB_START="${JOB_START:-$(date +%s)}"
+JOB_BUDGET_SECONDS="${JOB_BUDGET_SECONDS:-2400}"
 APPROVAL_TIMEOUT_SECONDS="${APPROVAL_TIMEOUT_SECONDS:-600}"
 POLL_INTERVAL_SECONDS="${POLL_INTERVAL_SECONDS:-60}"
+MAX_RETRIES="${MAX_RETRIES:-3}"
 
 : "${GITHUB_TOKEN:?GITHUB_TOKEN is required}"
 : "${BRANCH:?BRANCH is required}"
@@ -48,6 +59,31 @@ annotate() {
   if command -v buildkite-agent >/dev/null 2>&1; then
     buildkite-agent annotate --style "$style" --context version-bump-merge "$message" || true
   fi
+}
+
+# Deadline for token work in this job: the job budget, or 10 minutes before the
+# token expires when GitHub reports the expiry, whichever comes first.
+deadline=$(( JOB_START + JOB_BUDGET_SECONDS ))
+expiry=$(gh api -i rate_limit 2>/dev/null | tr -d '\r' \
+  | sed -n 's/^[Gg]it[Hh]ub-[Aa]uthentication-[Tt]oken-[Ee]xpiration: //p' | head -n 1 || true)
+if [[ -n "$expiry" ]] && expiry_epoch=$(date -d "$expiry" +%s 2>/dev/null); then
+  echo "token expires at ${expiry}"
+  if (( expiry_epoch - 600 < deadline )); then
+    deadline=$(( expiry_epoch - 600 ))
+  fi
+fi
+seconds_left() {
+  echo $(( deadline - $(date +%s) ))
+}
+
+retry_with_fresh_token() {
+  local reason="$1"
+  if (( ${BUILDKITE_RETRY_COUNT:-0} >= MAX_RETRIES )); then
+    annotate error "${reason} Out of retries, giving up."
+    exit 1
+  fi
+  annotate warning "${reason} Retrying the step with a fresh token."
+  exit "$RETRY_EXIT_CODE"
 }
 
 # --- 1. find the PR
@@ -76,11 +112,13 @@ echo "Found ${pr_url} at ${head_sha}"
 echo "--- :lock: Verifying the PR is only the version bump"
 PR_NUMBER="$pr_number" HEAD_SHA="$head_sha" REPO="$REPO" "${SCRIPT_DIR}/verify-bump-pr.sh"
 
-# --- 3. wait for CI
+# --- 3. wait for CI, leaving enough token time for approval and merge
 echo "--- :buildkite: Waiting for ${CI_CONTEXT} on ${head_sha}"
-max_polls=$(( (CI_TIMEOUT_SECONDS + POLL_INTERVAL_SECONDS - 1) / POLL_INTERVAL_SECONDS ))
+reserve=$(( APPROVAL_TIMEOUT_SECONDS + 120 ))
 ci_state=""
-for (( poll = 1; poll <= max_polls; poll++ )); do
+poll=0
+while true; do
+  poll=$(( poll + 1 ))
   # statuses are newest first; only trust the Buildkite app as the poster
   ci_state=$(gh api --paginate "repos/${REPO}/commits/${head_sha}/statuses" \
     --jq "[.[] | select(.context == \"${CI_CONTEXT}\" and .creator.login == \"${CI_CREATOR}\") | .state][0] // empty")
@@ -94,20 +132,21 @@ for (( poll = 1; poll <= max_polls; poll++ )); do
       annotate error "${CI_CONTEXT} reported ${ci_state} on ${pr_url}. Fix or retry the PR build, then retry this step."
       exit 1
       ;;
-    *)
-      echo "poll ${poll}/${max_polls}: ${CI_CONTEXT} is '${ci_state:-not reported}', sleeping ${POLL_INTERVAL_SECONDS}s"
-      sleep "$POLL_INTERVAL_SECONDS"
-      ;;
   esac
+  if (( $(seconds_left) - POLL_INTERVAL_SECONDS < reserve )); then
+    retry_with_fresh_token "${CI_CONTEXT} is still '${ci_state:-not reported}' on ${pr_url} after ${poll} polls."
+  fi
+  echo "poll ${poll}: ${CI_CONTEXT} is '${ci_state:-not reported}', sleeping ${POLL_INTERVAL_SECONDS}s"
+  sleep "$POLL_INTERVAL_SECONDS"
 done
-if [[ "$ci_state" != "success" ]]; then
-  annotate error "Timed out after ${CI_TIMEOUT_SECONDS}s waiting for ${CI_CONTEXT} on ${pr_url}."
-  exit 1
-fi
 
 if [[ "$DRY_RUN" == "true" ]]; then
   annotate info "DRY_RUN: ${pr_url} passed verification and CI. Would approve and merge ${head_sha}."
   exit 0
+fi
+
+if (( $(seconds_left) < reserve )); then
+  retry_with_fresh_token "${CI_CONTEXT} passed on ${pr_url} but not enough token time is left to approve and merge."
 fi
 
 # --- 4. approval from a second identity
