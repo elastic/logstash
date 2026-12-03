@@ -35,7 +35,7 @@ PATH
 GEM
   remote: https://rubygems.org/
   specs:
-    addressable (2.9.2)
+    addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     amazing_print (1.8.1)
     arr-pm (0.0.12)
@@ -68,7 +68,7 @@ GEM
     aws-sdk-resourcegroups (1.114.0)
       aws-sdk-core (~> 3, >= 3.270.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-s3 (1.246.0)
+    aws-sdk-s3 (1.246.1)
       aws-sdk-core (~> 3, >= 3.269.0)
       aws-sdk-kms (~> 1)
       aws-sigv4 (~> 1.5)

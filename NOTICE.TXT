@@ -90,7 +90,7 @@ Copyright © 2019 Red Hat, Inc. All rights reserved. “Red Hat,” is a registe
 All other trademarks are the property of their respective owners.
 
 ==========
-Notice for: addressable-2.9.2
+Notice for: addressable-2.10.0
 ----------
 
 Copyright © Bob Aman
@@ -1964,7 +1964,7 @@ Notice for: aws-sdk-resourcegroups-1.114.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-s3-1.246.0
+Notice for: aws-sdk-s3-1.246.1
 ----------
 
 
