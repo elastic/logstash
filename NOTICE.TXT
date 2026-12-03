@@ -90,7 +90,7 @@ Copyright © 2019 Red Hat, Inc. All rights reserved. “Red Hat,” is a registe
 All other trademarks are the property of their respective owners.
 
 ==========
-Notice for: addressable-2.9.2
+Notice for: addressable-2.10.0
 ----------
 
 Copyright © Bob Aman
@@ -722,7 +722,7 @@ Notice for: aws-eventstream-1.4.1
    limitations under the License.
 
 ==========
-Notice for: aws-partitions-1.1309.0
+Notice for: aws-partitions-1.1315.0
 ----------
 
 
@@ -929,7 +929,7 @@ Notice for: aws-partitions-1.1309.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-cloudfront-1.170.0
+Notice for: aws-sdk-cloudfront-1.172.0
 ----------
 
 
@@ -1136,7 +1136,7 @@ Notice for: aws-sdk-cloudfront-1.170.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-cloudwatch-1.162.0
+Notice for: aws-sdk-cloudwatch-1.163.0
 ----------
 
 
@@ -1343,7 +1343,7 @@ Notice for: aws-sdk-cloudwatch-1.162.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-core-3.271.0
+Notice for: aws-sdk-core-3.273.0
 ----------
 
 
@@ -1964,7 +1964,7 @@ Notice for: aws-sdk-resourcegroups-1.114.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-s3-1.245.0
+Notice for: aws-sdk-s3-1.246.1
 ----------
 
 
@@ -11628,7 +11628,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 ==========
-Notice for: psych-5.5.0
+Notice for: psych-5.5.1
 ----------
 
 MIT License
@@ -11681,7 +11681,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==========
-Notice for: puma-8.0.4
+Notice for: puma-8.0.5
 ----------
 
 Some code copyright (c) 2005, Zed Shaw
@@ -11769,7 +11769,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 ==========
-Notice for: rack-3.2.8
+Notice for: rack-3.2.9
 ----------
 
 The MIT License (MIT)
@@ -12448,7 +12448,7 @@ conditions below:
    PURPOSE.
 
 ==========
-Notice for: rubyzip-3.7.0
+Notice for: rubyzip-3.7.1
 ----------
 
 BSD 2-Clause License
