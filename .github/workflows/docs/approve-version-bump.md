@@ -34,6 +34,7 @@ Only when dispatched. The job is skipped unless it runs from `main` and was disp
 | Outputs | One approving review on the PR. |
 | Permissions | Workflow default is none; the job has `contents: read` and `pull-requests: write`. |
 | Secrets | `GITHUB_TOKEN` only. |
+| Timeout | 10 minutes, matching how long the pipeline waits for the approval. |
 
 ## Operational notes
 

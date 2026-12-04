@@ -131,6 +131,7 @@ steps:
 
   - label: "Fetch DRA Artifacts"
     key: fetch-dra-artifacts
+    if: build.env("DRY_RUN") != "true"
     agents:
       image: docker.elastic.co/release-eng/wolfi-build-essential-release-eng:latest
       cpu: 250m
@@ -150,4 +151,20 @@ steps:
           version: "${NEW_VERSION}"
           workflow: "${WORKFLOW}"
           polling_interval: 30
-          dry_run: "${DRY_RUN:-false}"
+
+  # Dry run only prints the manifest URLs the real fetch would poll.
+  - label: "Fetch DRA Artifacts (dry run)"
+    key: fetch-dra-artifacts-dry-run
+    if: build.env("DRY_RUN") == "true"
+    agents:
+      image: docker.elastic.co/release-eng/wolfi-build-essential-release-eng:latest
+      cpu: 250m
+      memory: 512Mi
+      ephemeralStorage: 1Gi
+    timeout_in_minutes: 10
+    plugins:
+      - elastic/version-bump-dra#v1.0.0:
+          product: "logstash"
+          version: "${NEW_VERSION}"
+          workflow: "${WORKFLOW}"
+          dry_run: true

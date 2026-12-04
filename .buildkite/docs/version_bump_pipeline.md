@@ -40,7 +40,7 @@ flowchart TD
 | Bump version minor | `WORKFLOW == minor` | Dispatches `bump-minor-logstash.yml`. |
 | DRA approval block | minor, or `AUTO_MERGE == false` | Pauses until an operator confirms the PR is merged and DRA builds are running. |
 | DRA staging / snapshot | patch, `AUTO_MERGE != false`, `DRY_RUN != true` | Triggers `logstash-dra-staging-pipeline` and `logstash-dra-snapshot-pipeline` on `BRANCH` and waits for them. |
-| Fetch DRA Artifacts | Always | `elastic/version-bump-dra` polls the staging and snapshot manifests for `BRANCH` until they report `NEW_VERSION`. |
+| Fetch DRA Artifacts | Always | `elastic/version-bump-dra` polls the staging and snapshot manifests for `BRANCH` until they report `NEW_VERSION`. With `DRY_RUN=true` a separate step runs the plugin with `dry_run: true`, which only prints the manifest URLs. |
 
 ### Merging the patch bump
 
@@ -76,6 +76,7 @@ The vault token lasts about an hour from the start of the job. Each job stops wa
 
 - Pipeline: [`version_bump_pipeline.yml`](../version_bump_pipeline.yml)
 - Scripts: [`run-updatecli.sh`](../scripts/version-bump/run-updatecli.sh), [`merge-bump-pr.sh`](../scripts/version-bump/merge-bump-pr.sh), [`verify-bump-pr.sh`](../scripts/version-bump/verify-bump-pr.sh)
+- Tests: [`test-verify-bump-pr.sh`](../scripts/version-bump/test-verify-bump-pr.sh) runs `verify-bump-pr.sh` against fixtures, offline (needs `jq`)
 - Approval workflow: [`approve-version-bump.yml`](../../.github/workflows/approve-version-bump.yml)
 - Minor workflow: [`bump-minor-logstash.yml`](../../.github/workflows/bump-minor-logstash.yml)
 - Live pipeline: [Buildkite](https://buildkite.com/elastic/logstash-version-bump)

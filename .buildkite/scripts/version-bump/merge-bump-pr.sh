@@ -169,6 +169,10 @@ cleanup_after_approval() {
     || echo "could not close ${pr_url}"
   annotate error "Automated merge of ${pr_url} failed; approval dismissed and PR closed."
 }
+# Armed before the approval is requested, not after it is seen: if the wait
+# below times out, the approve run may still be queued or running and approve
+# the commit after this job exits, so the PR is closed rather than left open
+# where that late approval could be used.
 trap cleanup_after_approval EXIT
 
 echo "--- :white_check_mark: Requesting approval via ${APPROVE_WORKFLOW}"

@@ -35,6 +35,7 @@ jobs:
   approve:
     name: Approve version bump
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: >-
       github.ref == 'refs/heads/main' &&
       github.actor == 'elastic-vault-github-plugin-prod[bot]'
@@ -42,7 +43,8 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v7
+      - name: Check out
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
