@@ -4,6 +4,7 @@ The pages below document the checked-in workflow definitions in this directory. 
 
 ## Workflows
 
+- [approve-version-bump](docs/approve-version-bump.md)
 - [backport-active](docs/backport-active.md)
 - [bump-java-version](docs/bump-java-version.md)
 - [bump-logstash](docs/bump-logstash.md)
