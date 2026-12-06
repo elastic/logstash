@@ -111,6 +111,10 @@ namespace "artifact" do
     @exclude_paths << 'vendor/**/gems/*/test/**/*'
     @exclude_paths << 'vendor/**/gems/*/spec/**/*'
 
+    # Omit JRuby RI documentation to reduce the file count for macOS signing.
+    @exclude_paths << 'vendor/jruby/share/ri'
+    @exclude_paths << 'vendor/jruby/share/ri/**/*'
+
     # JRuby auto-generates a per-JDK AppCDS archive on launch; it is a build-environment
     # cache (regenerated at runtime) and must not be shipped, otherwise a stale archive
     # can trigger a "sealing violation" at startup.
