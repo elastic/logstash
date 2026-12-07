@@ -749,7 +749,7 @@ Notice for: aws-eventstream-1.4.1
    limitations under the License.
 
 ==========
-Notice for: aws-partitions-1.1315.0
+Notice for: aws-partitions-1.1316.0
 ----------
 
 
@@ -956,7 +956,7 @@ Notice for: aws-partitions-1.1315.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-cloudfront-1.172.0
+Notice for: aws-sdk-cloudfront-1.173.0
 ----------
 
 
@@ -1163,7 +1163,7 @@ Notice for: aws-sdk-cloudfront-1.172.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-cloudwatch-1.163.0
+Notice for: aws-sdk-cloudwatch-1.164.0
 ----------
 
 
@@ -1370,7 +1370,7 @@ Notice for: aws-sdk-cloudwatch-1.163.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-core-3.273.0
+Notice for: aws-sdk-core-3.274.0
 ----------
 
 
@@ -1577,7 +1577,7 @@ Notice for: aws-sdk-core-3.273.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-kms-1.145.0
+Notice for: aws-sdk-kms-1.146.0
 ----------
 
 
@@ -1784,7 +1784,7 @@ Notice for: aws-sdk-kms-1.145.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-resourcegroups-1.114.0
+Notice for: aws-sdk-resourcegroups-1.115.0
 ----------
 
 
@@ -1991,7 +1991,7 @@ Notice for: aws-sdk-resourcegroups-1.114.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-s3-1.246.1
+Notice for: aws-sdk-s3-1.247.0
 ----------
 
 
@@ -2198,7 +2198,7 @@ Notice for: aws-sdk-s3-1.246.1
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-sns-1.133.0
+Notice for: aws-sdk-sns-1.134.0
 ----------
 
 
@@ -2405,7 +2405,7 @@ Notice for: aws-sdk-sns-1.133.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-sqs-1.131.0
+Notice for: aws-sdk-sqs-1.132.0
 ----------
 
 
@@ -12951,7 +12951,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 ==========
-Notice for: rexml-3.4.4
+Notice for: rexml-3.4.5
 ----------
 
 source: https://github.com/ruby/rexml/blob/v3.2.5/LICENSE.txt
