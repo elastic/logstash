@@ -27,6 +27,8 @@ module LogStash
   module Api
     module Commands
       class Stats < Commands::Base
+        include LogStash::Util::Loggable
+
         def queue
           pipeline_ids = service.get_shallow(:stats, :pipelines).keys
           total_queued_events = 0
@@ -39,7 +41,10 @@ module LogStash
           end
 
           {:events_count => total_queued_events}
-        rescue LogStash::Instrument::MetricStore::MetricNotFound
+        rescue LogStash::Instrument::MetricStore::MetricNotFound => e
+          # pipeline metrics may not be registered yet (e.g. during startup); keep it at debug.
+          logger.debug("Failed to collect queue stats, metrics not found",
+                       :message => e.message, :backtrace => e.backtrace&.first(20))
           {}
         end
 
@@ -76,8 +81,10 @@ module LogStash
             [:stats, :events],
             :in, :filtered, :out, :duration_in_millis, :queue_push_duration_in_millis
           )
-        rescue LogStash::Instrument::MetricStore::MetricNotFound
+        rescue LogStash::Instrument::MetricStore::MetricNotFound => e
           # if the stats/events metrics have not yet been populated, return an empty map
+          logger.debug("Failed to collect events stats, metrics not found",
+                       :message => e.message, :backtrace => e.backtrace&.first(20))
           {}
         end
 
@@ -86,8 +93,10 @@ module LogStash
             [:stats, :flow],
             :input_throughput, :filter_throughput, :output_throughput, :queue_backpressure, :worker_concurrency
           )
-        rescue LogStash::Instrument::MetricStore::MetricNotFound
-          # if the stats/events metrics have not yet been populated, return an empty map
+        rescue LogStash::Instrument::MetricStore::MetricNotFound => e
+          # if the stats/flow metrics have not yet been populated, return an empty map
+          logger.debug("Failed to collect flow stats, metrics not found",
+                       :message => e.message, :backtrace => e.backtrace&.first(20))
           {}
         end
 
@@ -110,7 +119,10 @@ module LogStash
             extended_pipeline = extended_stats[pipeline_id.to_s]
             { pipeline_id => plugins_stats_report(pipeline_id, extended_pipeline, opts) }
           end
-        rescue # failed to find pipeline
+        rescue => e
+          logger.warn("Failed to collect pipeline stats",
+                      :pipeline_id => pipeline_id, :exception => e.class, :message => e.message,
+                      :backtrace => e.backtrace&.first(20))
           {}
         end
 
@@ -133,9 +145,12 @@ module LogStash
 
         def os
           service.get_shallow(:os)
-        rescue
+        rescue => e
           # The only currently fetch OS information is about the linux
-          # containers.
+          # containers, so failures are expected elsewhere; keep it at debug.
+          logger.debug("Failed to collect OS stats",
+                       :exception => e.class, :message => e.message,
+                       :backtrace => e.backtrace&.first(20))
           {}
         end
 
@@ -149,7 +164,12 @@ module LogStash
 
         def geoip
           service.get_shallow(:geoip_download_manager)
-        rescue
+        rescue => e
+          # only populated when a geoip filter with the database download manager is in use,
+          # so failures are expected otherwise; keep it at debug.
+          logger.debug("Failed to collect geoip stats",
+                       :exception => e.class, :message => e.message,
+                       :backtrace => e.backtrace&.first(20))
           {}
         end
 
