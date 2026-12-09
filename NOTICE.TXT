@@ -3610,7 +3610,7 @@ from the source code management (SCM) system project uses.
    See the License for the specific language governing permissions and
    limitations under the License.
 ==========
-Notice for: com.fasterxml.jackson.core:jackson-databind-2.21.8
+Notice for: com.fasterxml.jackson.core:jackson-databind-2.21.9
 ----------
 
 # Jackson JSON processor
