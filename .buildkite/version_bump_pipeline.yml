@@ -20,7 +20,33 @@ notify:
     if: build.state == "blocked"
 
 steps:
-  # TODO: replace this block step by real version bump logic
+  # BRANCH is major.minor (e.g. 9.4 for a 9.4.0 minor release, 9.3 for a 9.3.3 patch).
+  - label: "Bump version patch"
+    if: build.env("WORKFLOW") == "patch"
+    plugins:
+      - elastic/vault-github-token#v0.1.0:
+      - elastic/gh-cli#v0.1.1:
+          version: "2.88.1"
+          wait: true
+          workflow-file: "bump-logstash.yml"
+          workflow-ref: "main"
+          workflow-inputs:
+            logstash-version: "${NEW_VERSION}"
+            logstash-branch: "${BRANCH}"
+
+  - label: "Bump version minor"
+    if: build.env("WORKFLOW") == "minor"
+    plugins:
+      - elastic/vault-github-token#v0.1.0:
+      - elastic/gh-cli#v0.1.1:
+          version: "2.88.1"
+          wait: true
+          workflow-file: "bump-minor-logstash.yml"
+          workflow-ref: "main"
+          workflow-inputs:
+            logstash-version: "${NEW_VERSION}"
+            logstash-branch: "${BRANCH}"
+
   - block: "Ready to fetch for DRA artifacts?"
     prompt: |
       Unblock when your team is ready to proceed.
@@ -40,8 +66,6 @@ steps:
       cpu: 250m
       memory: 512Mi
       ephemeralStorage: 1Gi
-    command:
-      - echo "Starting DRA artifacts retrieval..."
     timeout_in_minutes: 240
     retry:
       automatic:
@@ -51,13 +75,8 @@ steps:
         permit_on_passed: true
 
     plugins:
-      - elastic/json-watcher#v1.0.0:
-          url: "https://artifacts-staging.elastic.co/logstash/latest/${BRANCH}.json"
-          field: ".version"
-          expected_value: "${NEW_VERSION}"
-          polling_interval: "30"
-      - elastic/json-watcher#v1.0.0:
-          url: "https://storage.googleapis.com/elastic-artifacts-snapshot/logstash/latest/${BRANCH}.json"
-          field: ".version"
-          expected_value: "${NEW_VERSION}-SNAPSHOT"
-          polling_interval: "30"
+      - elastic/version-bump-dra#v1.0.0:
+          product: "logstash"
+          version: "${NEW_VERSION}"
+          workflow: "${WORKFLOW}"
+          polling_interval: 30

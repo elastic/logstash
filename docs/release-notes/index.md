@@ -21,6 +21,702 @@ To check for security updates, go to [Security announcements for the Elastic sta
 % ### Fixes [logstash-next-fixes]
 % *
 
+## 9.6.0 [logstash-9.6.0-release-notes]
+
+### Features and enhancements [logstash-9.6.0-features-enhancements]
+
+* Log whether the JVM uses compressed ordinary object pointers (compressed oops), together with the maximum heap size, at startup [#19267](https://github.com/elastic/logstash/pull/19267)
+
+### Fixes [logstash-9.6.0-fixes]
+
+* Detect `input` and `output` blocks when the opening brace is on a new line or preceded by a tab, preventing an unintended default `stdin` input or `stdout` output from being added. A warning is now logged when defaults are added [#19268](https://github.com/elastic/logstash/pull/19268)
+
+### Updates to dependencies [logstash-9.6.0-dependencies]
+
+* Update bundled Ruby gems, including `json` 2.21.2, `faraday` 2.15.1, `net-http` 0.10.0, `rubyzip` 3.7.0 and `sequel` 5.109.0 [#19698](https://github.com/elastic/logstash/pull/19698) [#19752](https://github.com/elastic/logstash/pull/19752)
+
+### Updates to documentation [logstash-9.6.0-documentations]
+
+* Document that Cloud ID cannot be used for Elastic Cloud Hosted deployments protected by an AWS PrivateLink VPC filter, and how to connect with the private Elasticsearch endpoint instead [#19462](https://github.com/elastic/logstash/pull/19462)
+* Add failure store information to the data resiliency section [#18595](https://github.com/elastic/logstash/pull/18595)
+
+### Plugins [logstash-plugin-9.6.0-changes]
+
+**Elastic_integration Filter - 9.6.1**
+
+* Sync up with Elasticsearch 9.6 branch to pull latest dependencies [#541](https://github.com/elastic/logstash-filter-elastic_integration/pull/541)
+* Embeds Ingest Node components from Elasticsearch 9.6 [#517](https://github.com/elastic/logstash-filter-elastic_integration/pull/517)
+
+**Http Input - 4.3.0**
+
+* Add `response_content` setting to customize the response body, and honor a `Content-Type` set in `response_headers` [#247](https://github.com/logstash-plugins/logstash-input-http/pull/247)
+
+**Snmp Integration - 4.5.0**
+
+* Add `map_enum_values` option to replace integer values that have a MIB named-number (enum) definition with their textual name [#99](https://github.com/logstash-plugins/logstash-integration-snmp/pull/99)
+* Add `split_tables` option to emit one event per `tables` row instead of a single aggregated event [#100](https://github.com/logstash-plugins/logstash-integration-snmp/pull/100)
+* Fix that avoids random null fields on table read [#98](https://github.com/logstash-plugins/logstash-integration-snmp/pull/98)
+* Expose `max_repetitions` config option to the SNMP input plugin, allowing users to control the max-repetitions field in GETBULK PDUs used by walk and table operations [#97](https://github.com/logstash-plugins/logstash-integration-snmp/pull/97)
+
+## 9.5.7 [logstash-9.5.7-release-notes]
+
+::::{important}
+This release contains security fixes. Please see our [security advisory](https://discuss.elastic.co/c/announcements/security-announcements/31) for more details.
+::::
+
+### Features and enhancements [logstash-9.5.7-features-enhancements]
+
+* Logstash now starts the JVM with `-XX:-UseBASE64Intrinsics` unless `UseBASE64Intrinsics` is already set in `jvm.options` or `LS_JAVA_OPTS`. To opt back in, set `-XX:+UseBASE64Intrinsics` [#19906](https://github.com/elastic/logstash/pull/19906)
+
+### Fixes [logstash-9.5.7-fixes]
+
+* Fixed loading a pipeline configuration from an `http://` or `https://` URL in `path.config` (or `-f <url>`), which failed with `NameError: uninitialized constant ...ConfigRemoteLoader::Net` [#19839](https://github.com/elastic/logstash/pull/19839)
+
+* Fixed pipelines defined in `pipelines.yml` no longer being reloaded after a single error while loading their config source. Concurrent config fetches no longer see another pipeline's settings [#19838](https://github.com/elastic/logstash/pull/19838)
+
+* Fixed Logstash sometimes not exiting after an unexpected fatal error [#19729](https://github.com/elastic/logstash/pull/19729)
+
+* Fixed an issue where frequent requests to the monitoring API (for example from Metricbeat, Elastic Agent, or Kubernetes probes) could increase native memory usage by several hundred MB [#19721](https://github.com/elastic/logstash/pull/19721)
+
+* The Ironbank Docker image includes the `openssl` CLI again, which the UBI 10 base image no longer provides [#19793](https://github.com/elastic/logstash/pull/19793)
+
+### Updates to dependencies [logstash-9.5.7-dependencies]
+
+* Update bundled JRuby to 10.0.8.0 [#19824](https://github.com/elastic/logstash/pull/19824)
+
+* Windows packages now bundle Temurin 21.0.13+9, matching the other platforms [#19808](https://github.com/elastic/logstash/pull/19808)
+
+* Update the Ironbank Docker image base to UBI 10.3 [#19867](https://github.com/elastic/logstash/pull/19867)
+
+### Plugins [logstash-plugin-9.5.7-changes]
+
+**Kafka Integration - 12.2.2**
+
+* Upgrades kafka-clients dependency to 4.2.2 [#294](https://github.com/logstash-plugins/logstash-integration-kafka/pull/294)
+
+**Rabbitmq Integration - 7.4.5**
+
+* Recover from broker-closed output channels without leaking channels or losing events [#88](https://github.com/logstash-plugins/logstash-integration-rabbitmq/pull/88)
+
+
+## 9.5.6 [logstash-9.5.6-release-notes]
+
+::::{important}
+This release contains security fixes. Please see our [security advisory](https://discuss.elastic.co/c/announcements/security-announcements/31) for more details.
+::::
+
+### Updates to dependencies [logstash-9.5.6-dependencies]
+
+* Update bundled JDK to Temurin 21.0.13+9, which no longer trusts the emSign ECC Root CA - G3 certificate authority. Windows packages still bundle Temurin 21.0.12.1+1, with emSign ECC Root CA - G3 removed from its trust store [#19745](https://github.com/elastic/logstash/pull/19745)
+* Update Jackson to 2.21.8 [#19741](https://github.com/elastic/logstash/pull/19741)
+* Update Guava to 33.7.2 [#19693](https://github.com/elastic/logstash/pull/19693)
+
+### Plugins [logstash-plugin-9.5.6-changes]
+
+**Csv Filter - 3.1.3**
+
+* Require `csv` `~> 3.3, >= 3.3.6`, which fixes the JRuby CSV.parse_line performance regression ([ruby/csv#361](https://github.com/ruby/csv/issues/361)). The `< 3.2.6` pin allowed `logstash-plugin update` to resolve csv 0.1.0, which breaks on Ruby 3 [#96](https://github.com/logstash-plugins/logstash-filter-csv/pull/96)
+
+* Pin `csv` dependency to `< 3.2.6` to avoid a JRuby CSV.parse_line performance regression introduced in csv 3.2.6 [#94](https://github.com/logstash-plugins/logstash-filter-csv/pull/94)
+
+**Elastic_integration Filter - 9.5.8**
+
+* Sync up with Elasticsearch 9.5 branch to pull latest dependencies [#540](https://github.com/elastic/logstash-filter-elastic_integration/pull/540)
+
+* Update Jackson dependency to 3.1.8 [#520](https://github.com/elastic/logstash-filter-elastic_integration/pull/520)
+
+**Azure_event_hubs Input - 1.5.12**
+
+* Update Jackson to 2.21.8 [#126](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/126)
+
+* Update Jackson dependency to 2.21.7 and `guava` dependency to 33.7.2-jre [#125](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/125)
+
+**Kafka Integration - 12.2.1**
+
+* Update Jackson dependency to 2.21.8 [#292](https://github.com/logstash-plugins/logstash-integration-kafka/pull/292)
+
+* Add share group consumer support to Kafka input plugin via `consumer_mode => "share_group"` (Kafka 4.0+ KIP-932) [#252](https://github.com/logstash-plugins/logstash-integration-kafka/pull/252)
+
+* Update Jackson dependency to 2.21.7, and require `snappy-java` 1.1.10.10 or later and `guava` 33.7.2-jre or later [#289](https://github.com/logstash-plugins/logstash-integration-kafka/pull/289)
+
+* Upgrade `lz4-java` dependency to 1.11.4 [#287](https://github.com/logstash-plugins/logstash-integration-kafka/pull/287)
+
+**Webhdfs Output - 3.1.2**
+
+* Update `snappy-java` dependency to 1.1.10.12 [#53](https://github.com/logstash-plugins/logstash-output-webhdfs/pull/53)
+
+
+## 9.5.5 [logstash-9.5.5-release-notes]
+
+::::{important}
+The 9.5.5 release contains fixes for potential security vulnerabilities.
+Check out the [security advisory](https://discuss.elastic.co/c/announcements/security-announcements/31) for details.
+::::
+
+### Updates to dependencies [logstash-9.5.5-dependencies]
+
+* Update bundled JDK to 21.0.12.1 build 1 [#19510](https://github.com/elastic/logstash/pull/19510)
+* Update bundled JRuby to 10.0.7.0 [#19608](https://github.com/elastic/logstash/pull/19608)
+* Update Jackson to 2.21.7 and jrjackson to 0.5.4 [#19442](https://github.com/elastic/logstash/pull/19442) [#19577](https://github.com/elastic/logstash/pull/19577)
+* Upgrade `rubyzip` dependency to 3.x [#19501](https://github.com/elastic/logstash/pull/19501)
+* Upgrade `zstd-jni` dependency to 1.5.7-14 [#19512](https://github.com/elastic/logstash/pull/19512)
+
+### Updates to documentations [logstash-9.5.5-documentations]
+
+* Document that the `lumberjack` input plugin should not be used for Logstash-to-Logstash communication [#19505](https://github.com/elastic/logstash/pull/19505)
+
+### Plugins [logstash-plugin-9.5.5-changes]
+
+**Beats Input - 7.0.15**
+
+* Update Netty dependency to 4.1.138.Final [#579](https://github.com/logstash-plugins/logstash-input-beats/pull/579)
+
+**Http Input - 4.2.2**
+
+* Update Netty dependency to 4.1.138.Final [#241](https://github.com/logstash-plugins/logstash-input-http/pull/241)
+
+**Tcp Input - 7.0.15**
+
+* Update Netty dependency to 4.1.138.Final [#290](https://github.com/logstash-plugins/logstash-input-tcp/pull/290)
+
+**Rabbitmq Integration - 7.4.4**
+
+* Upgrade march_hare to consume 4.10+ [#87](https://github.com/logstash-plugins/logstash-integration-rabbitmq/pull/87)
+
+## 9.5.4 [logstash-9.5.4-release-notes]
+
+No user-facing changes in Logstash core.
+
+### Plugins [logstash-plugin-9.5.4-changes]
+
+**Tcp Input - 7.0.14**
+
+* Fix for processing the HA Proxy protocol, considering the line can be split in multiple buffers. [#286](https://github.com/logstash-plugins/logstash-input-tcp/pull/286)
+
+**Kafka Integration - 12.1.9**
+
+* Upgrade zstd-jni dependency [#279](https://github.com/logstash-plugins/logstash-integration-kafka/pull/279)
+
+**Scheduler Mixin - 1.0.2**
+
+* Fix: terminate idle scheduler work threads on plugin close, which leaked one thread per pipeline reload [#7](https://github.com/logstash-plugins/logstash-mixin-scheduler/pull/7)
+
+## 9.5.3 [logstash-9.5.3-release-notes]
+
+### Features and enhancements [logstash-9.5.3-features-enhancements]
+
+* Include timestamp in health report snapshot API response [#19422](https://github.com/elastic/logstash/pull/19422)
+
+### Plugins [logstash-plugin-9.5.3-changes]
+
+**Elastic_integration Filter - 9.5.4**
+
+* Require httpclient5 version 5.6.4 or later [#501](https://github.com/elastic/logstash-filter-elastic_integration/pull/501)
+
+* Update jackson dependency to 3.1.6 [#499](https://github.com/elastic/logstash-filter-elastic_integration/pull/499)
+
+**Azure_event_hubs Input - 1.5.10**
+
+* Update `proton-j` to 0.35.0 [#122](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/122)
+
+* Update jackson dependency to 2.21.6 [#121](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/121)
+
+**Beats Input - 7.0.14**
+
+* Update Netty dependency to 4.1.137.Final [#576](https://github.com/logstash-plugins/logstash-input-beats/pull/576)
+
+**Http Input - 4.2.1**
+
+* Update Netty dependency to 4.1.137.Final [#239](https://github.com/logstash-plugins/logstash-input-http/pull/239)
+
+* Add optional HTTP traffic logging (disabled by default). To enable it, turn on debug logging. [#237](https://github.com/logstash-plugins/logstash-input-http/pull/237)
+
+**Tcp Input - 7.0.13**
+
+* Update Netty dependency to 4.1.137.Final [#284](https://github.com/logstash-plugins/logstash-input-tcp/pull/284)
+
+**Jdbc Integration - 5.6.6**
+
+* Fix access method for large tables to avoid materializing the full result set in memory and triggering an out-of-memory error. [#204](https://github.com/logstash-plugins/logstash-integration-jdbc/pull/204)
+
+* Prevent concurrent Sequel JDBC subadapter initialization races by preloading adapter at driver load time [#203](https://github.com/logstash-plugins/logstash-integration-jdbc/pull/203)
+
+**Kafka Integration - 12.1.8**
+
+* Require httpclient5 version 5.6.4 or later [#277](https://github.com/logstash-plugins/logstash-integration-kafka/pull/277)
+
+* Upgrades `kafka-avro-serializer` dependency to v8.3.1, and constrains transitive dependency on Apache `httpclient5` to be at least `v5.6.3` [#273](https://github.com/logstash-plugins/logstash-integration-kafka/pull/273)
+
+* Update jackson dependency to 2.21.6 [#274](https://github.com/logstash-plugins/logstash-integration-kafka/pull/274)
+
+**Email Output - 4.1.4**
+
+* Require `mail` dependency 2.9 or later [#72](https://github.com/logstash-plugins/logstash-output-email/pull/72)
+
+## 9.5.2 [logstash-9.5.2-release-notes]
+
+### Fixes [logstash-9.5.2-fixes]
+
+* Made `BufferedTokenizer` thread safe and usable in multithreaded contexts; its `flush` operation now returns an error when the remainder token overruns the size limit, and logs when data is dropped [#19345](https://github.com/elastic/logstash/pull/19345) [#19312](https://github.com/elastic/logstash/pull/19312)
+
+* Handle a `NoSuchFileException` that could occur while resolving the oldest dead letter queue segment file [#19409](https://github.com/elastic/logstash/pull/19409)
+
+### Updates to dependencies [logstash-9.5.2-dependencies]
+
+* Update `concurrent-ruby` to 1.3.8 [#19428](https://github.com/elastic/logstash/pull/19428)
+
+### Plugins [logstash-plugin-9.5.2-changes]
+
+**Edn Codec - 3.1.1**
+
+* Fix `NameError: uninitialized constant Bignum` that prevented the codec from loading on Logstash 9.4+ [#8](https://github.com/logstash-plugins/logstash-codec-edn/pull/8)
+* The `edn` gem references the `Bignum` constant, which Ruby removed in 3.2 (shipped by the JRuby in Logstash 9.4+). This raised a `NameError` when the codec registered, so any pipeline using the `edn` codec failed to start. Alias the removed `Fixnum`/`Bignum` constants to `Integer` before requiring `edn`.
+
+**Edn_lines Codec - 3.1.1**
+
+* Fix `NameError: uninitialized constant Bignum` that prevented the codec from loading on Logstash 9.4+ [#8](https://github.com/logstash-plugins/logstash-codec-edn_lines/pull/8)
+* The `edn` gem references the `Bignum` constant, which Ruby removed in 3.2 (shipped by the JRuby in Logstash 9.4+). This raised a `NameError` when the codec registered, so any pipeline using the `edn_lines` codec failed to start. Alias the removed `Fixnum`/`Bignum` constants to `Integer` before requiring `edn`.
+
+**Anonymize Filter - 3.0.8**
+
+* Fix `NameError: uninitialized constant Fixnum` when using the `MURMUR3` algorithm on Logstash 9.4+ (Ruby 3.2+, which removed `Fixnum` in favor of `Integer`) [#19](https://github.com/logstash-plugins/logstash-filter-anonymize/pull/19)
+
+**Translate Filter - 3.5.1**
+
+* Fixes an issue where failing to load a dictionary could cause the plugin to continue to run with a missing or partially-updated dictionary; this issue was especially noticeable when configured with `refresh_behaviour => replace`, which clears the dictionary before loading the replacement [#112](https://github.com/logstash-plugins/logstash-filter-translate/issues/112).
+
+**Jms Input - 3.3.2**
+
+* Fix `NameError: uninitialized constant Fixnum` when reading a JMS MapMessage on Logstash 9.4+ [#63](https://github.com/logstash-plugins/logstash-input-jms/pull/63)
+* The `jruby-jms` gem references the `Fixnum` constant, which Ruby removed in 3.2 (shipped by the JRuby in Logstash 9.4+). This raised a `NameError` while decoding a JMS MapMessage. Alias the removed `Fixnum`/`Bignum` constants to `Integer` before requiring `jms`.
+
+
+## 9.5.1 [logstash-9.5.1-release-notes]
+
+### Fixes [logstash-9.5.1-fixes]
+
+* Updates common functionality used to dice data used in some codec plugins to validate oversized segments also on last part. Added logging when data is dropped because passed the size limit [#19312](https://github.com/elastic/logstash/pull/19312)
+
+### Plugins [logstash-plugin-9.5.1-changes]
+
+No change to the plugins in this release.
+
+## 9.5.0 [logstash-9.5.0-release-notes]
+
+### Features and enhancements [logstash-9.5.0-features-enhancements]
+
+#### OTLP metrics export [logstash-9.5.0-otlp-metrics]
+
+Logstash can now export its internal metrics to any OpenTelemetry-compatible endpoint via OTLP. Enable it with `otel.metrics.enabled: true` in `logstash.yml` and configure the target endpoint, protocol (gRPC or HTTP), export interval, and TLS settings. Nearly all existing Logstash metrics are exported. FlowRate metrics are excluded but can be derived from the reported values.
+
+Related:
+* Send Logstash Metrics via OTLP [#18857](https://github.com/elastic/logstash/pull/18857)
+
+#### TLS certificate auto-reload [logstash-9.5.0-tls-auto-reload]
+
+Pipelines now automatically reload when their TLS certificates are rotated on disk, without requiring a full pipeline restart. This capability also extends to Central Pipeline Management and monitoring service clients.
+
+Related:
+* Auto-reload pipelines on TLS certificate rotation [#18978](https://github.com/elastic/logstash/pull/18978)
+* Extend TLS auto-reload to CPM and monitoring service clients [#19045](https://github.com/elastic/logstash/pull/19045)
+
+#### cgroupv2 support [logstash-9.5.0-cgroupv2]
+
+Logstash now reads resource limits from cgroupv2 in addition to cgroupv1, improving container-awareness on modern Linux hosts and Kubernetes environments.
+
+Related:
+* Add support for cgroupv2 [#18708](https://github.com/elastic/logstash/pull/18708)
+
+#### Additional features and enhancements [logstash-9.5.0-more-features]
+
+* New `dead_letter_queue.flush_check_interval` setting to control how frequently stale DLQ segment files are flushed [#19036](https://github.com/elastic/logstash/pull/19036)
+
+* Removed legacy output concurrency mode. The deprecated `concurrency :legacy` option is no longer supported; outputs should use `concurrency :single` or `concurrency :shared` [#19003](https://github.com/elastic/logstash/pull/19003)
+
+* Removed the `pipe` output plugin from the default plugin bundle [#19159](https://github.com/elastic/logstash/pull/19159)
+
+### Fixes [logstash-9.5.0-fixes]
+
+* Pipeline metrics are now cleared when a pipeline fails to start, preventing stale metrics from being reported by the monitoring API [#19091](https://github.com/elastic/logstash/pull/19091)
+
+* Failures in plugin `do_close` no longer halt the pipeline shutdown sequence [#19035](https://github.com/elastic/logstash/pull/19035)
+
+* Fixed forced-shutdown (double SIGINT) behavior for JRuby 10 [#19017](https://github.com/elastic/logstash/pull/19017)
+
+* Added missed standard types during batch size estimation [#19158](https://github.com/elastic/logstash/pull/19158)
+
+### Updates to dependencies [logstash-9.5.0-dependencies]
+
+* Bump OpenTelemetry to 1.62.0 [#19209](https://github.com/elastic/logstash/pull/19209)
+
+### Plugins [logstash-plugin-9.5.0-changes]
+
+::::{important}
+
+This release bundles the Kafka integration plugin `12.x`, replacing `11.x`. The upgrade includes Apache Kafka client 4.x with breaking changes — see the [9.5.0 breaking changes](/release-notes/breaking-changes.md#logstash-950-breaking-changes) for details and required actions.
+
+::::
+
+**Beats Input - 7.0.13**
+
+* Update Netty dependency to 4.1.136.Final [#575](https://github.com/logstash-plugins/logstash-input-beats/pull/575)
+
+**Elastic_integration Filter - 9.5.2**
+
+* Set SO_TIMEOUT on IOReactor to ensure NIO connections have a baseline socket timeout, preventing indefinite hangs when connection pool restore fails to apply the request-level timeout [#480](https://github.com/elastic/logstash-filter-elastic_integration/pull/480)
+
+* Sync up with Elasticsearch 9.5 branch to pull latest dependencies [#476](https://github.com/elastic/logstash-filter-elastic_integration/pull/476)
+
+* Fixes an issue where a field set by an integration pipeline to `java.util.Date` value-object representing a timestamp could not be converted to a timestamp [#460](https://github.com/elastic/logstash-filter-elastic_integration/issues/460)
+* Applies Elasticsearch geoip module relocation changes [#445](https://github.com/elastic/logstash-filter-elastic_integration/pull/445)
+
+**Elasticsearch Filter - 4.4.1**
+
+* Support Elastic Cloud API keys in the `api_key` option, which now accepts an `id:api_key` pair, its base64-encoded form, or an `essu_` Cloud API key, and rejects an unrecognized format at startup [#215](https://github.com/logstash-plugins/logstash-filter-elasticsearch/pull/215)
+
+* Drop support for Logstash 7.x by requiring `elasticsearch` gem >= 8. Logstash 8+ continues to work as before [#213](https://github.com/logstash-plugins/logstash-filter-elasticsearch/pull/213)
+
+**Elasticsearch Input - 5.3.2**
+
+* Support Elastic Cloud API keys in the `api_key` option, which now accepts an `id:api_key` pair, its base64-encoded form, or an `essu_` Cloud API key, and rejects an unrecognized format at startup [#274](https://github.com/logstash-plugins/logstash-input-elasticsearch/pull/274)
+
+* Fix serverless request failure caused by conflicting `compatible-with` and `Elastic-Api-Version` headers when using elasticsearch-ruby v9 [#269](https://github.com/logstash-plugins/logstash-input-elasticsearch/pull/269)
+
+* Drop support for Logstash 7.x by requiring `elasticsearch` gem >= 8. Logstash 8+ continues to work as before [#252](https://github.com/logstash-plugins/logstash-input-elasticsearch/pull/252)
+
+**Http Input - 4.1.13**
+
+* Fix to use the `Content-type` declared charset to decode the request body [#230](https://github.com/logstash-plugins/logstash-input-http/pull/230)
+
+* Update Netty dependency to 4.1.136.Final [#228](https://github.com/logstash-plugins/logstash-input-http/pull/228)
+
+**Tcp Input - 7.0.12**
+
+* Update Netty dependency to 4.1.136.Final [#281](https://github.com/logstash-plugins/logstash-input-tcp/pull/281)
+
+**Jdbc Integration - 5.6.4**
+
+* Fix connection leak on statement retry by opening JDBC connection once outside retry loop [#201](https://github.com/logstash-plugins/logstash-integration-jdbc/pull/201)
+
+**Kafka Integration - 12.1.5**
+
+* Fix `sasl_jaas_config` output configuration [#245](https://github.com/logstash-plugins/logstash-integration-kafka/pull/245)
+
+* Update Kafka client to 4.2.0 [#243](https://github.com/logstash-plugins/logstash-integration-kafka/pull/243)
+  * Remove explicit `lz4-java` dependency (now transitive from Kafka client)
+  * Document `by_duration` offset reset strategy (available since Apache Kafka 4.0.0)
+
+* Mask sensitive `sasl_jaas_config` values in debug logs to prevent credential exposure [#232](https://github.com/logstash-plugins/logstash-integration-kafka/pull/232)
+
+* Update Kafka client to 4.1.0 and transitive dependencies [#205](https://github.com/logstash-plugins/logstash-integration-kafka/pull/205)
+  * **Breaking:** partitioner options `default` and `uniform_sticky` are removed
+  * `linger_ms` default value changed from `0` to `5`
+  * Add `group_protocols` option for configuring Kafka consumer rebalance protocol
+  * Setting `group_protocol => consumer` opts in to the new consumer group protocol
+
+* Remove duplicated deprecation log entry [#208](https://github.com/logstash-plugins/logstash-integration-kafka/pull/208)
+
+**Snmp Integration - 4.3.1**
+
+* Generate error events with `_snmpfailure` tag when all SNMP operations fail and the response data is empty (timeout for example) [#92](https://github.com/logstash-plugins/logstash-integration-snmp/pull/92)
+
+* Handle partial responses and errors gracefully: add `tag_on_failure` (default: `["_snmpfailure"]`) to tag events when SNMP operations fail, and `allow_partial_response` (default: `false`) to preserve partial data from failed `walk`/`table` operations [#91](https://github.com/logstash-plugins/logstash-integration-snmp/pull/91)
+
+**Udp Output - 3.3.0**
+
+* Added support for IPv6 addresses [#16](https://github.com/logstash-plugins/logstash-output-udp/pull/16)
+
+## 9.4.10 [logstash-9.4.10-release-notes]
+
+::::{important}
+This release contains security fixes. Please see our [security advisory](https://discuss.elastic.co/c/announcements/security-announcements/31) for more details.
+::::
+
+### Features and enhancements [logstash-9.4.10-features-enhancements]
+
+* Logstash now starts the JVM with `-XX:-UseBASE64Intrinsics` unless `UseBASE64Intrinsics` is already set in `jvm.options` or `LS_JAVA_OPTS`. To opt back in, set `-XX:+UseBASE64Intrinsics` [#19906](https://github.com/elastic/logstash/pull/19906)
+
+### Fixes [logstash-9.4.10-fixes]
+
+* Fixed loading a pipeline configuration from an `http://` or `https://` URL in `path.config` (or `-f <url>`), which failed with `NameError: uninitialized constant ...ConfigRemoteLoader::Net` [#19839](https://github.com/elastic/logstash/pull/19839)
+
+* Fixed pipelines defined in `pipelines.yml` no longer being reloaded after a single error while loading their config source. Concurrent config fetches no longer see another pipeline's settings [#19838](https://github.com/elastic/logstash/pull/19838)
+
+* Fixed Logstash sometimes not exiting after an unexpected fatal error [#19729](https://github.com/elastic/logstash/pull/19729)
+
+* Fixed an issue where frequent requests to the monitoring API (for example from Metricbeat, Elastic Agent, or Kubernetes probes) could increase native memory usage by several hundred MB [#19721](https://github.com/elastic/logstash/pull/19721)
+
+* The Ironbank Docker image includes the `openssl` CLI again, which the UBI 10 base image no longer provides [#19793](https://github.com/elastic/logstash/pull/19793)
+
+### Updates to dependencies [logstash-9.4.10-dependencies]
+
+* Update bundled JRuby to 10.0.8.0 [#19824](https://github.com/elastic/logstash/pull/19824)
+
+* Windows packages now bundle Temurin 21.0.13+9, matching the other platforms [#19808](https://github.com/elastic/logstash/pull/19808)
+
+* Update the Ironbank Docker image base to UBI 10.3 [#19867](https://github.com/elastic/logstash/pull/19867)
+
+### Plugins [logstash-plugin-9.4.10-changes]
+
+**Rabbitmq Integration - 7.4.5**
+
+* Recover from broker-closed output channels without leaking channels or losing events [#88](https://github.com/logstash-plugins/logstash-integration-rabbitmq/pull/88)
+
+
+## 9.4.9 [logstash-9.4.9-release-notes]
+
+::::{important}
+This release contains security fixes. Please see our [security advisory](https://discuss.elastic.co/c/announcements/security-announcements/31) for more details.
+::::
+
+### Updates to dependencies [logstash-9.4.9-dependencies]
+
+* Update bundled JDK to Temurin 21.0.13+9, which no longer trusts the emSign ECC Root CA - G3 certificate authority. Windows packages still bundle Temurin 21.0.12.1+1, with emSign ECC Root CA - G3 removed from its trust store [#19746](https://github.com/elastic/logstash/pull/19746)
+* Update Jackson to 2.21.8 [#19742](https://github.com/elastic/logstash/pull/19742)
+* Update Guava to 33.7.2 [#19694](https://github.com/elastic/logstash/pull/19694)
+
+### Plugins [logstash-plugin-9.4.9-changes]
+
+**Csv Filter - 3.1.3**
+
+* Require `csv` `~> 3.3, >= 3.3.6`, which fixes the JRuby CSV.parse_line performance regression ([ruby/csv#361](https://github.com/ruby/csv/issues/361)). The `< 3.2.6` pin allowed `logstash-plugin update` to resolve csv 0.1.0, which breaks on Ruby 3 [#96](https://github.com/logstash-plugins/logstash-filter-csv/pull/96)
+
+* Pin `csv` dependency to `< 3.2.6` to avoid a JRuby CSV.parse_line performance regression introduced in csv 3.2.6 [#94](https://github.com/logstash-plugins/logstash-filter-csv/pull/94)
+
+**Elastic_integration Filter - 9.4.12**
+
+* Sync up with Elasticsearch 9.4 branch to pull latest dependencies [#539](https://github.com/elastic/logstash-filter-elastic_integration/pull/539)
+
+* Update Jackson dependency to 3.1.8 [#521](https://github.com/elastic/logstash-filter-elastic_integration/pull/521)
+
+**Azure_event_hubs Input - 1.5.12**
+
+* Update Jackson to 2.21.8 [#126](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/126)
+
+* Update Jackson dependency to 2.21.7 and `guava` dependency to 33.7.2-jre [#125](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/125)
+
+**Kafka Integration - 11.8.15**
+
+* Update Jackson dependency to 2.21.8 [#293](https://github.com/logstash-plugins/logstash-integration-kafka/pull/293)
+
+* Update Jackson dependency to 2.21.7, and require `snappy-java` 1.1.10.10 or later and `guava` 33.7.2-jre or later [#290](https://github.com/logstash-plugins/logstash-integration-kafka/pull/290)
+
+* Upgrade `lz4-java` dependency to 1.11.4 [#288](https://github.com/logstash-plugins/logstash-integration-kafka/pull/288)
+
+**Webhdfs Output - 3.1.2**
+
+* Update `snappy-java` dependency to 1.1.10.12 [#53](https://github.com/logstash-plugins/logstash-output-webhdfs/pull/53)
+
+
+## 9.4.8 [logstash-9.4.8-release-notes]
+
+::::{important}
+The 9.4.8 release contains fixes for potential security vulnerabilities.
+Check out the [security advisory](https://discuss.elastic.co/c/announcements/security-announcements/31) for details.
+::::
+
+### Updates to dependencies [logstash-9.4.8-dependencies]
+
+* Update bundled JDK to 21.0.12.1 build 1 [#19508](https://github.com/elastic/logstash/pull/19508)
+* Update bundled JRuby to 10.0.7.0 [#19609](https://github.com/elastic/logstash/pull/19609)
+* Update Jackson to 2.21.7 and jrjackson to 0.5.4 [#19442](https://github.com/elastic/logstash/pull/19442) [#19577](https://github.com/elastic/logstash/pull/19577)
+* Upgrade `rubyzip` dependency to 3.x [#19501](https://github.com/elastic/logstash/pull/19501)
+* Upgrade `zstd-jni` dependency to 1.5.7-14 [#19512](https://github.com/elastic/logstash/pull/19512)
+
+### Updates to documentations [logstash-9.4.8-documentations]
+
+* Document that the `lumberjack` input plugin should not be used for Logstash-to-Logstash communication [#19505](https://github.com/elastic/logstash/pull/19505)
+
+### Plugins [logstash-plugin-9.4.8-changes]
+
+**Beats Input - 7.0.15**
+
+* Update Netty dependency to 4.1.138.Final [#579](https://github.com/logstash-plugins/logstash-input-beats/pull/579)
+
+**Http Input - 4.2.2**
+
+* Update Netty dependency to 4.1.138.Final [#241](https://github.com/logstash-plugins/logstash-input-http/pull/241)
+
+**Tcp Input - 7.0.15**
+
+* Update Netty dependency to 4.1.138.Final [#290](https://github.com/logstash-plugins/logstash-input-tcp/pull/290)
+
+**Rabbitmq Integration - 7.4.4**
+
+* Upgrade march_hare to consume 4.10+ [#87](https://github.com/logstash-plugins/logstash-integration-rabbitmq/pull/87)
+
+## 9.4.7 [logstash-9.4.7-release-notes]
+
+No user-facing changes in Logstash core.
+
+### Plugins [logstash-plugin-9.4.7-changes]
+
+**Elastic_integration Filter - 9.4.8**
+
+* Require httpclient5 5.6.4 or later [#502](https://github.com/elastic/logstash-filter-elastic_integration/pull/502)
+
+* Update jackson dependency to 3.1.6 [#498](https://github.com/elastic/logstash-filter-elastic_integration/pull/498)
+
+**Azure_event_hubs Input - 1.5.10**
+
+* Update `proton-j` to 0.35.0 [#122](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/122)
+
+**Tcp Input - 7.0.14**
+
+* Fix for processing the HA Proxy protocol, considering the line can be split in multiple buffers. [#286](https://github.com/logstash-plugins/logstash-input-tcp/pull/286)
+
+**Jdbc Integration - 5.6.6**
+
+* Fix access method for large tables to avoid materializing the full result set in memory and triggering an out-of-memory error. [#204](https://github.com/logstash-plugins/logstash-integration-jdbc/pull/204)
+
+* Prevent concurrent Sequel JDBC subadapter initialization races by preloading adapter at driver load time [#203](https://github.com/logstash-plugins/logstash-integration-jdbc/pull/203)
+
+**Kafka Integration - 11.8.12**
+
+* Upgrade zstd-jni dependency [#280](https://github.com/logstash-plugins/logstash-integration-kafka/pull/280)
+
+**Scheduler Mixin - 1.0.2**
+
+* Fix: terminate idle scheduler work threads on plugin close, which leaked one thread per pipeline reload [#7](https://github.com/logstash-plugins/logstash-mixin-scheduler/pull/7)
+
+**Email Output - 4.1.4**
+
+* Requiere `mail` dependency 2.9 or later  [#72](https://github.com/logstash-plugins/logstash-output-email/pull/72)
+
+## 9.4.6 [logstash-9.4.6-release-notes]
+
+### Features and enhancements [logstash-9.4.6-features-enhancements]
+
+* Include timestamp in health report snapshot API response [#19422](https://github.com/elastic/logstash/pull/19422)
+
+### Fixes [logstash-9.4.6-fixes]
+
+* Fix a `NoSuchFileException` in the dead letter queue that could occur during oldest segment resolution when a segment file is concurrently removed [#19409](https://github.com/elastic/logstash/pull/19409)
+
+### Updates to dependencies [logstash-9.4.6-dependencies]
+
+* Updated concurrent-ruby gem [#19428](https://github.com/elastic/logstash/pull/19428)
+
+### Plugins [logstash-plugin-9.4.6-changes]
+
+**Edn Codec - 3.1.1**
+
+* Fix `NameError: uninitialized constant Bignum` that prevented the codec from loading on Logstash 9.4+ [#8](https://github.com/logstash-plugins/logstash-codec-edn/pull/8)
+* The `edn` gem references the `Bignum` constant, which Ruby removed in 3.2 (shipped by the JRuby in Logstash 9.4+). This raised a `NameError` when the codec registered, so any pipeline using the `edn` codec failed to start. Alias the removed `Fixnum`/`Bignum` constants to `Integer` before requiring `edn`.
+
+**Edn_lines Codec - 3.1.1**
+
+* Fix `NameError: uninitialized constant Bignum` that prevented the codec from loading on Logstash 9.4+ [#8](https://github.com/logstash-plugins/logstash-codec-edn_lines/pull/8)
+* The `edn` gem references the `Bignum` constant, which Ruby removed in 3.2 (shipped by the JRuby in Logstash 9.4+). This raised a `NameError` when the codec registered, so any pipeline using the `edn_lines` codec failed to start. Alias the removed `Fixnum`/`Bignum` constants to `Integer` before requiring `edn`.
+
+**Anonymize Filter - 3.0.8**
+
+* Fix `NameError: uninitialized constant Fixnum` when using the `MURMUR3` algorithm on Logstash 9.4+ (Ruby 3.2+, which removed `Fixnum` in favor of `Integer`) [#19](https://github.com/logstash-plugins/logstash-filter-anonymize/pull/19)
+
+**Azure_event_hubs Input - 1.5.9**
+
+* Update jackson dependency to 2.21.6 [#121](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/121)
+
+**Beats Input - 7.0.14**
+
+* Update Netty dependency to 4.1.137.Final [#576](https://github.com/logstash-plugins/logstash-input-beats/pull/576)
+
+**Http Input - 4.2.1**
+
+* Update Netty dependency to 4.1.137.Final [#239](https://github.com/logstash-plugins/logstash-input-http/pull/239)
+
+* Add optional HTTP traffic logging (disabled by default). To enable it, turn on debug logging. [#237](https://github.com/logstash-plugins/logstash-input-http/pull/237)
+
+**Jms Input - 3.3.2**
+
+* Fix `NameError: uninitialized constant Fixnum` when reading a JMS MapMessage on Logstash 9.4+ [#63](https://github.com/logstash-plugins/logstash-input-jms/pull/63)
+* The `jruby-jms` gem references the `Fixnum` constant, which Ruby removed in 3.2 (shipped by the JRuby in Logstash 9.4+). This raised a `NameError` while decoding a JMS MapMessage. Alias the removed `Fixnum`/`Bignum` constants to `Integer` before requiring `jms`.
+
+**Tcp Input - 7.0.13**
+
+* Update Netty dependency to 4.1.137.Final [#284](https://github.com/logstash-plugins/logstash-input-tcp/pull/284)
+
+**Kafka Integration - 11.8.11**
+
+* Update jackson dependency to 2.21.6 [#275](https://github.com/logstash-plugins/logstash-integration-kafka/pull/275)
+
+## 9.4.5 [logstash-9.4.5-release-notes]
+
+### Updates to dependencies [logstash-9.4.5-dependencies]
+
+* Updated JDK to 21.0.12 build 8 [#19365](https://github.com/elastic/logstash/pull/19365)
+
+### Plugins [logstash-plugin-9.4.5-changes]
+
+**Elastic_integration Filter - 9.4.6**
+
+* Apply the default 30-second socket timeout to low-level HTTP connections so stalled connections time out consistently. [#480](https://github.com/elastic/logstash-filter-elastic_integration/pull/480)
+
+**Translate Filter - 3.5.1**
+
+* Fixes an issue where failing to load a dictionary could cause the plugin to continue to run with a missing or partially-updated dictionary; this issue was especially noticeable when configured with `refresh_behaviour => replace`, which clears the dictionary before loading the replacement [#112](https://github.com/logstash-plugins/logstash-filter-translate/issues/112).
+
+**Beats Input - 7.0.13**
+
+* Update Netty dependency to 4.1.136.Final [#575](https://github.com/logstash-plugins/logstash-input-beats/pull/575)
+
+**Http Input - 4.1.13**
+
+* Fix to use the `Content-type` declared charset to decode the request body [#230](https://github.com/logstash-plugins/logstash-input-http/pull/230)
+
+* Update Netty dependency to 4.1.136.Final [#228](https://github.com/logstash-plugins/logstash-input-http/pull/228)
+
+**Tcp Input - 7.0.12**
+
+* Update Netty dependency to 4.1.136.Final [#281](https://github.com/logstash-plugins/logstash-input-tcp/pull/281)
+
+**Jdbc Integration - 5.6.4**
+
+* Fix connection leak on statement retry by opening JDBC connection once outside retry loop [#201](https://github.com/logstash-plugins/logstash-integration-jdbc/pull/201)
+
+## 9.4.4 [logstash-9.4.4-release-notes]
+
+### Updates to dependencies [logstash-9.4.4-dependencies]
+
+* Updated JRuby to 10.0.6.0 [#19279](https://github.com/elastic/logstash/pull/19279)
+* Updated Jackson and jrjackson dependencies [#19286](https://github.com/elastic/logstash/pull/19286)
+* Upgraded Puma to 8.x [#19234](https://github.com/elastic/logstash/pull/19234)
+
+### Plugins [logstash-plugin-9.4.4-changes]
+
+**Elastic_integration Filter - 9.4.5**
+
+* Sync up with Elasticsearch 9.4 branch to pull latest dependencies [#477](https://github.com/elastic/logstash-filter-elastic_integration/pull/477)
+
+* Update jackson dependency to 3.1.4 [#467](https://github.com/elastic/logstash-filter-elastic_integration/pull/467)
+
+**Azure_event_hubs Input - 1.5.8**
+
+* Update jackson dependency to 2.21.4 [#118](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/118)
+
+**Beats Input - 7.0.12**
+
+* When configured to use a port that is already in use, the failure is now propagated to the pipeline [#537](https://github.com/logstash-plugins/logstash-input-beats/pull/537)
+    This fixes an issue where a misconfigured input could retry indefinitely while Logstash's health report continued to report the pipeline as healthy.
+
+**Http Input - 4.1.11**
+
+* When configured to use a port that is already in use, the failure is now propagated to the pipeline [#221](https://github.com/logstash-plugins/logstash-input-http/pull/221)
+    This fixes an issue where a misconfigured input could retry indefinitely while Logstash's health report continued to report the pipeline as healthy.
+
+**Kafka Integration - 11.8.10**
+
+* Update jackson dependency to 2.21.4 [#269](https://github.com/logstash-plugins/logstash-integration-kafka/pull/269)
+
+**Elasticsearch Output - 12.1.6**
+
+* Fix serverless compatibility: nil params in pool requests and unsupported template settings [#1276](https://github.com/logstash-plugins/logstash-output-elasticsearch/pull/1276)
+
+* Support Elastic Cloud API keys in the `api_key` option, which now accepts an `id:api_key` pair, its base64-encoded form, or an `essu_` Cloud API key, and rejects an unrecognized format at startup [#1274](https://github.com/logstash-plugins/logstash-output-elasticsearch/pull/1274)
+
+* [Doc] Add note for index option [#1269](https://github.com/logstash-plugins/logstash-output-elasticsearch/pull/1269)
+
+
 ## 9.4.3 [logstash-9.4.3-release-notes]
 
 ### Features and enhancements [logstash-9.4.3-features-enhancements]
@@ -230,6 +926,47 @@ The Kafka Integration plugin `11.x` has been deprecated. The next minor Logstash
 **Gelf Input - 3.4.0**
 
 * Updates the `gelf` dependency [#77](https://github.com/logstash-plugins/logstash-input-gelf/pull/77)
+
+## 9.3.8 [logstash-9.3.8-release-notes]
+
+### Updates to dependencies [logstash-9.3.8-dependencies]
+
+* Updated JRuby to 9.4.15.0 [#19290](https://github.com/elastic/logstash/pull/19290)
+* Updated Jackson and jrjackson dependencies [#19289](https://github.com/elastic/logstash/pull/19289)
+
+### Plugins [logstash-plugin-9.3.8-changes]
+
+**Elastic_integration Filter - 9.3.7**
+
+* Sync up with Elasticsearch 9.3 branch to pull latest dependencies [#478](https://github.com/elastic/logstash-filter-elastic_integration/pull/478)
+
+* Update jackson dependency to 3.1.4 [#470](https://github.com/elastic/logstash-filter-elastic_integration/pull/470)
+
+**Azure_event_hubs Input - 1.5.8**
+
+* Update jackson dependency to 2.21.4 [#118](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/118)
+
+**Beats Input - 7.0.12**
+
+* When configured to use a port that is already in use, the failure is now propagated to the pipeline [#537](https://github.com/logstash-plugins/logstash-input-beats/pull/537)
+    This fixes an issue where a misconfigured input could retry indefinitely while Logstash's health report continued to report the pipeline as healthy.
+
+**Http Input - 4.1.11**
+
+* When configured to use a port that is already in use, the failure is now propagated to the pipeline [#221](https://github.com/logstash-plugins/logstash-input-http/pull/221)
+    This fixes an issue where a misconfigured input could retry indefinitely while Logstash's health report continued to report the pipeline as healthy.
+
+**Kafka Integration - 11.8.10**
+
+* Update jackson dependency to 2.21.4 [#269](https://github.com/logstash-plugins/logstash-integration-kafka/pull/269)
+
+**Elasticsearch Output - 12.1.6**
+
+* Fix serverless compatibility: nil params in pool requests and unsupported template settings [#1276](https://github.com/logstash-plugins/logstash-output-elasticsearch/pull/1276)
+
+* Support Elastic Cloud API keys in the `api_key` option, which now accepts an `id:api_key` pair, its base64-encoded form, or an `essu_` Cloud API key, and rejects an unrecognized format at startup [#1274](https://github.com/logstash-plugins/logstash-output-elasticsearch/pull/1274)
+
+* [Doc] Add note for index option [#1269](https://github.com/logstash-plugins/logstash-output-elasticsearch/pull/1269)
 
 ## 9.3.7 [logstash-9.3.7-release-notes]
 

@@ -1,5 +1,5 @@
 dependency,dependencyUrl,licenseOverride,copyright,sourceURL
-"Red Hat Universal Base Image minimal:",https://catalog.redhat.com/software/containers/ubi8/ubi-minimal/5c359a62bed8bd75a2c3fba8,Custom;https://www.redhat.com/licenses/EULA_Red_Hat_Universal_Base_Image_English_20190422.pdf,,https://oss-dependencies.elastic.co/red-hat-universal-base-image-minimal/8/ubi-minimal-8-source.tar.gz
+"Red Hat Universal Base Image minimal:",https://catalog.redhat.com/software/containers/ubi9/ubi-minimal/61832888c0d15aff4912fe0d,Custom;https://www.redhat.com/licenses/EULA_Red_Hat_Universal_Base_Image_English_20190422.pdf,,https://oss-dependencies.elastic.co/red-hat-universal-base-image-minimal/9/ubi-minimal-9-source.tar.gz
 "abbrev:",https://github.com/ruby/abbrev,BSD-2-Clause
 "addressable:",https://github.com/sporkmonger/addressable,Apache-2.0
 "amazing_print:",https://github.com/amazing-print/amazing_print,MIT
@@ -33,7 +33,8 @@ dependency,dependencyUrl,licenseOverride,copyright,sourceURL
 "com.fasterxml.jackson.core:jackson-databind:",https://github.com/FasterXML/jackson-databind,Apache-2.0
 "com.fasterxml.jackson.dataformat:jackson-dataformat-cbor:",https://github.com/FasterXML/jackson-dataformats-binary,Apache-2.0
 "com.fasterxml.jackson.module:jackson-module-afterburner:",https://github.com/FasterXML/jackson-modules-base,Apache-2.0
-"com.github.luben:zstd-jni:1.5.7-4",https://github.com/luben/zstd-jni,BSD-2-Clause
+"com.github.luben:zstd-jni:1.5.7-14",https://github.com/luben/zstd-jni,BSD-2-Clause
+"com.google.code.findbugs:jsr305:",http://findbugs.sourceforge.net/,Apache-2.0
 "com.google.googlejavaformat:google-java-format:",https://github.com/google/google-java-format,Apache-2.0
 "com.google.guava:guava:",https://github.com/google/guava,Apache-2.0
 "commons-codec:commons-codec:",http://commons.apache.org/proper/commons-codec/,Apache-2.0
@@ -107,7 +108,7 @@ dependency,dependencyUrl,licenseOverride,copyright,sourceURL
 "jls-grok:",https://github.com/jordansissel/ruby-grok,Apache-2.0
 "jls-lumberjack:",https://github.com/elastic/ruby-lumberjack,Apache-2.0
 "jmespath:",https://github.com/jmespath/jmespath.rb,Apache-2.0
-"jrjackson:",https://github.com/guyboertje/jrjackson,Apache-2.0
+"jrjackson:",https://github.com/elastic/jrjackson,Apache-2.0
 "jruby-jms:",https://github.com/reidmorrison/jruby-jms,Apache-2.0
 "jruby-openssl:","https://github.com/jruby/jruby-openssl/",EPL-1.0
 "jruby-readline:",https://github.com/jruby/jruby,EPL-1.0
@@ -216,7 +217,7 @@ dependency,dependencyUrl,licenseOverride,copyright,sourceURL
 "ruby-progressbar:",https://github.com/jfelchner/ruby-progressbar,MIT
 "ruby2_keywords",https://github.com/ruby/ruby2_keywords,BSD-2-Clause
 "rubygems-update:",https://guides.rubygems.org,MIT
-"rubyzip:",https://github.com/rubyzip/rubyzip,BSD-2-Clause-FreeBSD
+"rubyzip:",https://github.com/rubyzip/rubyzip,BSD-2-Clause
 "rufus-scheduler:",http://github.com/jmettraux/rufus-scheduler,MIT
 "securerandom:",https://github.com/ruby/securerandom,BSD-2-Clause
 "semantic_logger:",https://github.com/rocketjob/semantic_logger,Apache-2.0

@@ -1,3 +1,4 @@
+import copy
 import os
 import sys
 
@@ -14,6 +15,20 @@ def to_bk_key_friendly_string(key):
     mapping_table = str.maketrans({'.': '_'})
 
     return key.translate(mapping_table)
+
+# Build and ship steps talk to external services (docker.elastic.co, GCS, JDK catalog).
+# Retry them to absorb transient network timeouts.
+AUTOMATIC_RETRY = {"automatic": [{"exit_status": "*", "limit": 2}]}
+
+def with_automatic_retry(steps):
+    """
+    Add the automatic retry policy to every step in the list and return the list.
+    """
+
+    for step in steps:
+        step["retry"] = copy.deepcopy(AUTOMATIC_RETRY)
+
+    return steps
 
 def package_x86_step(branch, workflow_type):
     step = f'''
@@ -155,10 +170,11 @@ def ship_observability_sre_image_steps(branch, workflow_type):
 '''
     return step
 
-def publish_dra_step(branch, workflow_type, depends_on):
+def dra_prep_step(branch, workflow_type, depends_on, stack_version, dra_upload):
+    upload_str = "true" if dra_upload else "false"
     step = f'''
-- label: ":elastic-stack: Publish  / {branch}-{workflow_type.upper()} DRA artifacts"
-  key: "logstash_publish_dra"
+- label: ":package: DRA Prep / {branch}-{workflow_type.upper()}"
+  key: "logstash_dra_prep"
   depends_on: "{depends_on}"
   agents:
     provider: gcp
@@ -166,18 +182,70 @@ def publish_dra_step(branch, workflow_type, depends_on):
     image: family/platform-ingest-logstash-ubuntu-2204
     machineType: "n2-standard-16"
     diskSizeGb: 200
-  command: |
-    echo "+++ Restoring Artifacts"
-    buildkite-agent artifact download "build/logstash*" .
-    buildkite-agent artifact download "build/distributions/**/*" .
-    echo "+++ Changing permissions for the release manager"
-    sudo chown -R :1000 build
-    echo "+++ Running DRA publish step"
-    export WORKFLOW_TYPE="{workflow_type}"
-    .buildkite/scripts/dra/publish.sh
-    '''
-
+  command: ".buildkite/scripts/dra/stage-dra-artifacts.sh"
+  artifact_paths:
+    - "artifacts/dra/logstash/*/manifest-*.json"
+  plugins:
+    - elastic/dra-prep#v0.1.6:
+        product_id: "logstash"
+        stack_version: "{stack_version}"
+        workflow: "{workflow_type}"
+        upload: {upload_str}
+'''
     return step
+
+def dra_annotate_step(workflow_type, depends_on):
+    step = f'''
+- label: ":memo: Annotate DRA summary / {workflow_type.upper()}"
+  key: "logstash_dra_annotate"
+  depends_on: "{depends_on}"
+  command: ".buildkite/scripts/dra/dra-annotate.sh {workflow_type}"
+  agents:
+    provider: gcp
+    imageProject: elastic-images-prod
+    image: family/platform-ingest-logstash-ubuntu-2204
+  timeout_in_minutes: 5
+'''
+    return step
+
+def dra_trigger_step(workflow_type, stack_version, depends_on):
+    step = f'''
+- label: ":pipeline: DRA processing for logstash ({workflow_type})"
+  key: "logstash_dra_trigger"
+  trigger: "unified-release-dra-processing"
+  depends_on: "{depends_on}"
+  build:
+    env:
+      DRA_PRODUCT_ID: "logstash"
+      DRA_STACK_VERSION: "{stack_version}"
+      DRA_WORKFLOW: "{workflow_type}"
+'''
+    return step
+
+def delete_build_artifacts(depends_on):
+    step = f'''
+- label: ":wastebasket: Delete build artifacts"
+  key: "delete_build_artifacts"
+  depends_on: "{depends_on}"
+  command: "true"
+  plugins:
+    - elastic/vault-secrets#v0.1.1:
+        path: "kv/ci-shared/manage-buildkite-artifacts/delete"
+        field: "token"
+        env_var: "BUILDKITE_API_TOKEN"
+    - elastic/delete-build-artifacts#v0.1.0:
+        continue-on-error: true
+  agents:
+    provider: k8s
+'''
+    return step
+
+def get_base_version():
+    with open("versions.yml") as f:
+        for line in f:
+            if line.startswith("logstash:"):
+                return line.split(":", 1)[1].strip()
+    raise RuntimeError("logstash version not found in versions.yml")
 
 def build_steps_to_yaml(branch, workflow_type):
     steps = []
@@ -186,7 +254,7 @@ def build_steps_to_yaml(branch, workflow_type):
     steps.extend(yaml.safe_load(package_x86_docker_step(branch, workflow_type)))
     steps.extend(yaml.safe_load(package_aarch64_docker_step(branch, workflow_type)))
 
-    return steps
+    return with_automatic_retry(steps)
 
 if __name__ == "__main__":
     try:
@@ -216,14 +284,39 @@ if __name__ == "__main__":
             "steps": build_steps_to_yaml(branch, workflow_type),
         })
 
-        # Pull artifacts built above and publish them via the release-manager
+        # DRA_DRY_RUN env-var: when set to "true",
+        # the plugin runs but does not upload to GCS, annotation and
+        # processing-trigger steps are skipped entirely.
+        dry_run = os.environ.get("DRA_DRY_RUN", "").lower() == "true"
+        dra_upload = not dry_run
+
+        base_version = get_base_version()
+        stack_version = base_version
+        if workflow_type == "staging" and version_qualifier:
+            stack_version = f"{base_version}-{version_qualifier}"
+
+        # Pull artifacts built above and hand them to elastic/dra-prep
         structure["steps"].extend(
-            yaml.safe_load(publish_dra_step(branch, workflow_type, depends_on=group_key)),
+            yaml.safe_load(dra_prep_step(
+                branch, workflow_type, depends_on=group_key,
+                stack_version=stack_version, dra_upload=dra_upload,
+            )),
         )
+
+        if dra_upload:
+            structure["steps"].extend(
+                yaml.safe_load(dra_trigger_step(workflow_type, stack_version, depends_on="logstash_dra_prep")),
+            )
+            structure["steps"].extend(
+                yaml.safe_load(dra_annotate_step(workflow_type, depends_on="logstash_dra_trigger")),
+            )
+            structure["steps"].extend(
+                yaml.safe_load(delete_build_artifacts(depends_on="logstash_dra_annotate")),
+            )
 
         # Once published, do the same for observabilitySRE image
         structure["steps"].extend(
-            yaml.safe_load(ship_observability_sre_image_steps(branch, workflow_type)),
+            with_automatic_retry(yaml.safe_load(ship_observability_sre_image_steps(branch, workflow_type))),
         )
 
     print(YAML_HEADER + yaml.dump(structure, Dumper=yaml.Dumper, sort_keys=False))
