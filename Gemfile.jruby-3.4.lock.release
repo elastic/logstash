@@ -47,14 +47,14 @@ GEM
     avro (1.10.2)
       multi_json (~> 1)
     aws-eventstream (1.4.1)
-    aws-partitions (1.1316.0)
+    aws-partitions (1.1319.0)
     aws-sdk-cloudfront (1.173.0)
       aws-sdk-core (~> 3, >= 3.274.0)
       aws-sigv4 (~> 1.5)
     aws-sdk-cloudwatch (1.164.0)
       aws-sdk-core (~> 3, >= 3.274.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-core (3.274.0)
+    aws-sdk-core (3.275.0)
       aws-eventstream (~> 1, >= 1.4.1)
       aws-partitions (~> 1, >= 1.992.0)
       aws-sigv4 (~> 1.9)
@@ -309,7 +309,7 @@ GEM
       lru_redux (~> 1.1.0)
     logstash-filter-drop (3.0.5)
       logstash-core-plugin-api (>= 1.60, <= 2.99)
-    logstash-filter-elastic_integration (9.6.1-java)
+    logstash-filter-elastic_integration (9.6.2-java)
       logstash-core (>= 8.7.0)
       logstash-core-plugin-api (>= 1.60, <= 2.99)
     logstash-filter-elasticsearch (4.4.1)
@@ -393,7 +393,7 @@ GEM
       logstash-core-plugin-api (>= 1.60, <= 2.99)
       nokogiri (>= 1.18.9)
       xml-simple
-    logstash-input-azure_event_hubs (1.5.12)
+    logstash-input-azure_event_hubs (1.5.13)
       logstash-codec-json
       logstash-codec-plain
       logstash-core-plugin-api (~> 2.0)
@@ -709,7 +709,7 @@ GEM
     net-http (0.10.0)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
-    net-imap (0.6.8)
+    net-imap (0.6.9)
       date
       net-protocol
     net-pop (0.1.2)
@@ -745,7 +745,7 @@ GEM
       method_source (~> 1.0)
       reline (>= 0.6.0)
       spoon (~> 0.0)
-    psych (5.5.1-java)
+    psych (5.5.2-java)
       date
       jar-dependencies (>= 0.1.7)
     public_suffix (5.1.1)
@@ -769,7 +769,7 @@ GEM
     regexp_parser (2.13.4)
     reline (0.7.0)
       io-console (~> 0.5)
-    rexml (3.4.5)
+    rexml (3.4.7)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
