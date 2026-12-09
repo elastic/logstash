@@ -749,7 +749,7 @@ Notice for: aws-eventstream-1.4.1
    limitations under the License.
 
 ==========
-Notice for: aws-partitions-1.1316.0
+Notice for: aws-partitions-1.1319.0
 ----------
 
 
@@ -1370,7 +1370,7 @@ Notice for: aws-sdk-cloudwatch-1.164.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-core-3.274.0
+Notice for: aws-sdk-core-3.275.0
 ----------
 
 
@@ -12951,7 +12951,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 ==========
-Notice for: rexml-3.4.5
+Notice for: rexml-3.4.7
 ----------
 
 source: https://github.com/ruby/rexml/blob/v3.2.5/LICENSE.txt
