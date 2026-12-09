@@ -29,5 +29,5 @@ jruby:
 # Ensure Jackson version here is kept in sync with version used by jrjackson gem
 jrjackson: 0.5.7
 jackson: 2.21.8
-jackson-databind: 2.21.8
+jackson-databind: 2.21.9
 jackson-annotations: 2.21 # standalone release without a patch version
