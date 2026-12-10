@@ -134,6 +134,27 @@ public class StringInterpolationTest extends RubyTestBase {
     }
 
     @Test
+    public void testUnterminatedJavaDateTagAtEndOfTemplateIsKeptVerbatim() throws IOException {
+        Event event = getTestEvent();
+        // missing one closing squiggle, when it's the last char of the template
+        assertEquals("idx-%{{yyyy-MM}", StringInterpolation.evaluate(event, "idx-%{{yyyy-MM}"));
+        assertEquals("%{{yyyy}", StringInterpolation.evaluate(event, "%{{yyyy}"));
+        // same malformed tag in the middle of the template
+        assertEquals("idx-%{{yyyy-MM}x", StringInterpolation.evaluate(event, "idx-%{{yyyy-MM}x"));
+    }
+
+    @Test
+    public void testOnlyExactEpochTagProducesEpochSeconds() throws IOException {
+        Event event = getTestEvent();
+        // prefixes of `+%s` must not be treated as the epoch seconds tag
+        assertEquals("a%{}b", StringInterpolation.evaluate(event, "a%{}b"));
+        assertEquals("a%{+}b", StringInterpolation.evaluate(event, "a%{+}b"));
+        // `+%` is a JODA pattern made of the literal `%`, like `+%ss` in testEpochSeconds
+        assertEquals("a%b", StringInterpolation.evaluate(event, "a%{+%}b"));
+        assertEquals("a1443657600b", StringInterpolation.evaluate(event, "a%{+%s}b"));
+    }
+
+    @Test
     public void testValueIsArray() throws IOException {
         ArrayList<String> l = new ArrayList<>();
         l.add("Hello");
