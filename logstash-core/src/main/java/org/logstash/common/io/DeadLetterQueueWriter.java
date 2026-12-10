@@ -535,6 +535,16 @@ public final class DeadLetterQueueWriter implements Closeable {
             return false;
         }
 
+        if (eventPayloadSize > maxQueueSize) {
+            // the event can't fit even in an empty queue, so no storage policy can make room for it:
+            // drop it, without removing older segments for nothing
+            lastError = String.format("Cannot write event to DLQ(path: %s): event size of %d bytes exceeds maxQueueSize of %d",
+                    queuePath, eventPayloadSize, maxQueueSize);
+            logger.error(lastError);
+            droppedEvents.add(1L);
+            return true;
+        }
+
         // load currentQueueSize from filesystem because there could be a consumer
         // that's already cleaning
         try {
@@ -556,9 +566,10 @@ public final class DeadLetterQueueWriter implements Closeable {
             return true;
         } else {
             try {
+                boolean segmentRemoved;
                 do {
-                    dropTailSegment();
-                } while (exceedMaxQueueSize(eventPayloadSize));
+                    segmentRemoved = dropTailSegment();
+                } while (segmentRemoved && exceedMaxQueueSize(eventPayloadSize));
             } catch (IOException ex) {
                 logger.error("Can't remove some DLQ files while removing older segments", ex);
             }
@@ -673,15 +684,22 @@ public final class DeadLetterQueueWriter implements Closeable {
         return Optional.of(DLQEntry.deserialize(eventBytes).getEntryTime());
     }
 
+    /**
+     * Removes the oldest complete segment, if any.
+     *
+     * @return true if a segment was found to remove, false when there are no complete segments left.
+     * */
     // package-private for testing
-    void dropTailSegment() throws IOException {
+    boolean dropTailSegment() throws IOException {
         // remove oldest segment
         final Optional<Path> oldestSegment = DeadLetterQueueUtils.oldestSegmentPath(queuePath, 0);
         if (oldestSegment.isPresent()) {
             final Path beheadedSegment = oldestSegment.get();
             deleteTailSegment(beheadedSegment, "dead letter queue size exceeded dead_letter_queue.max_bytes size(" + maxQueueSize + ")");
+            return true;
         } else {
             logger.info("Queue size {} exceeded, but no complete DLQ segments found", maxQueueSize);
+            return false;
         }
     }
 
