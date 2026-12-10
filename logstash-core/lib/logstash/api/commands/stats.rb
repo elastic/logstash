@@ -109,9 +109,12 @@ module LogStash
               memo[p_id] = pipeline_stats
             end
 
+          # tracks the pipeline being reported on so a failure in the loop below can name it
+          current_pipeline_id = pipeline_id
           if pipeline_id.nil?
             pipeline_ids = service.get_shallow(:stats, :pipelines).keys
             pipeline_ids.each_with_object({}) do |pipeline_id, result|
+              current_pipeline_id = pipeline_id
               extended_pipeline = extended_stats[pipeline_id.to_s]
               result[pipeline_id] = plugins_stats_report(pipeline_id, extended_pipeline, opts)
             end
@@ -126,11 +129,11 @@ module LogStash
             logger.debug("Pipeline stats requested for unknown pipeline",
                          :pipeline_id => pipeline_id, :message => e.message)
           else
-            log_pipeline_stats_failure(pipeline_id, e)
+            log_pipeline_stats_failure(current_pipeline_id, e)
           end
           {}
         rescue => e
-          log_pipeline_stats_failure(pipeline_id, e)
+          log_pipeline_stats_failure(current_pipeline_id, e)
           {}
         end
 

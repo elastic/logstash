@@ -263,6 +263,13 @@ describe LogStash::Api::Commands::Stats do
                                                                      :exception => RuntimeError,
                                                                      :message => "boom"))
         end
+
+        it "names the failing pipeline when collecting stats for all pipelines" do
+          expect(stats.pipeline).to eq({})
+          expect(logger).to have_received(:warn).with("Failed to collect pipeline stats",
+                                                      hash_including(:pipeline_id => :main,
+                                                                     :exception => RuntimeError))
+        end
       end
     end
 
