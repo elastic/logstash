@@ -47,15 +47,15 @@ public class Range<T extends Integer> {
         return last;
     }
 
+    /**
+     * Yields every value of the range, both bounds included, together with its zero-based index,
+     * like Ruby's {@code Range#each_with_index}. The last yielded index is {@code count() - 1}.
+     */
     public void eachWithIndex(BiConsumer<Integer, Integer> consumer) {
-        // In case of a single value range, we should still yield once
-        if (first.intValue() == last.intValue()) {
-            consumer.accept(first.intValue(), 0);
-            return;
-        }
         int index = 0;
-        for (int value = first.intValue(); value < last.intValue(); value++) {
-            consumer.accept(value, index++);
+        // long counter, so that a range ending at Integer.MAX_VALUE doesn't overflow and loop forever
+        for (long value = first.intValue(); value <= last.intValue(); value++) {
+            consumer.accept((int) value, index++);
         }
     }
 
