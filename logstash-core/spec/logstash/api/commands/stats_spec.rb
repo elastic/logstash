@@ -236,20 +236,6 @@ describe LogStash::Api::Commands::Stats do
         end
       end
 
-      context "when no pipeline metrics are registered yet" do
-        before(:each) do
-          allow(stats.service).to receive(:get_shallow).and_call_original
-          allow(stats.service).to receive(:get_shallow).with(:stats, :pipelines).and_raise(metric_not_found, "no pipelines")
-        end
-
-        it "logs at debug and returns an empty map" do
-          expect(stats.pipeline).to eq({})
-          expect(logger).to have_received(:debug).with("Pipeline stats requested for unknown pipeline",
-                                                       hash_including(:pipeline_id => nil))
-          expect(logger).not_to have_received(:warn)
-        end
-      end
-
       context "when metrics are missing for an existing pipeline" do
         before(:each) do
           allow(stats).to receive(:plugins_stats_report).and_raise(metric_not_found, "missing sub-metric")
@@ -276,13 +262,6 @@ describe LogStash::Api::Commands::Stats do
                                                       hash_including(:pipeline_id => "main",
                                                                      :exception => RuntimeError,
                                                                      :message => "boom"))
-        end
-
-        it "names the failing pipeline when collecting stats for all pipelines" do
-          expect(stats.pipeline).to eq({})
-          expect(logger).to have_received(:warn).with("Failed to collect pipeline stats",
-                                                      hash_including(:pipeline_id => :main,
-                                                                     :exception => RuntimeError))
         end
       end
     end

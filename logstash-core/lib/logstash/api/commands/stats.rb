@@ -109,31 +109,28 @@ module LogStash
               memo[p_id] = pipeline_stats
             end
 
-          # the pipeline being reported on, kept outside the loop so a failure can name it
-          current_pipeline_id = pipeline_id
           if pipeline_id.nil?
             pipeline_ids = service.get_shallow(:stats, :pipelines).keys
-            pipeline_ids.each_with_object({}) do |id, result|
-              current_pipeline_id = id
-              extended_pipeline = extended_stats[id.to_s]
-              result[id] = plugins_stats_report(id, extended_pipeline, opts)
+            pipeline_ids.each_with_object({}) do |pipeline_id, result|
+              extended_pipeline = extended_stats[pipeline_id.to_s]
+              result[pipeline_id] = plugins_stats_report(pipeline_id, extended_pipeline, opts)
             end
           else
             extended_pipeline = extended_stats[pipeline_id.to_s]
             { pipeline_id => plugins_stats_report(pipeline_id, extended_pipeline, opts) }
           end
         rescue LogStash::Instrument::MetricStore::MetricNotFound => e
-          if current_pipeline_id.nil? || service.agent.get_pipeline(current_pipeline_id).nil?
-            # no pipelines yet, or the requested pipeline does not exist (yet); expected when
-            # health checks poll the API, so keep it at debug to avoid flooding the logs.
+          if pipeline_id && service.agent.get_pipeline(pipeline_id).nil?
+            # pipeline does not exist (yet); expected when health checks poll the API,
+            # so keep it at debug to avoid flooding the logs.
             logger.debug("Pipeline stats requested for unknown pipeline",
-                         :pipeline_id => current_pipeline_id, :message => e.message)
+                         :pipeline_id => pipeline_id, :message => e.message)
           else
-            log_pipeline_stats_failure(current_pipeline_id, e)
+            log_pipeline_stats_failure(pipeline_id, e)
           end
           {}
         rescue => e
-          log_pipeline_stats_failure(current_pipeline_id, e)
+          log_pipeline_stats_failure(pipeline_id, e)
           {}
         end
 
