@@ -79,9 +79,9 @@ $ tree logstash-output-mypluginname
 ├── README.md
 ├── Rakefile
 ├── lib
-│   └── logstash
-│       └── outputs
-│           └── mypluginname.rb
+│   └── logstash
+│       └── outputs
+│           └── mypluginname.rb
 ├── logstash-output-mypluginname.gemspec
 └── spec
     └── outputs

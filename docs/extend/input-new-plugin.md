@@ -79,9 +79,9 @@ $ tree logstash-input-mypluginname
 ├── README.md
 ├── Rakefile
 ├── lib
-│   └── logstash
-│       └── inputs
-│           └── mypluginname.rb
+│   └── logstash
+│       └── inputs
+│           └── mypluginname.rb
 ├── logstash-input-mypluginname.gemspec
 └── spec
     └── inputs
