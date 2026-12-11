@@ -265,6 +265,11 @@ describe LogStash::Api::Commands::Stats do
         end
 
         it "names the failing pipeline when collecting stats for all pipelines" do
+          # pipeline iteration order is not guaranteed, so only fail for :main to make the
+          # logged pipeline_id deterministic regardless of which pipeline is reported first
+          allow(stats).to receive(:plugins_stats_report).and_return({})
+          allow(stats).to receive(:plugins_stats_report).with(:main, anything, anything).and_raise(RuntimeError, "boom")
+
           expect(stats.pipeline).to eq({})
           expect(logger).to have_received(:warn).with("Failed to collect pipeline stats",
                                                       hash_including(:pipeline_id => :main,
