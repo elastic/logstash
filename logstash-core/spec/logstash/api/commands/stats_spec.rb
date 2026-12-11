@@ -215,4 +215,100 @@ describe LogStash::Api::Commands::Stats do
       end
     end
   end
+
+  describe "error logging" do
+    let(:metric_not_found) { LogStash::Instrument::MetricStore::MetricNotFound }
+    let(:logger) { double("logger").as_null_object }
+    let(:stats) { ::LogStash::Api::CommandFactory.new(LogStash::Api::Service.new(@agent)).build(:stats) }
+
+    before(:each) do
+      allow(described_class).to receive(:logger).and_return(logger)
+      allow(stats).to receive(:logger).and_return(logger)
+    end
+
+    describe "#pipeline" do
+      context "when the requested pipeline does not exist" do
+        it "logs at debug and returns an empty map" do
+          expect(stats.pipeline("does_not_exist")).to eq({})
+          expect(logger).to have_received(:debug).with("Pipeline stats requested for unknown pipeline",
+                                                       hash_including(:pipeline_id => "does_not_exist"))
+          expect(logger).not_to have_received(:warn)
+        end
+      end
+
+      context "when metrics are missing for an existing pipeline" do
+        before(:each) do
+          allow(stats).to receive(:plugins_stats_report).and_raise(metric_not_found, "missing sub-metric")
+        end
+
+        it "logs at warn with diagnostics and returns an empty map" do
+          expect(stats.pipeline("main")).to eq({})
+          expect(logger).to have_received(:warn).with("Failed to collect pipeline stats",
+                                                      hash_including(:pipeline_id => "main",
+                                                                     :exception => metric_not_found,
+                                                                     :message => "missing sub-metric",
+                                                                     :backtrace => kind_of(Array)))
+        end
+      end
+
+      context "when reporting an existing pipeline raises an unexpected error" do
+        before(:each) do
+          allow(stats).to receive(:plugins_stats_report).and_raise(RuntimeError, "boom")
+        end
+
+        it "logs at warn with diagnostics and returns an empty map" do
+          expect(stats.pipeline("main")).to eq({})
+          expect(logger).to have_received(:warn).with("Failed to collect pipeline stats",
+                                                      hash_including(:pipeline_id => "main",
+                                                                     :exception => RuntimeError,
+                                                                     :message => "boom"))
+        end
+
+        it "names the failing pipeline when collecting stats for all pipelines" do
+          # pipeline iteration order is not guaranteed, so only fail for :main to make the
+          # logged pipeline_id deterministic regardless of which pipeline is reported first
+          allow(stats).to receive(:plugins_stats_report).and_return({})
+          allow(stats).to receive(:plugins_stats_report).with(:main, anything, anything).and_raise(RuntimeError, "boom")
+
+          expect(stats.pipeline).to eq({})
+          expect(logger).to have_received(:warn).with("Failed to collect pipeline stats",
+                                                      hash_including(:pipeline_id => :main,
+                                                                     :exception => RuntimeError))
+        end
+      end
+    end
+
+    shared_examples "logs missing metrics at debug" do |method, message|
+      it "logs at debug and returns an empty map" do
+        expect(stats.send(method)).to eq({})
+        expect(logger).to have_received(:debug).with(message, hash_including(:message => "not found"))
+        expect(logger).not_to have_received(:warn)
+      end
+    end
+
+    describe "#queue" do
+      before(:each) { allow(stats.service).to receive(:get_shallow).with(:stats, :pipelines).and_raise(metric_not_found, "not found") }
+      include_examples "logs missing metrics at debug", :queue, "Failed to collect queue stats, metrics not found"
+    end
+
+    describe "#events" do
+      before(:each) { allow(stats).to receive(:extract_metrics).and_raise(metric_not_found, "not found") }
+      include_examples "logs missing metrics at debug", :events, "Failed to collect events stats, metrics not found"
+    end
+
+    describe "#flow" do
+      before(:each) { allow(stats).to receive(:extract_metrics).and_raise(metric_not_found, "not found") }
+      include_examples "logs missing metrics at debug", :flow, "Failed to collect flow stats, metrics not found"
+    end
+
+    describe "#os" do
+      before(:each) { allow(stats.service).to receive(:get_shallow).with(:os).and_raise(metric_not_found, "not found") }
+      include_examples "logs missing metrics at debug", :os, "Failed to collect OS stats"
+    end
+
+    describe "#geoip" do
+      before(:each) { allow(stats.service).to receive(:get_shallow).with(:geoip_download_manager).and_raise(metric_not_found, "not found") }
+      include_examples "logs missing metrics at debug", :geoip, "Failed to collect geoip stats"
+    end
+  end
 end
