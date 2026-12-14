@@ -10,6 +10,10 @@ require "monitoring/outputs/elasticsearch_monitoring"
 require "config_management/extension"
 require "geoip_database_management/extension"
 
+# Complete the first prepend on the parent output while startup is still single-threaded.
+# This avoids exposing the JRuby method-table transition to the monitoring callback thread.
+LogStash::MonitoringExtension.prepare_elasticsearch_output_class!
+
 LogStash::PLUGIN_REGISTRY.add(:input, "metrics", LogStash::Inputs::Metrics)
 LogStash::PLUGIN_REGISTRY.add(:output, "elasticsearch_monitoring", LogStash::Outputs::ElasticSearchMonitoring)
 LogStash::PLUGIN_REGISTRY.add(:universal, "monitoring", LogStash::MonitoringExtension)
