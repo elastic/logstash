@@ -122,49 +122,11 @@ This section summarizes the changes in the following releases:
 [[logstash-8-19-27]]
 === Logstash 8.19.27 Release Notes
 
----------- GENERATED CONTENT STARTS HERE ------------
-=== Logstash Pull Requests with label v8.19.27
+==== Updates to dependencies
 
-=== Logstash Commits between 8.19 and 8.19.26
+* Update Jackson to 2.21.9 https://github.com/elastic/logstash/pull/20011[#20011]
 
-Computed with "git log --pretty=format:'%h -%d %s (%cr) <%an>' --abbrev-commit --date=relative v8.19.26..8.19"
-
-a89a3aed9 - (HEAD -> 8.19, origin/8.19) [8.19] (backport #20006) Log errors swallowed by stats API rescue blocks (#20020) (3 days ago) <mergify[bot]>
-0924b8b82 - [8.19] Update Jackson to 2.21.9 (#20011) (3 days ago) <Cas Donoghue>
-ef58051b3 - Update patch plugin versions in gemfile lock and NOTICE.txt (#20014) (4 days ago) <github-actions[bot]>
-f6d2e3d3d - Update patch plugin versions in gemfile lock and NOTICE.txt (#19998) (7 days ago) <github-actions[bot]>
-9b1af46a8 - Update patch plugin versions in gemfile lock and NOTICE.txt (#19987) (12 days ago) <github-actions[bot]>
-f7ad6cb9d - Update patch plugin versions in gemfile lock and NOTICE.txt (#19985) (12 days ago) <github-actions[bot]>
-c44b30ab7 - [8.19] Remove leftover .ruby-version and README conflict markers (#19986) (12 days ago) <Cas Donoghue>
-8f7b6f2d3 - Add Snyk SBOM scan for Logstash build candidates (#19922) (#19984) (12 days ago) <mergify[bot]>
-e19d27039 - Update patch plugin versions in gemfile lock and NOTICE.txt (#19979) (13 days ago) <github-actions[bot]>
-c1de1e583 - Remove unused .ruby-version (#19893) (#19939) (13 days ago) <mergify[bot]>
-eacdfc15e - Remove trust store tests (#19961) (#19974) (2 weeks ago) <mergify[bot]>
-1f538b38f - chore: deps(updatecli): Bump updatecli version to v0.125.0 (#19960) (#19966) (2 weeks ago) <mergify[bot]>
-29a8cdd9c - Retry DRA pipeline build and ship steps on transient network errors (#19958) (#19970) (2 weeks ago) <mergify[bot]>
-5f82e28d4 - Use explicit type argument in RubyBasicObjectSerializerTest (#19951) (3 weeks ago) <Kaise>
-7812c0d30 - Update bundled JDK to 21.0.13.1 build 2 (#19956) (3 weeks ago) <github-actions[bot]>
-5f8a2f390 - bk: delete artifacts after running the DRA (#19943) (#19947) (3 weeks ago) <mergify[bot]>
-ef63f8c5d - [8.19] (backport #19832) Fix race condtion for pr comments on smart exhaustive tests (#19904) (3 weeks ago) <mergify[bot]>
-8c6b1eea8 - [8.19] (backport #19793) Ironbank install openssl (#19918) (3 weeks ago) <mergify[bot]>
-2683e5d55 - [8.19] (backport #19923) Bump actions/setup-java from 6.2.0 to 6.3.0 in the github-actions group across 1 directory (#19934) (3 weeks ago) <mergify[bot]>
-775c6eb7d - Update patch plugin versions in gemfile lock and NOTICE.txt (#19921) (3 weeks ago) <github-actions[bot]>
-4f944029f - chore: deps(updatecli): Bump updatecli version to v0.124.0 (#19924) (#19930) (3 weeks ago) <mergify[bot]>
-aba3062bc - Bump logstash version 8.19.27 (#19925) (3 weeks ago) <github-actions[bot]>
-33341d3f2 - Release notes for 8.19.26 (#19916) (3 weeks ago) <github-actions[bot]>
-
-=== Logstash Plugin Release Changelogs ===
-Computed from "git diff v8.19.26..8.19 *.release"
-Changed plugin versions:
-logstash-filter-elastic_integration: 8.19.14 -> 8.19.15
-logstash-filter-kv: 4.7.0 -> 4.7.2
-logstash-input-azure_event_hubs: 1.5.12 -> 1.5.13
-logstash-input-beats: 6.9.13 -> 6.9.14
-logstash-input-file: 4.4.7 -> 4.4.8
-logstash-input-http: 3.11.2 -> 3.11.3
-logstash-input-tcp: 6.4.17 -> 6.4.18
-logstash-integration-kafka: 11.8.15 -> 11.8.17
----------- GENERATED CONTENT ENDS HERE ------------
+* Update bundled JDK to 21.0.13.1 build 2 https://github.com/elastic/logstash/pull/19956[#19956]
 
 ==== Plugins
 
