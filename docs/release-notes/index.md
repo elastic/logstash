@@ -21,7 +21,6 @@ To check for security updates, go to [Security announcements for the Elastic sta
 % ### Fixes [logstash-next-fixes]
 % *
 
-<<<<<<< HEAD
 ## 9.6.0 [logstash-9.6.0-release-notes]
 
 ### Features and enhancements [logstash-9.6.0-features-enhancements]
@@ -58,7 +57,7 @@ To check for security updates, go to [Security announcements for the Elastic sta
 * Add `split_tables` option to emit one event per `tables` row instead of a single aggregated event [#100](https://github.com/logstash-plugins/logstash-integration-snmp/pull/100)
 * Fix that avoids random null fields on table read [#98](https://github.com/logstash-plugins/logstash-integration-snmp/pull/98)
 * Expose `max_repetitions` config option to the SNMP input plugin, allowing users to control the max-repetitions field in GETBULK PDUs used by walk and table operations [#97](https://github.com/logstash-plugins/logstash-integration-snmp/pull/97)
-=======
+
 ## 9.5.8 [logstash-9.5.8-release-notes]
 
 ### Updates to dependencies [logstash-9.5.8-dependencies]
@@ -106,8 +105,6 @@ To check for security updates, go to [Security announcements for the Elastic sta
 **Kafka Integration - 12.2.3**
 
 * Upgrade guava dependency to 33.8.0-jre [#297](https://github.com/logstash-plugins/logstash-integration-kafka/pull/297)
-
->>>>>>> 66d6e34 (Release notes for 9.5.8 (#20026))
 
 ## 9.5.7 [logstash-9.5.7-release-notes]
 
