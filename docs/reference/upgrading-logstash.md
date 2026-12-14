@@ -27,6 +27,7 @@ This step helps reduce risk and makes roll backs easier if you hit a snag.
 ## Upgrade tips and considerations
 
 * Test upgrades in a development environment before upgrading your production cluster.
+* Upgrading {{ls}} resets plugins to the versions bundled with the new release. Any plugin you installed or updated with `bin/logstash-plugin` is reverted or removed. If you need specific plugin versions, re-apply them after the upgrade.
 * If you use monitoring, re-use the data directory when you upgrade Logstash. Otherwise, the Logstash node is assigned a new persistent UUID and becomes a new node in the monitoring data.
 * If you use the [elastic_integration filter](logstash-docs-md://lsr/plugins-filters-elastic_integration.md) plugin in Logstash pipelines:
     * Logstash and Elasticsearch must be on the same version.
