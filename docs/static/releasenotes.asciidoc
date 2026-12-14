@@ -122,6 +122,10 @@ This section summarizes the changes in the following releases:
 [[logstash-8-19-27]]
 === Logstash 8.19.27 Release Notes
 
+==== Notable issues fixed
+
+* The Ironbank Docker image includes the `openssl` CLI again, which the UBI 10 base image no longer provides https://github.com/elastic/logstash/pull/19793[#19793]
+
 ==== Updates to dependencies
 
 * Update Jackson to 2.21.9 https://github.com/elastic/logstash/pull/20011[#20011]
