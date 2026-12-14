@@ -59,7 +59,7 @@ To check for security updates, go to [Security announcements for the Elastic sta
 
 * Update Netty dependency to 4.1.141.Final [#248](https://github.com/logstash-plugins/logstash-input-http/pull/248)
 
-* Add `response_content` setting to customize the response body, and honor a `Content-Type` set in `response_headers`
+* Add `response_content` setting to customize the response body, and honor a `Content-Type` set in `response_headers` [#247](https://github.com/logstash-plugins/logstash-input-http/pull/247)
 
 **Tcp Input - 7.0.16**
 
