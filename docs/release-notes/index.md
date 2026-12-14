@@ -23,50 +23,11 @@ To check for security updates, go to [Security announcements for the Elastic sta
 
 ## 9.5.8 [logstash-9.5.8-release-notes]
 
-### Features and enhancements [logstash-9.5.8-features-enhancements]
+### Updates to dependencies [logstash-9.5.8-dependencies]
 
----------- GENERATED CONTENT STARTS HERE ------------
-=== Logstash Pull Requests with label v9.5.8
+* Update Jackson to 2.21.9 [#20010](https://github.com/elastic/logstash/pull/20010)
 
-=== Logstash Commits between 9.5 and 9.5.7
-
-Computed with "git log --pretty=format:'%h -%d %s (%cr) <%an>' --abbrev-commit --date=relative v9.5.7..9.5"
-
-d4ecdda9e - (HEAD -> 9.5, origin/9.5) Log errors swallowed by stats API rescue blocks (#20006) (#20021) (3 days ago) <mergify[bot]>
-462106e46 - [9.5] Update Jackson to 2.21.9 (#20010) (3 days ago) <Cas Donoghue>
-8558982c0 - Update patch plugin versions in gemfile lock and NOTICE.txt (#20015) (4 days ago) <github-actions[bot]>
-d5291d39f - Updates ubi8 to ubi9 in license mapping file since dockerfile.erb uses ubi9. (#20003) (#20004) (7 days ago) <mergify[bot]>
-01fd1d010 - Update patch plugin versions in gemfile lock and NOTICE.txt (#20001) (7 days ago) <github-actions[bot]>
-61bf17278 - Set 9.5 release track to 9.previous (#19997) (7 days ago) <Cas Donoghue>
-9687f2082 - Update patch plugin versions in gemfile lock and NOTICE.txt (#19988) (12 days ago) <github-actions[bot]>
-e2cd7f51a - [9.5] (backport #19922) Add Snyk SBOM scan for Logstash build candidates (#19982) (12 days ago) <mergify[bot]>
-b720d0853 - Update patch plugin versions in gemfile lock and NOTICE.txt (#19977) (13 days ago) <github-actions[bot]>
-6159a929a - Remove trust store tests (#19961) (#19972) (2 weeks ago) <mergify[bot]>
-71c50448c - Remove unused .ruby-version (#19893) (#19937) (2 weeks ago) <mergify[bot]>
-f38250c04 - chore: deps(updatecli): Bump updatecli version to v0.125.0 (#19960) (#19964) (2 weeks ago) <mergify[bot]>
-613fbde7c - Retry DRA pipeline build and ship steps on transient network errors (#19958) (#19968) (2 weeks ago) <mergify[bot]>
-35b3ca2cd - Update bundled JDK to 21.0.13.1 build 2 (#19954) (3 weeks ago) <github-actions[bot]>
-ae1bea7cb - Forward port release notes for 9.4.10 (#19940) (3 weeks ago) <Cas Donoghue>
-0abed90c0 - bk: delete artifacts after running the DRA (#19943) (#19945) (3 weeks ago) <mergify[bot]>
-67ce8a9bf - [9.5] (backport #19832) Fix race condtion for pr comments on smart exhaustive tests (#19902) (3 weeks ago) <mergify[bot]>
-dc015ff9c - [9.5] (backport #19923) Bump actions/setup-java from 6.2.0 to 6.3.0 in the github-actions group across 1 directory (#19932) (3 weeks ago) <mergify[bot]>
-3fc36256b - Update patch plugin versions in gemfile lock and NOTICE.txt (#19920) (3 weeks ago) <github-actions[bot]>
-4c5d62033 - chore: deps(updatecli): Bump updatecli version to v0.124.0 (#19924) (#19928) (3 weeks ago) <mergify[bot]>
-aae359bc5 - Bump logstash version 9.5.8 (#19926) (3 weeks ago) <github-actions[bot]>
-81318db6c - Release notes for 9.5.7 (#19914) (3 weeks ago) <github-actions[bot]>
-
-=== Logstash Plugin Release Changelogs ===
-Computed from "git diff v9.5.7..9.5 *.release"
-Changed plugin versions:
-logstash-filter-elastic_integration: 9.5.8 -> 9.5.9
-logstash-filter-kv: 4.7.0 -> 4.7.2
-logstash-input-azure_event_hubs: 1.5.12 -> 1.5.13
-logstash-input-beats: 7.0.15 -> 7.0.16
-logstash-input-file: 4.4.7 -> 4.4.8
-logstash-input-http: 4.2.2 -> 4.3.1
-logstash-input-tcp: 7.0.15 -> 7.0.16
-logstash-integration-kafka: 12.2.2 -> 12.2.3
----------- GENERATED CONTENT ENDS HERE ------------
+* Update bundled JDK to 21.0.13.1 build 2 [#19954](https://github.com/elastic/logstash/pull/19954)
 
 ### Plugins [logstash-plugin-9.5.8-changes]
 
