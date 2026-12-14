@@ -21,6 +21,94 @@ To check for security updates, go to [Security announcements for the Elastic sta
 % ### Fixes [logstash-next-fixes]
 % *
 
+## 9.5.8 [logstash-9.5.8-release-notes]
+
+### Features and enhancements [logstash-9.5.8-features-enhancements]
+
+---------- GENERATED CONTENT STARTS HERE ------------
+=== Logstash Pull Requests with label v9.5.8
+
+=== Logstash Commits between 9.5 and 9.5.7
+
+Computed with "git log --pretty=format:'%h -%d %s (%cr) <%an>' --abbrev-commit --date=relative v9.5.7..9.5"
+
+d4ecdda9e - (HEAD -> 9.5, origin/9.5) Log errors swallowed by stats API rescue blocks (#20006) (#20021) (3 days ago) <mergify[bot]>
+462106e46 - [9.5] Update Jackson to 2.21.9 (#20010) (3 days ago) <Cas Donoghue>
+8558982c0 - Update patch plugin versions in gemfile lock and NOTICE.txt (#20015) (4 days ago) <github-actions[bot]>
+d5291d39f - Updates ubi8 to ubi9 in license mapping file since dockerfile.erb uses ubi9. (#20003) (#20004) (7 days ago) <mergify[bot]>
+01fd1d010 - Update patch plugin versions in gemfile lock and NOTICE.txt (#20001) (7 days ago) <github-actions[bot]>
+61bf17278 - Set 9.5 release track to 9.previous (#19997) (7 days ago) <Cas Donoghue>
+9687f2082 - Update patch plugin versions in gemfile lock and NOTICE.txt (#19988) (12 days ago) <github-actions[bot]>
+e2cd7f51a - [9.5] (backport #19922) Add Snyk SBOM scan for Logstash build candidates (#19982) (12 days ago) <mergify[bot]>
+b720d0853 - Update patch plugin versions in gemfile lock and NOTICE.txt (#19977) (13 days ago) <github-actions[bot]>
+6159a929a - Remove trust store tests (#19961) (#19972) (2 weeks ago) <mergify[bot]>
+71c50448c - Remove unused .ruby-version (#19893) (#19937) (2 weeks ago) <mergify[bot]>
+f38250c04 - chore: deps(updatecli): Bump updatecli version to v0.125.0 (#19960) (#19964) (2 weeks ago) <mergify[bot]>
+613fbde7c - Retry DRA pipeline build and ship steps on transient network errors (#19958) (#19968) (2 weeks ago) <mergify[bot]>
+35b3ca2cd - Update bundled JDK to 21.0.13.1 build 2 (#19954) (3 weeks ago) <github-actions[bot]>
+ae1bea7cb - Forward port release notes for 9.4.10 (#19940) (3 weeks ago) <Cas Donoghue>
+0abed90c0 - bk: delete artifacts after running the DRA (#19943) (#19945) (3 weeks ago) <mergify[bot]>
+67ce8a9bf - [9.5] (backport #19832) Fix race condtion for pr comments on smart exhaustive tests (#19902) (3 weeks ago) <mergify[bot]>
+dc015ff9c - [9.5] (backport #19923) Bump actions/setup-java from 6.2.0 to 6.3.0 in the github-actions group across 1 directory (#19932) (3 weeks ago) <mergify[bot]>
+3fc36256b - Update patch plugin versions in gemfile lock and NOTICE.txt (#19920) (3 weeks ago) <github-actions[bot]>
+4c5d62033 - chore: deps(updatecli): Bump updatecli version to v0.124.0 (#19924) (#19928) (3 weeks ago) <mergify[bot]>
+aae359bc5 - Bump logstash version 9.5.8 (#19926) (3 weeks ago) <github-actions[bot]>
+81318db6c - Release notes for 9.5.7 (#19914) (3 weeks ago) <github-actions[bot]>
+
+=== Logstash Plugin Release Changelogs ===
+Computed from "git diff v9.5.7..9.5 *.release"
+Changed plugin versions:
+logstash-filter-elastic_integration: 9.5.8 -> 9.5.9
+logstash-filter-kv: 4.7.0 -> 4.7.2
+logstash-input-azure_event_hubs: 1.5.12 -> 1.5.13
+logstash-input-beats: 7.0.15 -> 7.0.16
+logstash-input-file: 4.4.7 -> 4.4.8
+logstash-input-http: 4.2.2 -> 4.3.1
+logstash-input-tcp: 7.0.15 -> 7.0.16
+logstash-integration-kafka: 12.2.2 -> 12.2.3
+---------- GENERATED CONTENT ENDS HERE ------------
+
+### Plugins [logstash-plugin-9.5.8-changes]
+
+**Elastic_integration Filter - 9.5.9**
+
+* Update jackson dependency to 3.1.9 [#546](https://github.com/elastic/logstash-filter-elastic_integration/pull/546)
+
+**Kv Filter - 4.7.2**
+
+* Limit the nesting depth of `recursive` parsing to 100 levels. Deeper input is tagged with `tag_on_failure` [#108](https://github.com/logstash-plugins/logstash-filter-kv/pull/108)
+
+* Improved action call-out of log warning when this plugin cannot enforce timeouts [#93](https://github.com/logstash-plugins/logstash-filter-kv/pull/93)
+
+**Azure_event_hubs Input - 1.5.13**
+
+* Update Jackson to 2.21.9 [#127](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/127)
+
+**Beats Input - 7.0.16**
+
+* Update Netty dependency to 4.1.141.Final [#585](https://github.com/logstash-plugins/logstash-input-beats/pull/585)
+
+**File Input - 4.4.8**
+
+* Fix create + rename rotation not being detected on Windows, which caused new content to be lost and old content to be re-read [#340](https://github.com/logstash-plugins/logstash-input-file/pull/340)
+* Read content appended to a file before it was rotated instead of dropping it [#340](https://github.com/logstash-plugins/logstash-input-file/pull/340)
+* Stop joining a partial line to the next line after a file is truncated [#340](https://github.com/logstash-plugins/logstash-input-file/pull/340)
+
+**Http Input - 4.3.1**
+
+* Update Netty dependency to 4.1.141.Final [#248](https://github.com/logstash-plugins/logstash-input-http/pull/248)
+
+* Add `response_content` setting to customize the response body, and honor a `Content-Type` set in `response_headers`
+
+**Tcp Input - 7.0.16**
+
+* Update Netty dependency to 4.1.141.Final [#295](https://github.com/logstash-plugins/logstash-input-tcp/pull/295)
+
+**Kafka Integration - 12.2.3**
+
+* Upgrade guava dependency to 33.8.0-jre [#297](https://github.com/logstash-plugins/logstash-integration-kafka/pull/297)
+
+
 ## 9.5.7 [logstash-9.5.7-release-notes]
 
 ::::{important}
