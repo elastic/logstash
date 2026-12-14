@@ -14,6 +14,9 @@ While upgrading Logstash:
 * If you use monitoring, you must re-use the data directory when you
 upgrade Logstash. Otherwise, the Logstash node is assigned a new persistent UUID
 and becomes a new node in the monitoring data.
+* Upgrading Logstash resets plugins to the versions bundled with the new release.
+Any plugin you installed or updated with `bin/logstash-plugin` is reverted or removed.
+If you need specific plugin versions, re-apply them after the upgrade.
 ===========================================
 
 If you're upgrading other products in the stack, also read the
