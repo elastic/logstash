@@ -365,7 +365,9 @@ paths:
                           properties:
                             id:
                               type: string
-                            actions_type:
+                            action_type:
+                              type: string
+                            message:
                               type: string
                       successful_actions:
                         type: array
