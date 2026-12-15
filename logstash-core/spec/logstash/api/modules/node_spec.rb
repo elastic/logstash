@@ -19,10 +19,65 @@ require "spec_helper"
 require "json-schema"
 require "sinatra"
 require "logstash/api/modules/node"
+require "logstash/pipeline_action/reload"
 
 describe LogStash::Api::Modules::Node do
   include_context "api setup"
   include_examples "not found"
+
+  describe "POST /pipelines/:id/_reload" do
+    it "reloads only the requested pipeline and returns the action results" do
+      main_before = @agent.get_pipeline(:main)
+      secondary_before = @agent.get_pipeline(:secondary)
+
+      post "/pipelines/secondary/_reload"
+
+      expect(last_response).to be_ok
+      expect(@agent.get_pipeline(:main)).to equal(main_before)
+      expect(@agent.get_pipeline(:secondary)).not_to equal(secondary_before)
+
+      response = JSON.parse(last_response.body)
+      expect(response).to include(
+        "success" => true,
+        "failed_actions" => [],
+        "successful_actions" => [
+          {
+            "id" => "secondary",
+            "action_type" => LogStash::PipelineAction::Reload.to_s
+          }
+        ]
+      )
+    end
+
+    it "returns 404 for an unknown pipeline" do
+      post "/pipelines/unknown/_reload"
+
+      expect(last_response.status).to eq(404)
+    end
+
+    it "returns structured details for failed reloads" do
+      action = LogStash::PipelineAction::Reload.new(@agent.get_pipeline(:secondary).pipeline_config, nil)
+      converge_result = LogStash::ConvergeResult.new(1)
+      converge_result.add(action, LogStash::ConvergeResult::FailedAction.new("reload rejected"))
+      allow(@agent).to receive(:reload_pipeline).with(:secondary).and_return(converge_result)
+
+      post "/pipelines/secondary/_reload"
+
+      expect(last_response).to be_ok
+      response = JSON.parse(last_response.body)
+      expect(response).to include(
+        "success" => false,
+        "failed_actions" => [
+          {
+            "id" => "secondary",
+            "action_type" => LogStash::PipelineAction::Reload.to_s,
+            "message" => "reload rejected"
+          }
+        ],
+        "successful_actions" => []
+      )
+    end
+  end
 
   describe "#hot threads" do
     before(:all) do
