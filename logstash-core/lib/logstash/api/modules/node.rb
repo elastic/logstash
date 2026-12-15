@@ -54,8 +54,8 @@ module LogStash
 
         post "/pipelines/:id/_reload" do
           pipeline_id = params["id"]
-          halt(404) if node.pipeline(pipeline_id).empty?
           converge_result = node.reload_pipeline(pipeline_id)
+          halt(404) unless converge_result
           respond_with({
             'success' =>  converge_result.success?,
             'failed_actions' => converge_result.failed_actions.collect { |a, r| "id: #{a.pipeline_id}, action_type: #{a.class}, message: #{r.message}" },
