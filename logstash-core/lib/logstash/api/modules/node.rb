@@ -58,7 +58,7 @@ module LogStash
           halt(404) unless converge_result
           respond_with({
             'success' =>  converge_result.success?,
-            'failed_actions' => converge_result.failed_actions.collect { |a, r| "id: #{a.pipeline_id}, action_type: #{a.class}, message: #{r.message}" },
+            'failed_actions' => converge_result.failed_actions.collect { |a, r| 'id' => a.pipeline_id, 'action_type' => a.class, 'message' => r.message },
             'successful_actions' => converge_result.successful_actions.collect { |a, r| { 'id' => a.pipeline_id, 'action_type' => a.class } }
           })
         end
