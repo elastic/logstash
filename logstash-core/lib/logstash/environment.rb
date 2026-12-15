@@ -46,6 +46,7 @@ module LogStash
            Setting::BooleanSetting.new("config.test_and_exit", false),
            Setting::BooleanSetting.new("config.reload.automatic", false),
          Setting::TimeValueSetting.new("config.reload.interval", "3s"), # in seconds
+           Setting::BooleanSetting.new("ssl.reload.automatic", false),
            Setting::BooleanSetting.new("config.support_escapes", false),
             Setting::StringSetting.new("config.field_reference.escape_style", "none", true, %w(none percent ampersand)),
            Setting::BooleanSetting.new("metric.collect", true),
@@ -57,6 +58,7 @@ module LogStash
    Setting::PositiveIntegerSetting.new("pipeline.batch.output_chunking.growth_threshold_factor", 1000),
            Setting::BooleanSetting.new("pipeline.unsafe_shutdown", false),
            Setting::BooleanSetting.new("pipeline.reloadable", true),
+   Setting::CoercibleStringSetting.new("pipeline.recoverable", "false", true, %w(auto true false)),
            Setting::BooleanSetting.new("pipeline.plugin_classloaders", false),
            Setting::BooleanSetting.new("pipeline.separate_logs", false),
    Setting::CoercibleStringSetting.new("pipeline.ordered", "auto", true, ["auto", "true", "false"]),
@@ -101,6 +103,7 @@ module LogStash
            Setting::BooleanSetting.new("dead_letter_queue.enable", false),
              Setting::BytesSetting.new("dead_letter_queue.max_bytes", "1024mb"),
            Setting::NumericSetting.new("dead_letter_queue.flush_interval", 5000),
+           Setting::NumericSetting.new("dead_letter_queue.flush_check_interval", 1000),
             Setting::StringSetting.new("dead_letter_queue.storage_policy", "drop_newer", true, ["drop_newer", "drop_older"]),
     Setting::NullableStringSetting.new("dead_letter_queue.retain.age"), # example 5d
          Setting::TimeValueSetting.new("slowlog.threshold.warn", "-1"),
@@ -110,7 +113,17 @@ module LogStash
             Setting::StringSetting.new("keystore.classname", "org.logstash.secret.store.backend.JavaKeyStore"),
             Setting::StringSetting.new("keystore.file", ::File.join(::File.join(LogStash::Environment::LOGSTASH_HOME, "config"), "logstash.keystore"), false), # will be populated on
     Setting::NullableStringSetting.new("monitoring.cluster_uuid"),
-            Setting::StringSetting.new("pipeline.buffer.type", "heap", true, ["direct", "heap"])
+            Setting::StringSetting.new("pipeline.buffer.type", "heap", true, ["direct", "heap"]),
+           Setting::BooleanSetting.new("otel.metrics.enabled", false),
+           Setting::StringSetting.new("otel.exporter.otlp.endpoint", "http://localhost:4317"),
+          Setting::TimeValueSetting.new("otel.metric.export.interval", "10s"),
+           Setting::StringSetting.new("otel.exporter.otlp.protocol", "grpc", true, ["grpc", "http"]),
+   Setting::PasswordSetting.new("otel.exporter.otlp.headers", nil, false).nullable, # e.g., "ApiKey xxx" or "Bearer xxx"
+    Setting::NullableStringSetting.new("otel.service.name"), # defaults to "logstash" if not set
+   Setting::NullableStringSetting.new("otel.resource.attributes", nil, false), # key=value,key2=value2 format
+   Setting::NullableStringSetting.new("otel.exporter.otlp.certificate", nil, false), # path to PEM-encoded trusted CA certificate
+   Setting::NullableStringSetting.new("otel.exporter.otlp.client.key", nil, false), # path to PEM-encoded client private key (mTLS)
+   Setting::NullableStringSetting.new("otel.exporter.otlp.client.certificate", nil, false) # path to PEM-encoded client certificate (mTLS)
   # post_process
   ].each {|setting| SETTINGS.register(setting) }
 

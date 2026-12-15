@@ -73,6 +73,11 @@ public final class Logstash implements Runnable, AutoCloseable {
     private final Ruby ruby;
 
     /**
+     * Whether {@link #run()} ended with an unclean shutdown.
+     */
+    private volatile boolean exitedUncleanly;
+
+    /**
      * Main Entrypoint.
      * Requires environment {@code "LS_HOME"} to be set to the Logstash root directory.
      * @param args Logstash CLI Arguments
@@ -117,7 +122,9 @@ public final class Logstash implements Runnable, AutoCloseable {
 
     private static void installGlobalUncaughtExceptionHandler() {
         Thread.setDefaultUncaughtExceptionHandler((thread, e) -> {
-            if (e instanceof Error) {
+            if (e instanceof org.jruby.exceptions.SystemExit) {
+                halt(1);
+            } else if (e instanceof Error) {
                 handleFatalError("uncaught error (in thread " + thread.getName() + ")",  e);
             } else {
                 LOGGER.error("uncaught exception (in thread " + thread.getName() + ")", e);
@@ -206,16 +213,27 @@ public final class Logstash implements Runnable, AutoCloseable {
     }
 
     // Tests whether the RubyException is of type `Bundler::ProductionError`
+    @SuppressWarnings("deprecation")
     private boolean isProductionError(RubyException re){
         if (re instanceof RubyStandardError){
             RubyClass metaClass = re.getMetaClass();
-            return (metaClass.getName().equals("Bundler::ProductionError"));
+            // Use getName() to get the fully qualified name (e.g., "Bundler::ProductionError")
+            // instead of getBaseName() which may only return "ProductionError" in JRuby 10
+            String name = metaClass.getName();
+            if (name != null) {
+                return name.equals("Bundler::ProductionError");
+            }
+            // Fallback to getBaseName for compatibility
+            return (metaClass.getBaseName() != null && metaClass.getBaseName().equals("Bundler::ProductionError"));
         }
         return false;
     }
 
     @Override
     public void close() {
+        if (exitedUncleanly) {
+            return;
+        }
         ruby.tearDown(false);
     }
 
@@ -298,7 +316,8 @@ public final class Logstash implements Runnable, AutoCloseable {
         throw new IllegalStateException(MUTATED_GEMFILE_ERROR);
     }
 
-    private static void uncleanShutdown(final Exception ex) {
+    private void uncleanShutdown(final Exception ex) {
+        exitedUncleanly = true;
         throw new IllegalStateException(UNCLEAN_SHUTDOWN_PREFIX + ex.getMessage(), ex);
     }
 

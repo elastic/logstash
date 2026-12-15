@@ -116,12 +116,13 @@ public class JvmOptionsParser {
     }
 
     static void bailOnOldJava() {
-        if (JavaVersion.CURRENT.compareTo(JavaVersion.JAVA_17) < 0) {
+        if (JavaVersion.CURRENT.compareTo(JavaVersion.JAVA_21) < 0) {
             final String message = String.format(
                     Locale.ROOT,
-                    "The minimum required Java version is 17; your Java version from [%s] does not meet this requirement",
-                    System.getProperty("java.home")
-            );
+                    "The minimum required Java version is 21; your Java version from [%s] is [%s] and does not meet this requirement",
+                    System.getProperty("java.home"),
+                    JavaVersion.CURRENT
+                    );
             System.err.println(message);
             System.exit(1);
         }
@@ -184,9 +185,18 @@ public class JvmOptionsParser {
         // Set mandatory JVM options
         jvmOptionsContent.addAll(getMandatoryJvmOptions(javaMajorVersion));
 
-        final Set<String> jvmFinalOptions = nettyMaxOrderDefaultTo11(jvmOptionsContent);
+        final Set<String> jvmFinalOptions = base64IntrinsicsDefaultToDisabled(nettyMaxOrderDefaultTo11(jvmOptionsContent));
 
         System.out.println(String.join(" ", jvmFinalOptions));
+    }
+
+    private Set<String> base64IntrinsicsDefaultToDisabled(Set<String> options) {
+        if (options.stream().anyMatch(s -> s.strip().matches("-XX:[+-]UseBASE64Intrinsics"))) {
+            return options;
+        }
+        final Set<String> acc = new LinkedHashSet<>(options);
+        acc.add("-XX:-UseBASE64Intrinsics");
+        return acc;
     }
 
     /**
