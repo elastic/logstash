@@ -245,12 +245,8 @@ dependencies {
     implementation "com.fasterxml.jackson.dataformat:jackson-dataformat-cbor:${jacksonVersion}"
     implementation 'org.yaml:snakeyaml:2.2'
     implementation 'com.google.guava:guava:33.7.2-jre'
-    implementation 'com.google.code.findbugs:jsr305:3.0.2'
-    implementation('com.google.googlejavaformat:google-java-format:1.22.0') {
-        exclude group: 'com.google.guava', module: 'guava'
-    }
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
     implementation 'org.hdrhistogram:HdrHistogram:2.2.2'
-    implementation 'org.javassist:javassist:3.30.2-GA'
     testImplementation "org.apache.logging.log4j:log4j-core-test:${log4jVersion}"
     testImplementation 'org.hamcrest:hamcrest:2.2'
     testImplementation 'org.hamcrest:hamcrest-library:2.2'
