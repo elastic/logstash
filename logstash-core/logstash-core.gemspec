@@ -76,8 +76,6 @@ Gem::Specification.new do |gem|
 
   gem.add_runtime_dependency "jrjackson", "= #{ALL_VERSIONS.fetch('jrjackson')}" #(Apache 2.0 license)
 
-  gem.add_runtime_dependency "multi_json", "~> 1.20"
-  gem.add_runtime_dependency "elasticsearch", '>= 8', '< 10'
   gem.add_runtime_dependency "manticore", '~> 0.6'
 
   # TODO: EVALUTE PIN: Pinned to the 0.16 line to avoid the 0.19 beta which breaks observabilitySRE distro

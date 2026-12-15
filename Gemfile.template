@@ -31,6 +31,7 @@ gem "logstash-devutils", "~> 2.6.0", :group => :development
 gem "rack-test", :require => "rack/test", :group => :development
 gem "rspec", "~> 3.5", :group => :development
 gem "webmock", "~> 3", :group => :development
+gem "elasticsearch", ">= 8", "< 10", :group => :development # x-pack integration test helpers
 gem "simplecov", "~> 0.22.0", :group => :development
 gem "simplecov-json", require: false, :group => :development
 gem "murmurhash3", "= 0.1.6" # Pins until version 0.1.7-java is released
