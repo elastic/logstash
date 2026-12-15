@@ -66,7 +66,6 @@ Gem::Specification.new do |gem|
 
   gem.add_runtime_dependency "i18n", "~> 1" #(MIT license)
 
-  gem.add_runtime_dependency "thwait"
   gem.add_runtime_dependency "observer", "~> 0.1"
   gem.add_runtime_dependency "csv", "~> 3.0"
   # JRuby's default `time` gem depends on `date`, which JRuby ships without a gemspec.
