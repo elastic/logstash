@@ -274,9 +274,9 @@ class LogStash::Agent
   # Reload a pipeline and wait for it to fully reload.
   # @param pipeline_id [String]
   def reload_pipeline(pipeline_id)
-    pipeline = get_pipeline(pipeline_id)
-    return if pipeline.nil?
     converge_result = @convergence_lock.synchronize do
+      pipeline = get_pipeline(pipeline_id)
+      return if pipeline.nil?
       pipeline_config = pipeline.pipeline_config
       converge_state([LogStash::PipelineAction::Reload.new(pipeline_config, metric)])
     end
