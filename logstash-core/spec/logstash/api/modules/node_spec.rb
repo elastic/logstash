@@ -30,11 +30,11 @@ describe LogStash::Api::Modules::Node do
       main_before = @agent.get_pipeline(:main)
       secondary_before = @agent.get_pipeline(:secondary)
 
-      post "/pipelines/secondary/_reload"
+      post "/pipelines/main/_reload"
 
       expect(last_response).to be_ok
-      expect(@agent.get_pipeline(:main)).to equal(main_before)
-      expect(@agent.get_pipeline(:secondary)).not_to equal(secondary_before)
+      expect(@agent.get_pipeline(:main)).not_to equal(main_before)
+      expect(@agent.get_pipeline(:secondary)).to equal(secondary_before)
 
       response = JSON.parse(last_response.body)
       expect(response).to include(
@@ -42,7 +42,7 @@ describe LogStash::Api::Modules::Node do
         "failed_actions" => [],
         "successful_actions" => [
           {
-            "id" => "secondary",
+            "id" => "main",
             "action_type" => LogStash::PipelineAction::Reload.to_s
           }
         ]
