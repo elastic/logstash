@@ -58,6 +58,54 @@ To check for security updates, go to [Security announcements for the Elastic sta
 * Fix that avoids random null fields on table read [#98](https://github.com/logstash-plugins/logstash-integration-snmp/pull/98)
 * Expose `max_repetitions` config option to the SNMP input plugin, allowing users to control the max-repetitions field in GETBULK PDUs used by walk and table operations [#97](https://github.com/logstash-plugins/logstash-integration-snmp/pull/97)
 
+## 9.5.8 [logstash-9.5.8-release-notes]
+
+### Updates to dependencies [logstash-9.5.8-dependencies]
+
+* Update Jackson to 2.21.9 [#20010](https://github.com/elastic/logstash/pull/20010)
+
+* Update bundled JDK to 21.0.13.1 build 2 [#19954](https://github.com/elastic/logstash/pull/19954)
+
+### Plugins [logstash-plugin-9.5.8-changes]
+
+**Elastic_integration Filter - 9.5.9**
+
+* Update jackson dependency to 3.1.9 [#546](https://github.com/elastic/logstash-filter-elastic_integration/pull/546)
+
+**Kv Filter - 4.7.2**
+
+* Limit the nesting depth of `recursive` parsing to 100 levels. Deeper input is tagged with `tag_on_failure` [#108](https://github.com/logstash-plugins/logstash-filter-kv/pull/108)
+
+* Improved action call-out of log warning when this plugin cannot enforce timeouts [#93](https://github.com/logstash-plugins/logstash-filter-kv/pull/93)
+
+**Azure_event_hubs Input - 1.5.13**
+
+* Update Jackson to 2.21.9 [#127](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/127)
+
+**Beats Input - 7.0.16**
+
+* Update Netty dependency to 4.1.141.Final [#585](https://github.com/logstash-plugins/logstash-input-beats/pull/585)
+
+**File Input - 4.4.8**
+
+* Fix create + rename rotation not being detected on Windows, which caused new content to be lost and old content to be re-read [#340](https://github.com/logstash-plugins/logstash-input-file/pull/340)
+* Read content appended to a file before it was rotated instead of dropping it [#340](https://github.com/logstash-plugins/logstash-input-file/pull/340)
+* Stop joining a partial line to the next line after a file is truncated [#340](https://github.com/logstash-plugins/logstash-input-file/pull/340)
+
+**Http Input - 4.3.1**
+
+* Update Netty dependency to 4.1.141.Final [#248](https://github.com/logstash-plugins/logstash-input-http/pull/248)
+
+* Add `response_content` setting to customize the response body, and honor a `Content-Type` set in `response_headers` [#247](https://github.com/logstash-plugins/logstash-input-http/pull/247)
+
+**Tcp Input - 7.0.16**
+
+* Update Netty dependency to 4.1.141.Final [#295](https://github.com/logstash-plugins/logstash-input-tcp/pull/295)
+
+**Kafka Integration - 12.2.3**
+
+* Upgrade guava dependency to 33.8.0-jre [#297](https://github.com/logstash-plugins/logstash-integration-kafka/pull/297)
+
 ## 9.5.7 [logstash-9.5.7-release-notes]
 
 ::::{important}
