@@ -234,7 +234,7 @@ class LogStash::PluginManager::Install < LogStash::PluginManager::Command
     # Unfreeze the bundle when installing gems
     Bundler.settings.temporary({:frozen => false}) do
       output = LogStash::Bundler.invoke!(bundler_options)
-      output << LogStash::Bundler.genericize_platform.to_s
+      output << LogStash::Bundler.genericize_platform(without: bundler_options[:without]).to_s
     end
     puts("Installation successful")
   rescue => exception

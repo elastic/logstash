@@ -93,7 +93,7 @@ class LogStash::PluginManager::Update < LogStash::PluginManager::Command
                                          rubygems_source: gemfile.gemset.sources,
                                          local: local?,
                                          conservative: conservative?
-      output << LogStash::Bundler.genericize_platform unless output.nil?
+      output << LogStash::Bundler.genericize_platform(without: [:build, :development]) unless output.nil?
     end
 
     display_updated_plugins(previous_gem_specs_map)
