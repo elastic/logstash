@@ -3,6 +3,7 @@
 
 This section summarizes the changes in the following releases:
 
+* <<logstash-8-19-27,Logstash 8.19.27>>
 * <<logstash-8-19-26,Logstash 8.19.26>>
 * <<logstash-8-19-25,Logstash 8.19.25>>
 * <<logstash-8-19-24,Logstash 8.19.24>>
@@ -117,6 +118,99 @@ This section summarizes the changes in the following releases:
 * <<logstash-8-0-0-beta1,Logstash 8.0.0-beta1>>
 * <<logstash-8-0-0-alpha2,Logstash 8.0.0-alpha2>>
 * <<logstash-8-0-0-alpha1,Logstash 8.0.0-alpha1>>
+
+[[logstash-8-19-27]]
+=== Logstash 8.19.27 Release Notes
+
+---------- GENERATED CONTENT STARTS HERE ------------
+=== Logstash Pull Requests with label v8.19.27
+
+=== Logstash Commits between 8.19 and 8.19.26
+
+Computed with "git log --pretty=format:'%h -%d %s (%cr) <%an>' --abbrev-commit --date=relative v8.19.26..8.19"
+
+f0b7dab58 - (HEAD -> 8.19, origin/8.19) Revert "Release notes for 8.19.27 (#20025)" (#20049) (85 seconds ago) <Mashhur>
+5003c639a - Release notes for 8.19.27 (#20025) (15 hours ago) <github-actions[bot]>
+ba096909d - Sync agentic workflow files from elastic/oblt-aw (#20037) (#20040) (27 hours ago) <mergify[bot]>
+3c1421802 - chore: deps(updatecli): Bump updatecli version to v0.126.0 (#20023) (#20031) (2 days ago) <mergify[bot]>
+27d89a616 - Doc: Note that upgrading Logstash resets plugins (#20028) (2 days ago) <Cas Donoghue>
+a89a3aed9 - [8.19] (backport #20006) Log errors swallowed by stats API rescue blocks (#20020) (5 days ago) <mergify[bot]>
+0924b8b82 - [8.19] Update Jackson to 2.21.9 (#20011) (5 days ago) <Cas Donoghue>
+ef58051b3 - Update patch plugin versions in gemfile lock and NOTICE.txt (#20014) (6 days ago) <github-actions[bot]>
+f6d2e3d3d - Update patch plugin versions in gemfile lock and NOTICE.txt (#19998) (9 days ago) <github-actions[bot]>
+9b1af46a8 - Update patch plugin versions in gemfile lock and NOTICE.txt (#19987) (2 weeks ago) <github-actions[bot]>
+f7ad6cb9d - Update patch plugin versions in gemfile lock and NOTICE.txt (#19985) (2 weeks ago) <github-actions[bot]>
+c44b30ab7 - [8.19] Remove leftover .ruby-version and README conflict markers (#19986) (2 weeks ago) <Cas Donoghue>
+8f7b6f2d3 - Add Snyk SBOM scan for Logstash build candidates (#19922) (#19984) (2 weeks ago) <mergify[bot]>
+e19d27039 - Update patch plugin versions in gemfile lock and NOTICE.txt (#19979) (2 weeks ago) <github-actions[bot]>
+c1de1e583 - Remove unused .ruby-version (#19893) (#19939) (2 weeks ago) <mergify[bot]>
+eacdfc15e - Remove trust store tests (#19961) (#19974) (2 weeks ago) <mergify[bot]>
+1f538b38f - chore: deps(updatecli): Bump updatecli version to v0.125.0 (#19960) (#19966) (2 weeks ago) <mergify[bot]>
+29a8cdd9c - Retry DRA pipeline build and ship steps on transient network errors (#19958) (#19970) (2 weeks ago) <mergify[bot]>
+5f82e28d4 - Use explicit type argument in RubyBasicObjectSerializerTest (#19951) (3 weeks ago) <Kaise>
+7812c0d30 - Update bundled JDK to 21.0.13.1 build 2 (#19956) (3 weeks ago) <github-actions[bot]>
+5f8a2f390 - bk: delete artifacts after running the DRA (#19943) (#19947) (3 weeks ago) <mergify[bot]>
+ef63f8c5d - [8.19] (backport #19832) Fix race condtion for pr comments on smart exhaustive tests (#19904) (3 weeks ago) <mergify[bot]>
+8c6b1eea8 - [8.19] (backport #19793) Ironbank install openssl (#19918) (3 weeks ago) <mergify[bot]>
+2683e5d55 - [8.19] (backport #19923) Bump actions/setup-java from 6.2.0 to 6.3.0 in the github-actions group across 1 directory (#19934) (3 weeks ago) <mergify[bot]>
+775c6eb7d - Update patch plugin versions in gemfile lock and NOTICE.txt (#19921) (3 weeks ago) <github-actions[bot]>
+4f944029f - chore: deps(updatecli): Bump updatecli version to v0.124.0 (#19924) (#19930) (3 weeks ago) <mergify[bot]>
+aba3062bc - Bump logstash version 8.19.27 (#19925) (3 weeks ago) <github-actions[bot]>
+33341d3f2 - Release notes for 8.19.26 (#19916) (3 weeks ago) <github-actions[bot]>
+
+=== Logstash Plugin Release Changelogs ===
+Computed from "git diff v8.19.26..8.19 *.release"
+Changed plugin versions:
+logstash-filter-elastic_integration: 8.19.14 -> 8.19.15
+logstash-filter-kv: 4.7.0 -> 4.7.2
+logstash-input-azure_event_hubs: 1.5.12 -> 1.5.13
+logstash-input-beats: 6.9.13 -> 6.9.14
+logstash-input-file: 4.4.7 -> 4.4.8
+logstash-input-http: 3.11.2 -> 3.11.3
+logstash-input-tcp: 6.4.17 -> 6.4.18
+logstash-integration-kafka: 11.8.15 -> 11.8.17
+---------- GENERATED CONTENT ENDS HERE ------------
+
+==== Plugins
+
+*Elastic_integration Filter - 8.19.15*
+
+* Update jackson dependency to 3.1.9 https://github.com/elastic/logstash-filter-elastic_integration/pull/547[#547]
+
+*Kv Filter - 4.7.2*
+
+* Limit the nesting depth of `recursive` parsing to 100 levels. Deeper input is tagged with `tag_on_failure` https://github.com/logstash-plugins/logstash-filter-kv/pull/108[#108]
+
+* Improved action call-out of log warning when this plugin cannot enforce timeouts https://github.com/logstash-plugins/logstash-filter-kv/pull/93[#93]
+
+*Azure_event_hubs Input - 1.5.13*
+
+* Update Jackson to 2.21.9 https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/127[#127]
+
+*Beats Input - 6.9.14*
+
+* Update Netty dependency to 4.1.141.Final https://github.com/logstash-plugins/logstash-input-beats/pull/584[#584]
+
+*File Input - 4.4.8*
+
+* Fix create + rename rotation not being detected on Windows, which caused new content to be lost and old content to be re-read https://github.com/logstash-plugins/logstash-input-file/pull/340[#340]
+* Read content appended to a file before it was rotated instead of dropping it https://github.com/logstash-plugins/logstash-input-file/pull/340[#340]
+* Stop joining a partial line to the next line after a file is truncated https://github.com/logstash-plugins/logstash-input-file/pull/340[#340]
+
+*Http Input - 3.11.3*
+
+* Update Netty dependency to 4.1.141.Final https://github.com/logstash-plugins/logstash-input-http/pull/249[#249]
+
+*Tcp Input - 6.4.18*
+
+* Update Netty dependency to 4.1.141.Final https://github.com/logstash-plugins/logstash-input-tcp/pull/296[#296]
+
+*Kafka Integration - 11.8.17*
+
+* Update Jackson to 2.21.9 https://github.com/logstash-plugins/logstash-integration-kafka/pull/304[#304]
+
+* Upgrade guava dependency to 33.8.0-jre https://github.com/logstash-plugins/logstash-integration-kafka/pull/298[#298]
+
 
 [[logstash-8-19-26]]
 === Logstash 8.19.26 Release Notes
