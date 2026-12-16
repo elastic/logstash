@@ -69,6 +69,12 @@ Gem::Specification.new do |gem|
   # JRuby's default `time` gem depends on `date`, which JRuby ships without a gemspec.
   # Without an installed `date` gem, activating `time` fails (e.g. in the plugin manager).
   gem.add_runtime_dependency "date"
+  # Required by core and the plugin manager. Declared here so that removing a plugin
+  # that also depends on them does not remove them.
+  gem.add_runtime_dependency "psych", "~> 5.1"
+  gem.add_runtime_dependency "json"
+  gem.add_runtime_dependency "uri"
+  gem.add_runtime_dependency "net-http"
 
   # filetools and rakelib
   gem.add_runtime_dependency "rubyzip", "~> 3"
