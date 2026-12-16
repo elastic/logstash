@@ -134,8 +134,6 @@ This section summarizes the changes in the following releases:
 
 ==== New features and enhancements
 
-* Docs: Upgrading Logstash resets plugins https://github.com/elastic/logstash/pull/20028[#20028]
-
 * Make internal errors visible in node stats APIs https://github.com/elastic/logstash/pull/20020[#20020]
 
 ==== Plugins
