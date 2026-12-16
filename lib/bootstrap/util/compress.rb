@@ -15,7 +15,6 @@
 # specific language governing permissions and limitations
 # under the License.
 
-require "zip"
 require "rubygems/package"
 require "fileutils"
 require "zlib"
@@ -35,6 +34,7 @@ module LogStash
       # @raise [IOError] If the target directory already exist
       def extract(source, target, pattern = nil)
         raise CompressError.new("Directory #{target} exist") if ::File.exist?(target)
+        require "zip"
         ::Zip::File.open(source) do |zip_file|
           zip_file.each do |file|
             LogStash::Util.verify_name_safe!(file.name)
@@ -53,6 +53,7 @@ module LogStash
       # @raise [IOError] If the target file already exist
       def compress(dir, target)
         raise CompressError.new("File #{target} exist") if ::File.exist?(target)
+        require "zip"
         ::Zip::File.open(target, create: true) do |zipfile|
           Dir.glob("#{dir}/**/*").each do |file|
             path_in_zip = file.gsub("#{dir}/", "")

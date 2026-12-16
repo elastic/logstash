@@ -106,14 +106,14 @@ public class JvmOptionsParserTest {
 
     @Test
     public void testMandatoryJvmOptionApplicableJvmPresent() throws IOException{
-        assertTrue("Contains add-exports value for Java 17",
-                JvmOptionsParser.getMandatoryJvmOptions(17).contains("--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED"));
+        assertTrue("Contains add-opens value for Java 17",
+                JvmOptionsParser.getMandatoryJvmOptions(17).contains("--add-opens=java.base/java.security=ALL-UNNAMED"));
     }
 
     @Test
     public void testMandatoryJvmOptionNonApplicableJvmNotPresent() throws IOException{
-        assertFalse("Does not contains add-exports value for Java 11",
-                JvmOptionsParser.getMandatoryJvmOptions(11).contains("--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED"));
+        assertFalse("Does not contains add-opens value for Java 8",
+                JvmOptionsParser.getMandatoryJvmOptions(8).contains("--add-opens=java.base/java.security=ALL-UNNAMED"));
     }
 
     @Test
