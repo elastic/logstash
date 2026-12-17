@@ -79,7 +79,7 @@ public abstract class QueueReadClientBase extends RubyObject implements QueueRea
 
     @JRubyMethod(name = "inflight_batches")
     public RubyHash rubyGetInflightBatches(final ThreadContext context) {
-        final RubyHash result = org.jruby.api.Create.newHash(context);
+        final RubyHash result = RubyHash.newHash(context.runtime);
         result.putAll(inflightBatches);
         return result;
     }

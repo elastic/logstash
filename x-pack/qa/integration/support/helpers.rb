@@ -3,14 +3,6 @@
 # you may not use this file except in compliance with the Elastic License.
 
 require "belzebuth"
-
-# belzebuth calls Bundler.with_clean_env, which Bundler 4 removed
-require "bundler"
-module Bundler
-  def self.with_clean_env(&block)
-    with_unbundled_env(&block)
-  end
-end
 require "yaml"
 require "elasticsearch"
 require "fileutils"

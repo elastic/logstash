@@ -92,7 +92,7 @@ public class SlowLoggerExt extends RubyObject {
 
     private RubyHash asData(final ThreadContext context, final IRubyObject pluginParams,
                             final IRubyObject event, final IRubyObject durationNanos) {
-        RubyHash data = org.jruby.api.Create.newHash(context);
+        RubyHash data = RubyHash.newHash(context.runtime);
         data.put(PLUGIN_PARAMS, pluginParams);
         data.put(TOOK_IN_NANOS, durationNanos);
         data.put(TOOK_IN_MILLIS, ((RubyNumeric)durationNanos).div(context, NANO_TO_MILLI));

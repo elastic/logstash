@@ -44,7 +44,6 @@ public abstract class PluginDelegatorTestCase extends RubyEnvTestCase {
     protected ExecutionContextExt executionContext;
 
     @Before
-    @SuppressWarnings("unchecked")
     public void setup() {
         final ThreadContext context = RUBY.getCurrentContext();
         @SuppressWarnings("rawtypes")

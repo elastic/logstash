@@ -107,9 +107,7 @@ en:
       invalid-shell: >-
         Invalid option for interactive Ruby shell. Use either "irb" or "pry"
       pry-not-installed: >-
-        The pry gem is not bundled with Logstash. Add pry to the Gemfile to use it.
-      irb-not-installed: >-
-        The irb gem is not bundled with Logstash. Add irb to the Gemfile to use it.
+        The pry gem is not bundled with Logstash. Use "irb", or add pry to the Gemfile.
       configtest-flag-information: |-
         You may be interested in the '--configtest' flag which you can use to validate
         logstash's configuration before you choose to restart a running system.

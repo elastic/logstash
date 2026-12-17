@@ -82,7 +82,7 @@ public final class Rubyfier {
         return fallbackConvert(runtime, input, cls);
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings("rawtypes")
     private static RubyArray deepList(final Ruby runtime, final Collection<?> list) {
         final int length = list.size();
         @SuppressWarnings("rawtypes") final RubyArray array = (RubyArray) Create.allocArray(runtime.getCurrentContext(), length);
@@ -93,7 +93,7 @@ public final class Rubyfier {
     }
 
     private static RubyHash deepMap(final Ruby runtime, final Map<?, ?> map) {
-        final RubyHash hash = org.jruby.api.Create.newHash(runtime.getCurrentContext());
+        final RubyHash hash = RubyHash.newHash(runtime);
         // Note: RubyHash.put calls JavaUtil.convertJavaToUsableRubyObject on keys and values
         map.forEach((key, value) -> hash.put(key, deep(runtime, value)));
         return hash;

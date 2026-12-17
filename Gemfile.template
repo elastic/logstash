@@ -33,8 +33,7 @@ gem "rspec", "~> 3.5", :group => :development
 gem "webmock", :group => :development
 gem "elasticsearch", ">= 8", "< 10", :group => :development # x-pack integration test helpers
 gem "simplecov", :group => :development
-gem "ostruct", :group => :development
 gem "http_parser.rb", "~> 0.6.0", :group => :development # 0.6.0 is the last release with a java build
 gem "simplecov-json", require: false, :group => :development
 gem "bigdecimal", ">= 3.1"
-gem "jar-dependencies", "= 0.6.2" # Pin to avoid conflict with default
+gem "jar-dependencies", "= 0.5.4" # Pin to avoid conflict with default

@@ -41,7 +41,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 public class RubyfierTest extends RubyTestBase {
 
@@ -87,7 +86,7 @@ public class RubyfierTest extends RubyTestBase {
     @Test
     public void testDeepWithInteger() {
         Object result = Rubyfier.deep(RubyUtil.RUBY, 1);
-        assertTrue(result instanceof RubyFixnum);
+        assertEquals(RubyFixnum.class, result.getClass());
         assertEquals(1L, ((RubyFixnum)result).asLong(context));
     }
 
@@ -104,7 +103,7 @@ public class RubyfierTest extends RubyTestBase {
         internalGet.setAccessible(true);
         Object result = internalGet.invoke(rubyHash, JavaUtil.convertJavaToUsableRubyObject(RubyUtil.RUBY, "foo"));
 
-        assertTrue(result instanceof RubyFixnum);
+        assertEquals(RubyFixnum.class, result.getClass());
         assertEquals(1L, ((RubyFixnum)result).asLong(context));
     }
 
@@ -117,7 +116,7 @@ public class RubyfierTest extends RubyTestBase {
         RubyArray rubyArray = (RubyArray)Rubyfier.deep(RubyUtil.RUBY, data);
 
         // toJavaArray does not newFromRubyArray inner elements to Java types \o/
-        assertTrue(rubyArray.toJavaArray(context)[0] instanceof RubyFixnum);
+        assertEquals(RubyFixnum.class, rubyArray.toJavaArray(context)[0].getClass());
         assertEquals(1L, ((RubyFixnum)rubyArray.toJavaArray(context)[0]).asLong(context));
     }
 

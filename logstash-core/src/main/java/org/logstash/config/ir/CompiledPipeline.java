@@ -264,7 +264,7 @@ public final class CompiledPipeline {
     }
 
     final RubyHash convertArgs(final Map<String, Object> input) {
-        final RubyHash converted = org.jruby.api.Create.newHash(RubyUtil.RUBY.getCurrentContext());
+        final RubyHash converted = RubyHash.newHash(RubyUtil.RUBY);
         for (final Map.Entry<String, Object> entry : input.entrySet()) {
             final Object value = entry.getValue();
             final String key = entry.getKey();

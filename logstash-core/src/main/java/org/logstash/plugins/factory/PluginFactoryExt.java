@@ -170,7 +170,7 @@ public final class PluginFactoryExt extends RubyBasicObject
                 RubyUtil.RUBY.getCurrentContext(),
                 PluginLookup.PluginType.CODEC,
                 codecName,
-                org.jruby.api.Create.newHash(RubyUtil.RUBY.getCurrentContext()),
+                RubyHash.newHash(RubyUtil.RUBY),
                 null
         );
         final Codec codec = (Codec) JavaUtil.unwrapJavaValue(pluginInstance);
@@ -235,7 +235,7 @@ public final class PluginFactoryExt extends RubyBasicObject
             final ExecutionContextExt executionCntx = executionContextFactory.create(
                     context, RubyUtil.RUBY.newString(id), klass.callMethod(context, "config_name")
             );
-            final RubyHash rubyArgs = org.jruby.api.Create.newHash(context);
+            final RubyHash rubyArgs = RubyHash.newHash(context.runtime);
             rubyArgs.putAll(newArgs);
             if (type == PluginLookup.PluginType.OUTPUT) {
                 return new OutputDelegatorExt(context.runtime, RubyUtil.RUBY_OUTPUT_DELEGATOR_CLASS).initialize(

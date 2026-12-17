@@ -55,14 +55,13 @@ public class OutputDelegatorTest extends PluginDelegatorTestCase {
     }
 
     @Before
-    @SuppressWarnings("unchecked")
     public void setup() {
         super.setup();
         events = Create.allocArray(RUBY.getCurrentContext(), EVENT_COUNT);
         for (int k = 0; k < EVENT_COUNT; k++) {
             events.add(k, new Event());
         }
-        pluginArgs = org.jruby.api.Create.newHash(RUBY.getCurrentContext());
+        pluginArgs = RubyHash.newHash(RUBY);
         pluginArgs.put("id", "foo");
         pluginArgs.put("arg1", "val1");
     }

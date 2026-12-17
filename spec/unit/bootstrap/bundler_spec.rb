@@ -33,20 +33,6 @@ describe LogStash::Bundler do
     end
   end
 
-  context "when bundler resets its settings" do
-    it "keeps the settings set in memory" do
-      LogStash::Bundler.patch!
-      previous = ::Bundler.settings[:without]
-      begin
-        ::Bundler.settings.set_local(:without, [:build, :development])
-        ::Bundler.reset_settings_and_root!
-        expect(::Bundler.settings[:without]).to include(:build, :development)
-      ensure
-        ::Bundler.settings.set_local(:without, previous)
-      end
-    end
-  end
-
   context "capture_stdout" do
     it "should capture stdout from block" do
       original_stdout = $stdout
@@ -89,8 +75,6 @@ describe LogStash::Bundler do
       expect(::Bundler.settings[:path]).to eq(LogStash::Environment::BUNDLE_DIR)
       expect(::Bundler.settings[:gemfile]).to eq(LogStash::Environment::GEMFILE_PATH)
       expect(::Bundler.settings[:without]).to eq(options.fetch(:without, []))
-      expect(::Bundler.settings[:frozen]).to be false
-      expect(::Bundler.settings[:lockfile_checksums]).to be false
 
       expect(ENV['GEM_PATH']).to eq(LogStash::Environment.logstash_gem_home)
 

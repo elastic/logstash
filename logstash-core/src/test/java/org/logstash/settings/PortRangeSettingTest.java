@@ -113,7 +113,7 @@ public class PortRangeSettingTest {
     @Test
     public void givenPortRangeCreatedWithRubyRangeValue_thenCoercesTheValueToRange() {
         ThreadContext ctx = RubyUtil.RUBY.getCurrentContext();
-        RubyRange rubyRange = RubyRange.newExclusiveRange(ctx, RubyFixnum.newFixnum(RubyUtil.RUBY, 9_000), RubyFixnum.newFixnum(RubyUtil.RUBY, 10_000));
+        RubyRange rubyRange = RubyRange.newExclusiveRange(ctx, new RubyFixnum(RubyUtil.RUBY, 9_000), new RubyFixnum(RubyUtil.RUBY, 10_000));
         PortRangeSetting sut = new PortRangeSetting("test", rubyRange);
         assertEquals(new Range<>(9_000, 10_000), sut.value());
     }

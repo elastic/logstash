@@ -551,11 +551,7 @@ class LogStash::Runner < Clamp::StrictCommand
       end
       start_binding.pry
     when "irb"
-      begin
-        require 'irb'
-      rescue LoadError
-        fail(I18n.t("logstash.runner.irb-not-installed"))
-      end
+      require 'irb'
       ARGV.clear
       # TODO: set binding to this instance of Runner
       # currently bugged as per https://github.com/jruby/jruby/issues/384
