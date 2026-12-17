@@ -89,6 +89,7 @@ Gem::Specification.new do |gem|
   # xpack geoip database service
   gem.add_development_dependency 'logstash-filter-geoip', '>= 7.2.1' # breaking change of DatabaseManager
   gem.add_dependency 'down', '~> 6.1' #(MIT license)
+  gem.add_dependency 'tzinfo-data' #(MIT license)
 
   # NOTE: plugins now avoid using **rufus-scheduler** directly, if logstash-core would find itself in a need
   # to use rufus than preferably the **logstash-mixin-scheduler** should be changed to work with non-plugins.
