@@ -580,7 +580,7 @@ GEM
       sequel (>= 5.74.0)
       tzinfo
       tzinfo-data
-    logstash-integration-kafka (11.8.18-java)
+    logstash-integration-kafka (12.4.1-java)
       logstash-codec-json
       logstash-codec-plain
       logstash-core (>= 8.3.0)
@@ -974,7 +974,7 @@ DEPENDENCIES
   logstash-integration-aws (~> 7.1)
   logstash-integration-elastic_enterprise_search (~> 3.0)
   logstash-integration-jdbc (~> 5.5)
-  logstash-integration-kafka (~> 11.5)
+  logstash-integration-kafka (~> 12.0)
   logstash-integration-logstash (~> 1.0)
   logstash-integration-rabbitmq (~> 7.4)
   logstash-integration-snmp (~> 4.0)
