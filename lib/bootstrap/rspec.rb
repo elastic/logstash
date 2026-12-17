@@ -24,6 +24,8 @@ LogStash::Bundler.setup!({:without => [:build]})
 # following patch ensures that stdlib gems are bumped to the front of the load path for unit
 # tests.
 ## START PATCH ##
+# JRuby 10.1 stdlib carries its own openssl. Load the jruby-openssl gem before stdlib moves ahead of it.
+require "openssl"
 jruby_stdlib = $LOAD_PATH.find { |p| p.end_with?('vendor/jruby/lib/ruby/stdlib') }
 $LOAD_PATH.unshift($LOAD_PATH.delete(jruby_stdlib)) if jruby_stdlib
 ## END PATCH ##
