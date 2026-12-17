@@ -1647,10 +1647,10 @@ http://www.apache.org/licenses/LICENSE-2.0
    See the License for the specific language governing permissions and
    limitations under the License.
 ==========
-Notice for: com.github.luben:zstd-jni-1.5.7-14
+Notice for: com.github.luben:zstd-jni-1.6.0-2
 ----------
 
-source: https://github.com/luben/zstd-jni/blob/v1.5.7-14/LICENSE
+source: https://github.com/luben/zstd-jni/blob/v1.6.0-2/LICENSE
 
 Copyright (c) 2015-present, Luben Karavelov/ All rights reserved.
 
@@ -1953,7 +1953,7 @@ Program             Directory
 
 
 ==========
-Notice for: com.google.guava:guava-33.1.0-jre
+Notice for: com.google.guava:guava-33.8.0-jre
 ----------
 
 
