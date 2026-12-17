@@ -722,7 +722,7 @@ Notice for: aws-eventstream-1.4.1
    limitations under the License.
 
 ==========
-Notice for: aws-partitions-1.1319.0
+Notice for: aws-partitions-1.1322.0
 ----------
 
 
@@ -929,7 +929,7 @@ Notice for: aws-partitions-1.1319.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-cloudfront-1.173.0
+Notice for: aws-sdk-cloudfront-1.174.0
 ----------
 
 
@@ -1136,7 +1136,7 @@ Notice for: aws-sdk-cloudfront-1.173.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-cloudwatch-1.164.0
+Notice for: aws-sdk-cloudwatch-1.165.0
 ----------
 
 
@@ -1343,7 +1343,7 @@ Notice for: aws-sdk-cloudwatch-1.164.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-core-3.275.0
+Notice for: aws-sdk-core-3.276.0
 ----------
 
 
@@ -1550,7 +1550,7 @@ Notice for: aws-sdk-core-3.275.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-kms-1.146.0
+Notice for: aws-sdk-kms-1.147.0
 ----------
 
 
@@ -1757,7 +1757,7 @@ Notice for: aws-sdk-kms-1.146.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-resourcegroups-1.115.0
+Notice for: aws-sdk-resourcegroups-1.116.0
 ----------
 
 
@@ -1964,7 +1964,7 @@ Notice for: aws-sdk-resourcegroups-1.115.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-s3-1.247.0
+Notice for: aws-sdk-s3-1.248.2
 ----------
 
 
@@ -2171,7 +2171,7 @@ Notice for: aws-sdk-s3-1.247.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-sns-1.134.0
+Notice for: aws-sdk-sns-1.135.0
 ----------
 
 
@@ -2378,7 +2378,7 @@ Notice for: aws-sdk-sns-1.134.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-sqs-1.132.0
+Notice for: aws-sdk-sqs-1.133.0
 ----------
 
 
@@ -6618,7 +6618,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 ==========
-Notice for: io-console-0.9.5
+Notice for: io-console-0.9.6
 ----------
 
 Copyright (C) 1993-2013 Yukihiro Matsumoto. All rights reserved.
@@ -11628,7 +11628,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 ==========
-Notice for: psych-5.5.2
+Notice for: psych-5.5.4
 ----------
 
 MIT License
@@ -12310,7 +12310,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 ==========
-Notice for: rexml-3.4.7
+Notice for: rexml-3.4.8
 ----------
 
 source: https://github.com/ruby/rexml/blob/v3.2.5/LICENSE.txt
@@ -13919,7 +13919,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 ==========
-Notice for: uri-1.1.2
+Notice for: uri-1.1.4
 ----------
 
 Copyright (C) 1993-2013 Yukihiro Matsumoto. All rights reserved.
