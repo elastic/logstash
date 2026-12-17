@@ -94,7 +94,8 @@ jobs:
         run: |
           LOCK_FILE="Gemfile.jruby-4.0.lock.release"
           git fetch --depth 1 origin "${PREVIOUS_BRANCH}"
-          git show "FETCH_HEAD:${LOCK_FILE}" > "${LOCK_FILE}"
+          # The previous minor can still have the JRuby 10.0 lock file name
+          git show "FETCH_HEAD:${LOCK_FILE}" > "${LOCK_FILE}" || git show "FETCH_HEAD:Gemfile.jruby-3.4.lock.release" > "${LOCK_FILE}"
           sed -i "s/logstash-core (= [0-9.]*/logstash-core (= ${LOGSTASH_VERSION}/" "${LOCK_FILE}"
           sed -i "s/logstash-core ([0-9.]*-java)/logstash-core (${LOGSTASH_VERSION}-java)/" "${LOCK_FILE}"
           sed -i "s/^logstash: .*/logstash: ${LOGSTASH_VERSION}/" versions.yml

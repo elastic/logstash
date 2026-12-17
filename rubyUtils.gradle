@@ -95,7 +95,9 @@ void bundleQAGems(File projectDir, String qaBuildPath) {
                 require "bundler/cli"
                 require "${projectDir}/lib/bootstrap/bundler"
                 LogStash::Bundler.patch!
-                Bundler::CLI.start(['install', '--path', "${qaBuildPath}/vendor", '--gemfile', "${projectDir}/qa/integration/Gemfile"])
+                # Bundler 4 ignores the --path option
+                Bundler.settings.set_local(:path, "${qaBuildPath}/vendor")
+                Bundler::CLI.start(['install', '--gemfile', "${projectDir}/qa/integration/Gemfile"])
                 """)
     }
 }

@@ -73,8 +73,13 @@ if base_logstash_version == "LOCAL"
   end
 else
   puts "Fetching lock file for #{base_logstash_version}.."
-  uri = URI.parse("https://raw.githubusercontent.com/elastic/logstash/v#{base_logstash_version}/Gemfile.jruby-4.0.lock.release")
-  result = Net::HTTP.get(uri)
+  result = nil
+  # Releases before JRuby 10.1 use the 3.4 lock file name
+  ["Gemfile.jruby-4.0.lock.release", "Gemfile.jruby-3.4.lock.release"].each do |lock_file|
+    uri = URI.parse("https://raw.githubusercontent.com/elastic/logstash/v#{base_logstash_version}/#{lock_file}")
+    result = Net::HTTP.get(uri)
+    break unless result.match(/404/)
+  end
   if result.match(/404/)
     puts "Lock file or git tag for #{base_logstash_version} not found. Aborting"
     exit(1)
