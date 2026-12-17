@@ -127,7 +127,7 @@ public final class PipelineReporterExt extends RubyBasicObject {
 
     @JRubyMethod(name = "to_hash")
     public RubyHash toHash(final ThreadContext context) {
-        final RubyHash result = RubyHash.newHash(context.runtime);
+        final RubyHash result = org.jruby.api.Create.newHash(context);
         final RubyHash batchMap = (RubyHash) pipeline
             .callMethod(context, "filter_queue_client")
             .callMethod(context, "inflight_batches");
@@ -165,7 +165,7 @@ public final class PipelineReporterExt extends RubyBasicObject {
         ((Iterable<IRubyObject>) pipeline.callMethod(context, "worker_threads"))
             .forEach(thread -> {
 
-                final RubyHash hash = RubyHash.newHash(context.runtime);
+                final RubyHash hash = org.jruby.api.Create.newHash(context);
                 IRubyObject status = thread.callMethod(context, "status");
                 if (status.isNil()) {
                     status = DEAD_STATUS;
@@ -222,7 +222,7 @@ public final class PipelineReporterExt extends RubyBasicObject {
         }
         outputIterable.forEach(output -> {
             final AbstractOutputDelegatorExt delegator = (AbstractOutputDelegatorExt) output;
-            final RubyHash hash = RubyHash.newHash(context.runtime);
+            final RubyHash hash = org.jruby.api.Create.newHash(context);
             hash.op_aset(context, TYPE_KEY, delegator.configName(context));
             hash.op_aset(context, ID_KEY, delegator.getId());
             hash.op_aset(context, CONCURRENCY_KEY, delegator.concurrency(context));
@@ -281,7 +281,7 @@ public final class PipelineReporterExt extends RubyBasicObject {
 
         @JRubyMethod(name = "to_simple_hash")
         public RubyHash toSimpleHash(final ThreadContext context) {
-            final RubyHash result = RubyHash.newHash(context.runtime);
+            final RubyHash result = org.jruby.api.Create.newHash(context);
             result.op_aset(
                 context, INFLIGHT_COUNT_KEY, data.op_aref(context, INFLIGHT_COUNT_KEY.intern(context))
             );
@@ -307,7 +307,7 @@ public final class PipelineReporterExt extends RubyBasicObject {
         @JRubyMethod(name = "format_threads_by_plugin")
         @SuppressWarnings("unchecked")
         public RubyHash formatThreadsByPlugin(final ThreadContext context) {
-            final RubyHash result = RubyHash.newHash(context.runtime);
+            final RubyHash result = org.jruby.api.Create.newHash(context);
             ((Iterable<?>) data.get(STALLING_THREADS_KEY.intern(context))).forEach(thr -> {
                 final RubyHash threadInfo = (RubyHash) thr;
                 IRubyObject key = threadInfo.delete(context, PLUGIN_KEY, Block.NULL_BLOCK);

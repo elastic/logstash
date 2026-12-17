@@ -153,6 +153,19 @@ namespace "plugin" do
     task.reenable
   end
 
+  # Installs every .gem file in LOCAL_OVERRIDE_GEMS before the default plugins are resolved.
+  # The gems are unpacked to vendor/local_gems and referenced by path in the Gemfile, so they
+  # take precedence over the released versions of the same gems.
+  task "install-local-overrides" => "bootstrap" do |task, _|
+    dir = ENV["LOCAL_OVERRIDE_GEMS"].to_s
+    gems = dir.empty? ? [] : Dir[File.join(dir, "*.gem")].sort
+    unless gems.empty?
+      puts("[plugin:install-local-overrides] Installing #{gems.size} gems from #{dir}")
+      install_plugins("--no-verify", *gems)
+    end
+    task.reenable
+  end
+
   task "install-default" => "bootstrap" do
     puts("[plugin:install-default] Installing default plugins")
 

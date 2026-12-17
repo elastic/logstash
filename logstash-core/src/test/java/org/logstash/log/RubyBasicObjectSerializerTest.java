@@ -100,7 +100,7 @@ public class RubyBasicObjectSerializerTest {
 
     @Test
     public void testSerializationWithRubyMapValue() throws JsonProcessingException {
-        final RubyHash rubyHash = RubyHash.newHash(RUBY);
+        final RubyHash rubyHash = org.jruby.api.Create.newHash(RUBY.getCurrentContext());
         rubyHash.put("1", RubySymbol.newSymbol(RUBY, "one"));
         rubyHash.put("2", RubySymbol.newSymbol(RUBY, "two"));
 

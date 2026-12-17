@@ -92,7 +92,7 @@ jobs:
           PREVIOUS_BRANCH: ${{ steps.prev.outputs.branch }}
           LOGSTASH_VERSION: ${{ inputs.logstash-version }}
         run: |
-          LOCK_FILE="Gemfile.jruby-3.4.lock.release"
+          LOCK_FILE="Gemfile.jruby-4.0.lock.release"
           git fetch --depth 1 origin "${PREVIOUS_BRANCH}"
           git show "FETCH_HEAD:${LOCK_FILE}" > "${LOCK_FILE}"
           sed -i "s/logstash-core (= [0-9.]*/logstash-core (= ${LOGSTASH_VERSION}/" "${LOCK_FILE}"
@@ -113,7 +113,7 @@ jobs:
             exit 0
           fi
           git checkout -b "${HEAD_BRANCH}"
-          git add versions.yml Gemfile.jruby-3.4.lock.release
+          git add versions.yml Gemfile.jruby-4.0.lock.release
           git commit -m "Add ${LOGSTASH_VERSION} lock file copied from ${PREVIOUS_BRANCH}"
           git push origin "${HEAD_BRANCH}"
           gh pr create \

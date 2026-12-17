@@ -16,8 +16,8 @@ bundled_jdk:
 # jruby must reference a *released* version of jruby which can be downloaded from the official download url
 # *and* for which jars artifacts are published for compile-time
 jruby:
-  version: 10.0.8.0
-  sha256: e33cd86d198d695bd67dc867daf4c31bced385a9f138a00c47f7c12aa1f4e789
+  version: 10.1.3.1
+  sha256: 4da206f15b041475e50ba738b8ee1b15ea3808c4944a4bfe905f991ee88f1b02
 # jruby-runtime-override, if specified, will override the jruby version installed in vendor/jruby
 #jruby-runtime-override:
 #  url: https://oss.sonatype.org/content/repositories/snapshots/org/jruby/jruby-dist/9.3.0.0-SNAPSHOT/jruby-dist-9.3.0.0-20210723.214927-259-bin.tar.gz
@@ -27,7 +27,7 @@ jruby:
 # Note: this file is copied to the root of logstash-core because its gemspec needs it when
 #       bundler evaluates the gemspec via bin/logstash
 # Ensure Jackson version here is kept in sync with version used by jrjackson gem
-jrjackson: 0.5.7
-jackson: 2.21.9
-jackson-databind: 2.21.9
-jackson-annotations: 2.21 # standalone release without a patch version
+jrjackson: 0.5.8
+jackson: 2.23.1
+jackson-databind: 2.23.1
+jackson-annotations: 2.23 # standalone release without a patch version

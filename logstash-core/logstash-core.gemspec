@@ -53,11 +53,8 @@ Gem::Specification.new do |gem|
 
   gem.platform = "java"
 
-  gem.add_runtime_dependency "pry", "~> 0.12"  #(Ruby license)
   gem.add_runtime_dependency "stud", "~> 0.0.19" #(Apache 2.0 license)
   gem.add_runtime_dependency "clamp", "~> 1", ">= 1.3.3" #(MIT license) for command line args/flags
-  gem.add_runtime_dependency "filesize", "~> 0.2" #(MIT license) for :bytes config validator
-  gem.add_runtime_dependency "gems", "~> 1"  #(MIT license)
   gem.add_runtime_dependency "concurrent-ruby", "~> 1.3"
   gem.add_runtime_dependency "rack", '~> 3'
   gem.add_runtime_dependency "sinatra", '~> 4'
@@ -67,28 +64,30 @@ Gem::Specification.new do |gem|
 
   gem.add_runtime_dependency "i18n", "~> 1" #(MIT license)
 
-  gem.add_runtime_dependency "thwait"
   gem.add_runtime_dependency "observer", "~> 0.1"
   gem.add_runtime_dependency "csv", "~> 3.0"
+  # JRuby's default `time` gem depends on `date`, which JRuby ships without a gemspec.
+  # Without an installed `date` gem, activating `time` fails (e.g. in the plugin manager).
+  gem.add_runtime_dependency "date"
+  # Required by core and the plugin manager. Declared here so that removing a plugin
+  # that also depends on them does not remove them.
+  gem.add_runtime_dependency "psych", "~> 5.1"
+  gem.add_runtime_dependency "json"
+  gem.add_runtime_dependency "uri"
+  gem.add_runtime_dependency "net-http"
 
   # filetools and rakelib
-  gem.add_runtime_dependency "minitar", "~> 1"
   gem.add_runtime_dependency "rubyzip", "~> 3"
-  gem.add_runtime_dependency "thread_safe", "~> 0.3.6" #(Apache 2.0 license)
 
   gem.add_runtime_dependency "jrjackson", "= #{ALL_VERSIONS.fetch('jrjackson')}" #(Apache 2.0 license)
 
-  gem.add_runtime_dependency "multi_json", "~> 1.20"
-  gem.add_runtime_dependency "elasticsearch", '>= 8', '< 10'
   gem.add_runtime_dependency "manticore", '~> 0.6'
 
-  # TODO: EVALUTE PIN: Pinned to the 0.16 line to avoid the 0.19 beta which breaks observabilitySRE distro
-  gem.add_runtime_dependency "jruby-openssl", "~> 0.16.2"
+  gem.add_runtime_dependency "jruby-openssl", "~> 0.19"
 
   # xpack geoip database service
   gem.add_development_dependency 'logstash-filter-geoip', '>= 7.2.1' # breaking change of DatabaseManager
-  gem.add_dependency 'down', '~> 5.2.0' #(MIT license)
-  gem.add_dependency 'tzinfo-data' #(MIT license)
+  gem.add_dependency 'down', '~> 6.1' #(MIT license)
 
   # NOTE: plugins now avoid using **rufus-scheduler** directly, if logstash-core would find itself in a need
   # to use rufus than preferably the **logstash-mixin-scheduler** should be changed to work with non-plugins.

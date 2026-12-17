@@ -82,7 +82,7 @@ public final class PipelineConfig {
 
         this.source = source;
         this.pipelineId = pipelineId.name(RUBY.getCurrentContext()).asJavaString();
-        SourceWithMetadata[] castedConfigParts = (SourceWithMetadata[]) configParts.toJava(SourceWithMetadata[].class);
+        SourceWithMetadata[] castedConfigParts = configParts.toJava(SourceWithMetadata[].class);
         List<SourceWithMetadata> confParts = Arrays.asList(castedConfigParts);
         confParts.sort(Comparator.comparing(SourceWithMetadata::getProtocol)
                 .thenComparing(SourceWithMetadata::getId));

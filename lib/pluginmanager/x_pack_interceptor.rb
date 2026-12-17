@@ -47,8 +47,19 @@ module LogStash; module PluginManager
       extend self
 
       def intercept!(plugin_name)
-        return unless plugin_name.downcase == 'x-pack'
         return if Environment.oss_only?
+
+        if plugin_name.downcase == 'logstash-output-elasticsearch'
+          $stderr.puts <<~MESSAGE
+            X-Pack features in the default distribution load logstash-output-elasticsearch
+            at startup, so it cannot be removed. To remove it, use the OSS-only distribution
+            of Logstash.
+          MESSAGE
+
+          raise LogStash::PluginManager::InvalidPackError.new('logstash-output-elasticsearch is required by x-pack')
+        end
+
+        return unless plugin_name.downcase == 'x-pack'
 
         $stderr.puts <<~MESSAGE
           As of 6.3+ X-Pack is part of the default distribution and cannot be uninstalled;

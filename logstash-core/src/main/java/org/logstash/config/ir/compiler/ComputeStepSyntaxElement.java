@@ -21,8 +21,6 @@
 package org.logstash.config.ir.compiler;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.googlejavaformat.java.Formatter;
-import com.google.googlejavaformat.java.FormatterException;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
@@ -51,8 +49,6 @@ public final class ComputeStepSyntaxElement<T extends Dataset> {
         new VariableDefinition(Map.class, "arguments");
 
     private static final Path SOURCE_DIR = debugDir();
-
-    private static final ThreadLocal<ISimpleCompiler> COMPILER = ThreadLocal.withInitial(SimpleCompiler::new);
 
     /**
      * Global cache of runtime compiled classes to prevent duplicate classes being compiled.
@@ -99,9 +95,7 @@ public final class ComputeStepSyntaxElement<T extends Dataset> {
     * */
     @VisibleForTesting
     public static void cleanClassCache() {
-        synchronized (COMPILER) {
-            CLASS_CACHE.clear();
-        }
+        CLASS_CACHE.clear();
     }
 
     private ComputeStepSyntaxElement(
@@ -139,7 +133,7 @@ public final class ComputeStepSyntaxElement<T extends Dataset> {
     private  Class<? extends Dataset> compile() {
         return CLASS_CACHE.computeIfAbsent(this, (__)->{
             try {
-                final ISimpleCompiler compiler = COMPILER.get();
+                final ISimpleCompiler compiler = new SimpleCompiler();
                 final String name = String.format("CompiledDataset%d", DATASET_CLASS_INDEX.incrementAndGet());
                 final String code = CLASS_NAME_PLACEHOLDER_REGEX.matcher(normalizedSource).replaceAll(name);
                 if (SOURCE_DIR != null) {
@@ -170,24 +164,20 @@ public final class ComputeStepSyntaxElement<T extends Dataset> {
     }
 
     private String generateCode(final String name) {
-        try {
-            return REDUNDANT_SEMICOLON.matcher(new Formatter().formatSource(
-                String.format(
-                    "package org.logstash.generated;\npublic final class %s extends org.logstash.config.ir.compiler.BaseDataset implements %s { %s }",
-                    name,
-                    type.getName(),
-                    SyntaxFactory.join(
-                        fields.inlineAssigned().generateCode(), fieldsAndCtor(name),
-                        combine(
-                            StreamSupport.stream(methods.spliterator(), false)
-                                .toArray(SyntaxElement[]::new)
-                        )
+        return REDUNDANT_SEMICOLON.matcher(
+            String.format(
+                "package org.logstash.generated;\npublic final class %s extends org.logstash.config.ir.compiler.BaseDataset implements %s { %s }",
+                name,
+                type.getName(),
+                SyntaxFactory.join(
+                    fields.inlineAssigned().generateCode(), fieldsAndCtor(name),
+                    combine(
+                        StreamSupport.stream(methods.spliterator(), false)
+                            .toArray(SyntaxElement[]::new)
                     )
                 )
-            )).replaceAll("\n");
-        } catch (final FormatterException ex) {
-            throw new IllegalStateException(ex);
-        }
+            )
+        ).replaceAll("\n");
     }
 
     private static Path debugDir() {

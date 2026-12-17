@@ -112,14 +112,20 @@ public final class Valuefier {
      * @return Conversion result equivalent to what {@link Valuefier#convert(Object)} would return
      */
     private static Object fallbackConvert(final Object o, final Class<?> cls) {
+        // A class can match several keys (a RubyHash subclass is also a Map), so take the most specific one.
+        Map.Entry<Class<?>, Valuefier.Converter> best = null;
         for (final Map.Entry<Class<?>, Valuefier.Converter> entry : CONVERTER_MAP.entrySet()) {
-            if (entry.getKey().isAssignableFrom(cls)) {
-                final Valuefier.Converter found = entry.getValue();
-                CONVERTER_MAP.put(cls, found);
-                return found.convert(o);
+            if (entry.getKey().isAssignableFrom(cls)
+                && (best == null || best.getKey().isAssignableFrom(entry.getKey()))) {
+                best = entry;
             }
         }
-        throw new MissingConverterException(cls);
+        if (best == null) {
+            throw new MissingConverterException(cls);
+        }
+        final Valuefier.Converter found = best.getValue();
+        CONVERTER_MAP.put(cls, found);
+        return found.convert(o);
     }
 
     @SuppressWarnings("unchecked")

@@ -33,6 +33,20 @@ describe LogStash::Bundler do
     end
   end
 
+  context "when bundler resets its settings" do
+    it "keeps the settings set in memory" do
+      LogStash::Bundler.patch!
+      previous = ::Bundler.settings[:without]
+      begin
+        ::Bundler.settings.set_local(:without, [:build, :development])
+        ::Bundler.reset_settings_and_root!
+        expect(::Bundler.settings[:without]).to include(:build, :development)
+      ensure
+        ::Bundler.settings.set_local(:without, previous)
+      end
+    end
+  end
+
   context "capture_stdout" do
     it "should capture stdout from block" do
       original_stdout = $stdout
@@ -75,6 +89,8 @@ describe LogStash::Bundler do
       expect(::Bundler.settings[:path]).to eq(LogStash::Environment::BUNDLE_DIR)
       expect(::Bundler.settings[:gemfile]).to eq(LogStash::Environment::GEMFILE_PATH)
       expect(::Bundler.settings[:without]).to eq(options.fetch(:without, []))
+      expect(::Bundler.settings[:frozen]).to be false
+      expect(::Bundler.settings[:lockfile_checksums]).to be false
 
       expect(ENV['GEM_PATH']).to eq(LogStash::Environment.logstash_gem_home)
 
@@ -254,6 +270,15 @@ describe LogStash::Bundler do
       expect(LogStash::Bundler).to receive(:invoke!).with(hash_including(:remove_platform => "universal-java")).ordered.and_return("")
 
       LogStash::Bundler.genericize_platform
+    end
+
+    it "keeps the excluded groups it is given" do
+      lock_definition = double("bundler_definition", :platforms => [Gem::Platform.new("java"), Gem::Platform.new("universal-java")])
+      allow(::Bundler).to receive(:definition).and_return(lock_definition)
+      expect(LogStash::Bundler).to receive(:invoke!).with(hash_including(:add_platform => "java", :without => [:build, :development])).ordered.and_return("")
+      expect(LogStash::Bundler).to receive(:invoke!).with(hash_including(:remove_platform => "universal-java", :without => [:build, :development])).ordered.and_return("")
+
+      LogStash::Bundler.genericize_platform(without: [:build, :development])
     end
   end
 end

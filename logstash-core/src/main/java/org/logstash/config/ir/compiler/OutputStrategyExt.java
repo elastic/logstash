@@ -68,7 +68,7 @@ public final class OutputStrategyExt {
 
         @JRubyMethod(name = "initialize")
         public IRubyObject init(final ThreadContext context) {
-            map = RubyHash.newHash(context.runtime);
+            map = org.jruby.api.Create.newHash(context);
             return this;
         }
 

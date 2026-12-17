@@ -88,15 +88,10 @@ allprojects {
   }
 
   tasks.withType(Test).configureEach {
-    // Add Exports to enable tests to run in JDK17
+    // Module access needed by tests on JDK 17+
     jvmArgs = [
       "-Djruby.compile.invokedynamic=true",
       "-Dlog4j2.isThreadContextMapInheritable=true",
-      "--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
-      "--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED",
-      "--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED",
-      "--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED",
-      "--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED",
       "--add-opens=java.base/java.lang=ALL-UNNAMED",
       "--add-opens=java.base/java.util=ALL-UNNAMED"
     ]
@@ -391,8 +386,8 @@ tasks.register("artifactAll", Exec) {
     dependsOn bootstrap
     dependsOn copyAllJdks
     workingDir projectDir
-    environment 'GEM_HOME', "${projectDir}/vendor/bundle/jruby/3.4.0"
-    environment 'GEM_PATH', "${projectDir}/vendor/bundle/jruby/3.4.0"
+    environment 'GEM_HOME', "${projectDir}/vendor/bundle/jruby/4.0.0"
+    environment 'GEM_PATH', "${projectDir}/vendor/bundle/jruby/4.0.0"
     commandLine "${projectDir}/vendor/jruby/bin/jruby", "-S", "rake", "artifact:all"
 }
 
@@ -402,8 +397,8 @@ tasks.register("artifactDeb", Exec) {
     dependsOn copyAllJdks
     workingDir projectDir
     environment 'ARCH', System.getenv("ARCH") ?: "x86_64"
-    environment 'GEM_HOME', "${projectDir}/vendor/bundle/jruby/3.4.0"
-    environment 'GEM_PATH', "${projectDir}/vendor/bundle/jruby/3.4.0"
+    environment 'GEM_HOME', "${projectDir}/vendor/bundle/jruby/4.0.0"
+    environment 'GEM_PATH', "${projectDir}/vendor/bundle/jruby/4.0.0"
     commandLine "${projectDir}/vendor/jruby/bin/jruby", "-S", "rake", "artifact:deb"
 }
 
@@ -413,8 +408,8 @@ tasks.register("artifactRpm", Exec) {
     dependsOn copyAllJdks
     workingDir projectDir
     environment 'ARCH', System.getenv("ARCH") ?: "x86_64"
-    environment 'GEM_HOME', "${projectDir}/vendor/bundle/jruby/3.4.0"
-    environment 'GEM_PATH', "${projectDir}/vendor/bundle/jruby/3.4.0"
+    environment 'GEM_HOME', "${projectDir}/vendor/bundle/jruby/4.0.0"
+    environment 'GEM_PATH', "${projectDir}/vendor/bundle/jruby/4.0.0"
     commandLine "${projectDir}/vendor/jruby/bin/jruby", "-S", "rake", "artifact:rpm"
 }
 

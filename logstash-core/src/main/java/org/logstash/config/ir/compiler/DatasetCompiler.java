@@ -453,7 +453,7 @@ public final class DatasetCompiler {
     }
 
     private static RubyHash flushOpts(final boolean fin) {
-        final RubyHash res = RubyHash.newHash(RubyUtil.RUBY);
+        final RubyHash res = org.jruby.api.Create.newHash(RubyUtil.RUBY.getCurrentContext());
         res.put(RubyUtil.RUBY.newSymbol("final"), RubyUtil.RUBY.newBoolean(fin));
         return res;
     }

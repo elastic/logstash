@@ -101,7 +101,7 @@ public final class PluginFactoryExtTest extends RubyEnvTestCase {
         RubyString pluginName = RubyUtil.RUBY.newString("mockinput");
 
         // Exercise
-        IRubyObject pluginInstance = sut.buildInput(pluginName, RubyHash.newHash(RubyUtil.RUBY), sourceWithMetadata);
+        IRubyObject pluginInstance = sut.buildInput(pluginName, org.jruby.api.Create.newHash(RubyUtil.RUBY.getCurrentContext()), sourceWithMetadata);
 
         //Verify
         IRubyObject id = pluginInstance.callMethod(RUBY.getCurrentContext(), "id");

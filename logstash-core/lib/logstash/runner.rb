@@ -544,10 +544,18 @@ class LogStash::Runner < Clamp::StrictCommand
   def start_shell(shell, start_binding)
     case shell
     when "pry"
-      require 'pry'
+      begin
+        require 'pry'
+      rescue LoadError
+        fail(I18n.t("logstash.runner.pry-not-installed"))
+      end
       start_binding.pry
     when "irb"
-      require 'irb'
+      begin
+        require 'irb'
+      rescue LoadError
+        fail(I18n.t("logstash.runner.irb-not-installed"))
+      end
       ARGV.clear
       # TODO: set binding to this instance of Runner
       # currently bugged as per https://github.com/jruby/jruby/issues/384

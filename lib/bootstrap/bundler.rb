@@ -38,6 +38,12 @@ module LogStash
         def self.reset_paths!
           @definition = nil
         end
+
+        # Bundler 4 calls this from Bundler.setup whenever a Gemfile is configured.
+        # Our settings only live in memory (see set_local above), so keep them.
+        def self.reset_settings_and_root!
+          @root = nil
+        end
       end
 
       # When preparing offline packs or generally when installing gems, bundler wants to have `.gem` files 
@@ -157,7 +163,7 @@ module LogStash
         )
       end
       # create Gemfile.jruby-1.9.lock from template iff a template exists it itself does not exist
-      lock_template = ::File.join(ENV["LOGSTASH_HOME"], "Gemfile.jruby-3.4.lock.release")
+      lock_template = ::File.join(ENV["LOGSTASH_HOME"], "Gemfile.jruby-4.0.lock.release")
       if ::File.exist?(lock_template) && !::File.exist?(Environment::LOCKFILE)
         FileUtils.copy(lock_template, Environment::LOCKFILE)
       end
@@ -171,6 +177,11 @@ module LogStash
       ::Bundler.settings.set_local(:gemfile, LogStash::Environment::GEMFILE_PATH)
       ::Bundler.settings.set_local(:without, options[:without])
       ::Bundler.settings.set_local(:force, options[:force])
+      # invoke! changes the lockfile, so undo a frozen setting left by an earlier prepare
+      ::Bundler.settings.set_local(:frozen, false)
+      # Bundler 4 writes CHECKSUMS by default. Gems installed from a file or offline pack have none,
+      # and a frozen bundle refuses an empty entry.
+      ::Bundler.settings.set_local(:lockfile_checksums, false)
 
       # This env setting avoids the warning given when bundler is run as root, as is required
       # to update plugins when logstash is run as a service
@@ -236,11 +247,13 @@ module LogStash
       platforms.find_all {|plat| plat.is_a?(::Gem::Platform) && plat.os == 'java' && !plat.cpu.nil?}
     end
 
-    def genericize_platform
-      output = LogStash::Bundler.invoke!({:add_platform => 'java'})
+    # @param without [Array] Bundler groups to keep excluded; must match the caller's
+    #   so later Bundler calls in the same process do not expect those groups installed
+    def genericize_platform(without: [:development])
+      output = LogStash::Bundler.invoke!({:add_platform => 'java', :without => without})
       specific_platforms(::Bundler.definition.platforms).each do |platform|
         begin
-          output << LogStash::Bundler.invoke!({:remove_platform => platform.to_s})
+          output << LogStash::Bundler.invoke!({:remove_platform => platform.to_s, :without => without})
         rescue => e
           # Ignore errors if platform doesn't exist in lockfile
           $stderr.puts("Note: Could not remove platform #{platform}: #{e.message}") if ENV["DEBUG"]

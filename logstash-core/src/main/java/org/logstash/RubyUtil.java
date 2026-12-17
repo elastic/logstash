@@ -589,10 +589,14 @@ public final class RubyUtil {
      * @param e the Java exception to wrap
      * @return RaiseException the wrapped IOError
      */
-    @SuppressWarnings("deprecation")
     public static RaiseException newRubyIOError(Ruby runtime, Throwable e) {
         // will preserve Java stacktrace & bubble up as a Ruby IOError
-        return new RaiseException(e, new org.jruby.NativeException(runtime, runtime.getIOError(), e));
+        final ThreadContext context = runtime.getCurrentContext();
+        final org.jruby.RubyException error = (org.jruby.RubyException) runtime.getIOError().newInstance(
+            context, runtime.newString(e.getClass().getName() + ": " + e.getMessage()), Block.NULL_BLOCK
+        );
+        error.setCause(context, JavaUtil.convertJavaToUsableRubyObject(runtime, e));
+        return error.toThrowable();
     }
 
     /**

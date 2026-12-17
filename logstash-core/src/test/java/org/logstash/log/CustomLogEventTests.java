@@ -154,12 +154,12 @@ public class CustomLogEventTests {
         final Logger logger = LogManager.getLogger("JSONEventLogger");
 
         final IRubyObject fooRubyObject = RubyUtil.RUBY.evalScriptlet("Class.new do def initialize\n @foo = true\n end\n def to_s\n 'foo_value'\n end end.new");
-        final Map<Object, Object> arguments = RubyHash.newHash(RubyUtil.RUBY);
+        final Map<Object, Object> arguments = org.jruby.api.Create.newHash(RubyUtil.RUBY.getCurrentContext());
         arguments.put("foo", fooRubyObject);
         arguments.put("bar", "bar_value");
         arguments.put("one", 1);
 
-        final Map<Object, Object> mapArgValue = RubyHash.newHash(RubyUtil.RUBY);
+        final Map<Object, Object> mapArgValue = org.jruby.api.Create.newHash(RubyUtil.RUBY.getCurrentContext());
         mapArgValue.put("first", 1);
         mapArgValue.put("second", 2);
         arguments.put("map", mapArgValue);

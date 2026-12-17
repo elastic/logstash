@@ -35,6 +35,7 @@ describe LogStash::PluginManager::Update do
     sources = cmd.gemfile.gemset.sources
     expect_any_instance_of(LogStash::Bundler).to receive(:invoke!).with(
         :update => [],
+        :without => [:build, :development],
         :rubygems_source => sources,
         :conservative => true,
         :local => false,

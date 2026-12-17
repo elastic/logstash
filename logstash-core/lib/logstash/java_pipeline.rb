@@ -17,7 +17,6 @@
 
 require "thread"
 require "concurrent"
-require "thwait"
 require "logstash/filters/base"
 require "logstash/inputs/base"
 require "logstash/outputs/base"
@@ -390,12 +389,23 @@ module LogStash; class JavaPipeline < AbstractPipeline
   end
 
   def monitor_inputs_and_workers
-    twait = ThreadsWait.new(*(@input_threads + @worker_threads))
+    terminated = Queue.new
+    (@input_threads + @worker_threads).each do |watched|
+      Thread.new(watched) do |t|
+        begin
+          t.join
+        rescue Exception
+          # termination cause is handled below
+        ensure
+          terminated.push(t)
+        end
+      end
+    end
 
     loop do
       break if @input_threads.empty?
 
-      terminated_thread = twait.next_wait
+      terminated_thread = terminated.pop
 
       if @input_threads.delete(terminated_thread).nil?
         # this is an abnormal worker thread termination, we need to terminate the pipeline

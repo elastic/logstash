@@ -38,7 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 public class LazyDelegatingGaugeTest {
 
-    private static final RubyHash RUBY_HASH = RubyHash.newHash(RubyUtil.RUBY);
+    private static final RubyHash RUBY_HASH = org.jruby.api.Create.newHash(RubyUtil.RUBY.getCurrentContext());
 
     private static final Timestamp TIMESTAMP = new Timestamp();
 

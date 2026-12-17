@@ -21,7 +21,6 @@ require "logstash/version"
 require "logstash/environment"
 require "logstash/util/plugin_version"
 require "logstash/codecs/delegator"
-require "filesize"
 
 LogStash::Environment.load_locale!
 
@@ -47,6 +46,17 @@ LogStash::Environment.load_locale!
 # }
 #
 module LogStash::Config::Mixin
+  # Parses sizes such as "10 KiB", "10kb" or "1.5 MB". KiB, MiB, ... are powers of 1024, kB, MB, ... powers of 1000.
+  BYTES_BINARY = /^([\d,.]+)?[[:space:]]?(?:([kmgtpezy])i)?b?$/i
+  BYTES_SI = /^([\d,.]+)?[[:space:]]?([kmgtpezy]?)b?$/i
+  BYTES_PREFIXES = %w(k m g t p e z y)
+  def self.parse_bytes(string)
+    multiplier = if (m = BYTES_BINARY.match(string)) then 1024 elsif (m = BYTES_SI.match(string)) then 1000 end
+    raise ArgumentError, "Unparseable filesize: #{string}" unless multiplier
+    offset = (BYTES_PREFIXES.index((m[2] || "").downcase) || -1) + 1
+    ((m[1] || 0).to_f * (multiplier ** offset)).to_i
+  end
+
   include LogStash::Util::SubstitutionVariables
   include LogStash::Util::Loggable
 
@@ -572,7 +582,7 @@ module LogStash::Config::Mixin
           when :bytes
             begin
               bytes = Integer(value.first) rescue nil
-              result = bytes || Filesize.from(value.first).to_i
+              result = bytes || LogStash::Config::Mixin.parse_bytes(value.first)
             rescue ArgumentError
               return false, "Unparseable filesize: #{value.first}. possible units (KiB, MiB, ...) e.g. '10 KiB'. doc reference: http://www.elastic.co/guide/en/logstash/current/configuration.html#bytes"
             end

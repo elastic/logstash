@@ -62,6 +62,13 @@ public class ValuefierTest extends RubyTestBase {
     }
 
     @Test
+    public void testRubyHashWithSymbolKey() {
+        final IRubyObject hash = RubyUtil.RUBY.evalScriptlet("{:status => 'verified'}");
+        final ConvertedMap result = (ConvertedMap) Valuefier.convert(hash);
+        assertEquals("verified", result.get("status").toString());
+    }
+
+    @Test
     public void testArrayJavaProxy() {
         IRubyObject[] array = new IRubyObject[]{RubyString.newString(RubyUtil.RUBY, "foo")};
         RubyClass proxyClass = (RubyClass) Java.getProxyClass(RubyUtil.RUBY.getCurrentContext(), String[].class);
