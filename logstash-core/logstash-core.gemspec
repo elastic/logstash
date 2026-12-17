@@ -83,8 +83,8 @@ Gem::Specification.new do |gem|
 
   gem.add_runtime_dependency "manticore", '~> 0.6'
 
-  # 0.19.6 bundles BouncyCastle 1.87, which fails to load alongside bc-fips 2.0 in FIPS mode
-  gem.add_runtime_dependency "jruby-openssl", "~> 0.19", "< 0.19.6"
+  # 0.19 loads the non-FIPS BouncyCastle provider and drops SecurityHelper.isProviderRegistered, which FIPS mode needs
+  gem.add_runtime_dependency "jruby-openssl", "~> 0.16.3"
 
   # xpack geoip database service
   gem.add_development_dependency 'logstash-filter-geoip', '>= 7.2.1' # breaking change of DatabaseManager

@@ -23,4 +23,5 @@ Gem::Specification.new do |s|
   s.add_development_dependency 'flores', '~> 0.0.8'
   s.add_development_dependency 'rubyzip'
   s.add_development_dependency 'bigdecimal', '~> 3.1'
+  s.add_development_dependency 'ostruct'
 end
