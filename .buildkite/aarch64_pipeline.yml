@@ -139,6 +139,7 @@ steps:
         matrix:
           - "full"
           - "oss"
+          - "minimal"
 
       # *** TODO: enable after clarifying if acceptance tests really need vagrant on aarch64
       # - label: "Acceptance tests on {{matrix.distribution}}"

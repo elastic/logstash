@@ -19,6 +19,7 @@ fi
 # eg `ci/docker_acceptance_tests.sh oss` will run tests for open source container
 #    `ci/docker_acceptance_tests.sh full` will run tests for the default container
 #    `ci/docker_acceptance_tests.sh wolfi` will run tests for the wolfi based container
+#    `ci/docker_acceptance_tests.sh minimal` will run tests for the minimal container
 #    `ci/docker_acceptance_tests.sh` will run tests for all containers
 SELECTED_TEST_SUITE=$1
 
@@ -38,6 +39,9 @@ elif [[ $SELECTED_TEST_SUITE == "full" ]]; then
 elif [[ $SELECTED_TEST_SUITE == "wolfi" ]]; then
   echo "--- Building and testing $SELECTED_TEST_SUITE docker images"
   ./gradlew runDockerWolfiTests
+elif [[ $SELECTED_TEST_SUITE == "minimal" ]]; then
+  echo "--- Building and testing $SELECTED_TEST_SUITE docker images"
+  ./gradlew runDockerMinimalTests
 elif [[ $SELECTED_TEST_SUITE == "ironbank" ]]; then
   echo "--- Building and testing $SELECTED_TEST_SUITE docker images"
   ./gradlew runDockerIronbankTests

@@ -47,6 +47,9 @@ module LogStash
     # plugins included by default in the logstash distribution
     DEFAULT_PLUGINS = self.fetch_plugins_for("default-plugins").freeze
 
+    # plugins kept in the minimal distribution, a subset of DEFAULT_PLUGINS
+    MINIMAL_PLUGINS = self.fetch_plugins_for("minimal-plugins").freeze
+
     # plugins required to run the logstash core specs
     CORE_SPECS_PLUGINS = self.fetch_plugins_for("core-specs").freeze
 

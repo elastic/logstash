@@ -1,5 +1,5 @@
 # This Dockerfile was generated from templates/Dockerfile.erb
-<%# image_flavor 'full', oss', 'wolfi', 'observability-sre' -%>
+<%# image_flavor 'full', oss', 'wolfi', 'observability-sre', 'minimal' -%>
 <% if local_artifacts == 'false' -%>
   <%   url_root = 'https://artifacts.elastic.co/downloads/logstash' -%>
 <% else -%>
@@ -11,6 +11,9 @@
 <% elsif image_flavor == 'full' %>
   <%   tarball = "logstash-#{elastic_version}-linux-${arch}.tar.gz" -%>
   <%   license = 'Elastic License' -%>
+<% elsif image_flavor == 'minimal' -%>
+  <%   tarball = "logstash-minimal-#{elastic_version}-linux-${arch}.tar.gz" -%>
+  <%   license = 'Elastic License' -%>
 <% elsif image_flavor == 'observability-sre' -%><%# 'observability-sre' needs arch to be injected from the outside -%>
   <%   tarball = "logstash-observability-sre-#{elastic_version}-linux-#{arch}.tar.gz" -%>
   <%   license = 'Elastic License' -%>
@@ -18,7 +21,7 @@
   <%   tarball = "logstash-#{elastic_version}-linux-#{arch}.tar.gz" -%>
   <%   license = 'Elastic License' -%>
 <% end -%>
-<% if image_flavor == 'full' || image_flavor == 'oss' -%>
+<% if image_flavor == 'full' || image_flavor == 'oss' || image_flavor == 'minimal' -%>
   <%   base_image = 'redhat/ubi9-minimal:latest' -%>
   <%   package_manager = 'microdnf' -%>
 <% elsif image_flavor == 'observability-sre' -%>
@@ -40,7 +43,7 @@ WORKDIR /usr/share
 
 # Install packages
 RUN \
-<% if image_flavor == 'full' || image_flavor == 'oss' -%>
+<% if image_flavor == 'full' || image_flavor == 'oss' || image_flavor == 'minimal' -%>
   <%= package_manager %> install -y procps findutils tar gzip && \
   <%= package_manager %> install -y openssl && \
   <%= package_manager %> install -y which shadow-utils && \
@@ -51,7 +54,7 @@ RUN \
 
 # Provide a non-root user to run the process
 # Add Logstash itself and set permissions
-<% if image_flavor == 'full' || image_flavor == 'oss' -%>
+<% if image_flavor == 'full' || image_flavor == 'oss' || image_flavor == 'minimal' -%>
 RUN groupadd --gid 1000 logstash && \
   adduser --uid 1000 --gid 1000 \
   --home "/usr/share/logstash" \
@@ -67,7 +70,7 @@ RUN addgroup -g 1000 logstash && \
   --no-create-home \
   logstash && \
 <% end -%>
-<% if image_flavor == 'full' || image_flavor == 'oss' -%>
+<% if image_flavor == 'full' || image_flavor == 'oss' || image_flavor == 'minimal' -%>
   arch="$(rpm --query --queryformat='%{ARCH}' rpm)" && \
 <% end -%>
   curl --fail --location --output logstash.tar.gz <%= url_root %>/<%= tarball %> && \
@@ -89,7 +92,7 @@ COPY --chmod=0755 env2yaml/env2yaml /usr/local/bin/env2yaml
 COPY --chown=logstash:root config/pipelines.yml config/log4j2.properties config/log4j2.file.properties /usr/share/logstash/config/
 <% if image_flavor == 'oss' -%>
 COPY --chown=logstash:root config/logstash-oss.yml /usr/share/logstash/config/logstash.yml
-<% else -%><%# 'full', 'wolfi', 'observability-sre' -%>
+<% else -%><%# 'full', 'wolfi', 'observability-sre', 'minimal' -%>
 COPY --chown=logstash:root config/logstash-full.yml /usr/share/logstash/config/logstash.yml
 <% end -%>
 COPY --chown=logstash:root pipeline/default.conf /usr/share/logstash/pipeline/logstash.conf

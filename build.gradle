@@ -368,6 +368,16 @@ tasks.register("artifactDockerWolfi") {
     }
 }
 
+tasks.register("artifactDockerMinimal") {
+    description = "Build minimal docker image"
+    dependsOn dockerBootstrap
+    dependsOn copyAllJdks
+
+    doLast {
+        rake(projectDir, buildDir, 'artifact:docker_minimal')
+    }
+}
+
 tasks.register("artifactDockerIronbank") {
     description = "Build Ironbank docker image"
     dependsOn dockerBootstrap
@@ -755,6 +765,15 @@ tasks.register("runDockerWolfiTests", Exec) {
     workingDir "${projectDir}/qa"
     environment "BUNDLE_PATH", "vendor/bundle"
     commandLine "${projectDir}/vendor/jruby/bin/jruby", "-S", "bundle", "exec", "rspec", "docker/spec/wolfi"
+}
+
+tasks.register("runDockerMinimalTests", Exec) {
+    description = "Run minimal docker acceptance tests"
+    dependsOn installAcceptanceTestGems
+    dependsOn artifactDockerMinimal
+    workingDir "${projectDir}/qa"
+    environment "BUNDLE_PATH", "vendor/bundle"
+    commandLine "${projectDir}/vendor/jruby/bin/jruby", "-S", "bundle", "exec", "rspec", "docker/spec/minimal"
 }
 
 tasks.register("runAllDockerTests", Exec) {
