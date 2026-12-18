@@ -12,6 +12,14 @@ module LogStash
 
     java_import java.util.concurrent.TimeUnit
 
+    def self.prepare_elasticsearch_output_class!
+      output_class = LogStash::Outputs::ElasticSearch
+      contextualizer = LogStash::Plugins::Contextualizer
+      return if output_class.ancestors.include?(contextualizer)
+
+      output_class.prepend(contextualizer)
+    end
+
     class TemplateData
       def initialize(node_uuid,
                      system_api_version,
