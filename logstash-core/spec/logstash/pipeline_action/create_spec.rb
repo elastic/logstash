@@ -38,7 +38,7 @@ describe LogStash::PipelineAction::Create do
   subject { described_class.new(pipeline_config, metric) }
 
   after do
-    pipelines.running_pipelines do |_, pipeline|
+    pipelines.running_pipelines.each do |_, pipeline|
       pipeline.shutdown
       pipeline.thread.join
     end
@@ -120,6 +120,22 @@ describe LogStash::PipelineAction::Create do
         expect(codecs.to_h).to be_empty
         expect(outputs.to_h).to be_empty
         expect(filters.to_h).to be_empty
+      end
+    end
+
+    context "with an error raised before the pipeline thread is started" do
+      let(:pipeline_config) { mock_pipeline_config(:main, "input { dummyblockinginput { id => '123' } } output { null {} }", { "queue.type" => "persisted" }) }
+
+      it "releases the queue so that the pipeline can be created again" do
+        allow(LogStash::JavaPipeline).to receive(:new).and_wrap_original do |original, *args|
+          original.call(*args).tap do |pipeline|
+            allow(pipeline).to receive(:initialize_flow_metrics).and_raise("simulated failure")
+          end
+        end
+        expect { subject.execute(agent, pipelines) }.to raise_error("simulated failure")
+
+        allow(LogStash::JavaPipeline).to receive(:new).and_call_original
+        expect(described_class.new(pipeline_config, metric).execute(agent, pipelines)).to be_a_successful_action
       end
     end
   end
