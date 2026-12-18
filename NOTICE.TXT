@@ -1624,7 +1624,7 @@ http://www.apache.org/licenses/LICENSE-2.0
 Notice for: com.github.luben:zstd-jni-1.6.0-2
 ----------
 
-source: https://github.com/luben/zstd-jni/blob/v1.5.7-14/LICENSE
+source: https://github.com/luben/zstd-jni/blob/v1.6.0-2/LICENSE
 
 Copyright (c) 2015-present, Luben Karavelov/ All rights reserved.
 
@@ -2937,7 +2937,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 Notice for: jrjackson-0.5.8
 ----------
 
-https://github.com/elastic/jrjackson/blob/v0.5.7/README.md
+https://github.com/elastic/jrjackson/blob/v0.5.8/README.md
 
 LICENSE applicable to this library:
 
