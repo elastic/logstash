@@ -22,6 +22,10 @@ package org.logstash.settings;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import static org.junit.Assert.*;
 
 public class RangeTest {
@@ -64,17 +68,32 @@ public class RangeTest {
 
     @Test
     public void givenRangeWhenIteratorIsInvokedCorrectNumberOfTimes() {
-        // start bound inclusive, end bound exclusive
+        // both bounds inclusive, like the Ruby Range it replaces
         Range<Integer> range = new Range<>(5, 10);
         range.eachWithIndex((value, index) -> count++);
-        assertEquals(5, count);
+        assertEquals(range.count(), count);
+    }
+
+    @Test
+    public void givenRangeWhenIteratorIsInvokedThenYieldsEveryValueIncludingLastWithItsIndex() {
+        Range<Integer> range = new Range<>(9600, 9602);
+        List<Integer> values = new ArrayList<>();
+        List<Integer> indexes = new ArrayList<>();
+        range.eachWithIndex((value, index) -> {
+            values.add(value);
+            indexes.add(index);
+        });
+        assertEquals(Arrays.asList(9600, 9601, 9602), values);
+        assertEquals(Arrays.asList(0, 1, 2), indexes);
+        // the last yielded index must be count() - 1, callers rely on it to detect the last attempt
+        assertEquals(range.count() - 1, (int) indexes.get(indexes.size() - 1));
     }
 
     @Test
     public void givenRangeWithSameBoundsWhenIteratorIsInvokedJustOneTime() {
         Range<Integer> singlePointRange = new Range<>(5, 5);
         singlePointRange.eachWithIndex((value, index) -> count++);
-        assertEquals(1, singlePointRange.count());
+        assertEquals(1, count);
     }
 
     @Test(expected = IllegalArgumentException.class)
