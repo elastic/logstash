@@ -21,6 +21,23 @@ To check for security updates, go to [Security announcements for the Elastic sta
 % ### Fixes [logstash-next-fixes]
 % *
 
+## 9.5.9 [logstash-9.5.9-release-notes]
+
+### Updates to dependencies [logstash-9.5.9-dependencies]
+
+* Update Jackson to 2.21.9 and jrjackson to 0.5.7 [#20010](https://github.com/elastic/logstash/pull/20010)
+
+### Plugins [logstash-plugin-9.5.9-changes]
+
+**Elastic_integration Filter - 9.5.9**
+
+* Update jackson dependency to 3.1.9 [#546](https://github.com/elastic/logstash-filter-elastic_integration/pull/546)
+
+**Azure_event_hubs Input - 1.5.13**
+
+* Update Jackson to 2.21.9 [#127](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/127)
+
+
 ## 9.5.8 [logstash-9.5.8-release-notes]
 
 ### Updates to dependencies [logstash-9.5.8-dependencies]
