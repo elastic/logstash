@@ -23,33 +23,9 @@ To check for security updates, go to [Security announcements for the Elastic sta
 
 ## 9.5.9 [logstash-9.5.9-release-notes]
 
-### Features and enhancements [logstash-9.5.9-features-enhancements]
+### Updates to dependencies [logstash-9.5.9-dependencies]
 
----------- GENERATED CONTENT STARTS HERE ------------
-=== Logstash Pull Requests with label v9.5.9
-
-=== Logstash Commits between 9.5 and 9.5.8
-
-Computed with "git log --pretty=format:'%h -%d %s (%cr) <%an>' --abbrev-commit --date=relative v9.5.8..9.5"
-
-c7d5ed38f - (HEAD -> 9.5, origin/9.5) [9.5] Update Jackson to 2.21.10 (#20051) (2 days ago) <João Duarte>
-26c6b38b0 - Make stats spec independent of pipeline iteration order (#20043) (#20047) (2 days ago) <mergify[bot]>
-4277745d4 - Bump logstash version 9.5.9 (#20041) (3 days ago) <github-actions[bot]>
-5a35a5900 - Sync agentic workflow files from elastic/oblt-aw (#20037) (#20039) (3 days ago) <mergify[bot]>
-66d6e3463 - Release notes for 9.5.8 (#20026) (4 days ago) <github-actions[bot]>
-35d9a3ab2 - Doc: Note that upgrading Logstash resets plugins (#20027) (#20034) (4 days ago) <mergify[bot]>
-2d4f8d442 - chore: deps(updatecli): Bump updatecli version to v0.126.0 (#20023) (#20030) (4 days ago) <mergify[bot]>
-d4ecdda9e - Log errors swallowed by stats API rescue blocks (#20006) (#20021) (7 days ago) <mergify[bot]>
-462106e46 - [9.5] Update Jackson to 2.21.9 (#20010) (7 days ago) <Cas Donoghue>
-8558982c0 - Update patch plugin versions in gemfile lock and NOTICE.txt (#20015) (8 days ago) <github-actions[bot]>
-d5291d39f - Updates ubi8 to ubi9 in license mapping file since dockerfile.erb uses ubi9. (#20003) (#20004) (11 days ago) <mergify[bot]>
-
-=== Logstash Plugin Release Changelogs ===
-Computed from "git diff v9.5.8..9.5 *.release"
-Changed plugin versions:
-logstash-filter-elastic_integration: 9.5.8 -> 9.5.9
-logstash-input-azure_event_hubs: 1.5.12 -> 1.5.13
----------- GENERATED CONTENT ENDS HERE ------------
+* Update Jackson to 2.21.9 and jrjackson to 0.5.7 [#20010](https://github.com/elastic/logstash/pull/20010)
 
 ### Plugins [logstash-plugin-9.5.9-changes]
 
