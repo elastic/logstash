@@ -47,6 +47,7 @@ import org.logstash.LockException;
 import org.logstash.Timestamp;
 
 import static junit.framework.TestCase.assertFalse;
+import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -325,6 +326,38 @@ public class DeadLetterQueueWriterTest {
                 expectedQueueSize, beheadedQueueSize);
         assertEquals("Last segment removal doesn't increment dropped events counter",
                 0, droppedEvent);
+    }
+
+    @Test(timeout = 30_000)
+    public void testDropOlderRejectsEventBiggerThanMaxQueueSizeWithoutRemovingOlderSegments() throws IOException {
+        final long maxQueueSize = 2 * BLOCK_SIZE;
+        final Event smallEvent = DeadLetterQueueReaderTest.createEventWithConstantSerializationOverhead(Collections.emptyMap());
+        smallEvent.setField("message", "small");
+        try (DeadLetterQueueWriter writer = DeadLetterQueueWriter
+                .newBuilderWithoutFlusher(dir, 10 * MB, maxQueueSize)
+                .build()) {
+            writer.writeEntry(new DLQEntry(smallEvent, "", "", "00001"));
+        }
+        // the close sealed the head segment into 1.log (one block), which fits in the queue size
+        assertTrue(Files.exists(dir.resolve("1.log")));
+
+        final Event bigEvent = DeadLetterQueueReaderTest.createEventWithConstantSerializationOverhead(Collections.emptyMap());
+        bigEvent.setField("message", DeadLetterQueueReaderTest.generateMessageContent((int) (2 * maxQueueSize)));
+        final DLQEntry bigEntry = new DLQEntry(bigEvent, "", "", "00002");
+        assertThat("Serialized entry has to be bigger than the max queue size",
+                (long) bigEntry.serialize().length, is(greaterThan(maxQueueSize)));
+
+        try (DeadLetterQueueWriter writer = DeadLetterQueueWriter
+                .newBuilderWithoutFlusher(dir, 10 * MB, maxQueueSize)
+                .storageType(QueueStorageType.DROP_OLDER)
+                .build()) {
+            // used to loop forever, holding the writer lock
+            writer.writeEntry(bigEntry);
+
+            assertEquals("An event that can never fit into the queue is dropped", 1, writer.getDroppedEvents());
+            assertThat(writer.getLastError(), containsString("exceeds"));
+        }
+        assertTrue("Older segments are kept when the incoming event can never fit", Files.exists(dir.resolve("1.log")));
     }
 
     @Test
