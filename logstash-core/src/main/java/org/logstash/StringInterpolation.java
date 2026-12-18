@@ -76,12 +76,12 @@ public final class StringInterpolation {
             if (open > 0) {
                 builder.append(template, pos, open);
             }
-            if (template.regionMatches(open + 2, "+%s", 0, close - open - 2)) {
+            if (close - open - 2 == 3 && template.startsWith("+%s", open + 2)) {
                 // UNIX-style @timestamp formatter:
                 // - `%{+%s}` -> 1234567890
                 Timestamp t = event.getTimestamp();
                 builder.append(t == null ? "" : t.toInstant().getEpochSecond());
-            } else if (template.charAt(open+2) == '{' && (close < len) && template.charAt(close+1) == '}') {
+            } else if (template.charAt(open+2) == '{' && (close + 1 < len) && template.charAt(close+1) == '}') {
                 // JAVA-style @timestamp formatter:
                 // - `%{{yyyy-MM-dd}}` -> `2021-08-11`
                 // - `%{{YYYY-'W'ww}}` -> `2021-W32`
@@ -99,7 +99,7 @@ public final class StringInterpolation {
                                     .format(instant))
                             .ifPresent(builder::append);
                 }
-            } else if (template.charAt(open + 2) == '+') {
+            } else if (template.charAt(open + 2) == '+' && close > open + 3) {
                 // JODA-style @timestamp formatter:
                 // - `%{+YYYY.MM.dd}` -> `2021-08-11`
                 // - `%{+xxxx-'W'ww}  -> `2021-W32`
