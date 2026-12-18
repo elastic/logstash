@@ -4761,11 +4761,7 @@ Program             Directory
 
 
 ==========
-<<<<<<< HEAD
-Notice for: com.google.guava:guava-33.7.2-jre
-=======
 Notice for: com.google.guava:guava-33.8.0-jre
->>>>>>> 15b33e2 (Update zstd-jni and guava dependencies (#20062))
 ----------
 
 
