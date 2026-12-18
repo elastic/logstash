@@ -180,7 +180,7 @@ namespace "artifact" do
 
   desc "Generate rpm, deb, tar and zip artifacts"
   task "all" => ["prepare", "build"]
-  task "docker_only" => ["prepare", "docker", "docker_oss", "docker_wolfi", "docker_ironbank", "docker_observabilitySRE"]
+  task "docker_only" => ["prepare", "docker", "docker_oss", "docker_wolfi", "docker_ironbank", "docker_observabilitySRE", "docker_minimal"]
 
   desc "Build all (jdk bundled and not) tar.gz and zip of default logstash plugins with all dependencies"
   task "archives" => ["prepare", "generate_build_metadata"] do
@@ -289,6 +289,14 @@ namespace "artifact" do
     end
   end
 
+  desc "Build jdk bundled tar.gz of minimal logstash plugins with all dependencies for docker"
+  task "archives_docker_minimal" => ["prepare-minimal", "generate_build_metadata"] do
+    @bundles_jdk = true
+    @building_docker = true
+    license_details = ['ELASTIC-LICENSE', '-minimal']
+    create_archive_pack(license_details, ARCH, "linux")
+  end
+
   desc "Build an RPM of logstash with all dependencies"
   task "rpm" => ["prepare", "generate_build_metadata"] do
     #with bundled JDKs
@@ -377,6 +385,12 @@ namespace "artifact" do
     build_docker('observability-sre')
   end
 
+  desc "Build minimal docker image"
+  task "docker_minimal" => ["prepare-minimal", "generate_build_metadata", "archives_docker_minimal"] do
+    puts("[docker_minimal] Building minimal docker image")
+    build_docker('minimal')
+  end
+
   desc "Build wolfi docker image"
   task "docker_wolfi" => ["prepare", "generate_build_metadata", "archives_docker"] do
     puts("[docker_wolfi] Building Wolfi docker image")
@@ -397,6 +411,7 @@ namespace "artifact" do
     build_dockerfile('wolfi')
     build_dockerfile('observability-sre')
     build_dockerfile('ironbank')
+    build_dockerfile('minimal')
   end
 
   desc "Generate Dockerfile for oss images"
@@ -409,6 +424,12 @@ namespace "artifact" do
   task "dockerfile_observabilitySRE" => ["prepare-observabilitySRE", "generate_build_metadata"] do
     puts("[dockerfiles] Building observability-sre Dockerfile")
     build_dockerfile('observability-sre')
+  end
+
+  desc "Generate Dockerfile for minimal images"
+  task "dockerfile_minimal" => ["prepare-minimal", "generate_build_metadata"] do
+    puts("[dockerfiles] Building minimal Dockerfile")
+    build_dockerfile('minimal')
   end
 
   desc "Generate Dockerfile for full images"
@@ -524,6 +545,12 @@ namespace "artifact" do
   task "prepare-oss" do
     if ENV['SKIP_PREPARE'] != "1"
       %w[bootstrap plugin:install-default plugin:remove-non-oss-plugins artifact:clean-bundle-config].each {|task| Rake::Task[task].invoke }
+    end
+  end
+
+  task "prepare-minimal" do
+    if ENV['SKIP_PREPARE'] != "1"
+      %w[bootstrap plugin:install-default plugin:trim-for-minimal artifact:clean-bundle-config].each {|task| Rake::Task[task].invoke }
     end
   end
 

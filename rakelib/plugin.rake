@@ -189,6 +189,31 @@ namespace "plugin" do
     task.reenable # Allow this task to be run again
   end
 
+  # The minimal plugins plus the logstash-* gems they depend on, such as logstash-patterns-core for grok.
+  def minimal_plugins_with_dependencies
+    specs = Dir.glob("#{LogStash::Environment::BUNDLE_DIR}/**/specifications/*.gemspec")
+               .map { |path| Gem::Specification.load(path) }.compact
+               .to_h { |spec| [spec.name, spec] }
+    keep = Set.new
+    pending = LogStash::RakeLib::MINIMAL_PLUGINS.dup
+    while (name = pending.shift)
+      next unless keep.add?(name)
+      next unless (spec = specs[name])
+      pending.concat(spec.runtime_dependencies.map(&:name).select { |dep| dep.start_with?("logstash-") })
+    end
+    keep.to_a
+  end
+
+  task "trim-for-minimal" do |task, _|
+    puts("[plugin:trim-for-minimal] Removing plugins not in the minimal set")
+
+    excess_plugins = list_plugins(expand: false) - minimal_plugins_with_dependencies
+
+    remove_plugin(*excess_plugins) unless excess_plugins.empty?
+
+    task.reenable # Allow this task to be run again
+  end
+
   task "build-fips-validation-plugin" do |task, _|
     puts("[plugin:build-fips-validation-plugin] installing fips_validation plugin")
 

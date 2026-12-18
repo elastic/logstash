@@ -70,6 +70,43 @@ describe LogStash::PluginManager::Install do
     end
   end
 
+  context "with --gemfile" do
+    let(:plugins_file) { Stud::Temporary.file.path }
+    let(:gemfile) { double("gemfile", :find => nil, :save => nil, :restore! => nil, :gemset => double("gemset", :sources => ["https://rubygems.org"])) }
+
+    before(:each) do
+      ::File.write(plugins_file, <<~PLUGINS)
+        source "https://gems.example.com"
+        gem "logstash-input-kafka-dummy", "~> 1.2", ">= 1.2.3"
+        gem "logstash-filter-dummy"
+      PLUGINS
+      allow(cmd).to receive(:gemfile).and_return(gemfile)
+      allow(cmd).to receive(:puts)
+      cmd.plugins_gemfile = plugins_file
+    end
+
+    it "reads names, requirements and sources from the file" do
+      expect(cmd.send(:plugins_gems)).to eq([
+        ["logstash-input-kafka-dummy", ["~> 1.2", ">= 1.2.3"], {}],
+        ["logstash-filter-dummy", nil, {}]
+      ])
+      expect(gemfile.gemset.sources).to include("https://gems.example.com")
+    end
+
+    it "writes every requirement to the Gemfile" do
+      expect(gemfile).to receive(:overwrite).with("logstash-input-kafka-dummy", "~> 1.2", ">= 1.2.3", {})
+      expect(gemfile).to receive(:overwrite).with("logstash-filter-dummy", {})
+      allow(LogStash::Bundler).to receive(:invoke!).and_return("")
+      allow(LogStash::Bundler).to receive(:genericize_platform).and_return("")
+      cmd.send(:install_gems_list!, cmd.send(:plugins_gems))
+    end
+
+    it "refuses plugin names on the command line" do
+      allow(cmd).to receive(:plugins_arg).and_return(["logstash-filter-other"])
+      expect { cmd.send(:validate_cli_options!) }.to raise_error(Clamp::UsageError, /--gemfile/)
+    end
+  end
+
   context "pack" do
     let(:cmd) { LogStash::PluginManager::Install.new("install my-super-pack") }
     before do

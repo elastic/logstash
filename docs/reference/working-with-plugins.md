@@ -85,6 +85,22 @@ bin/logstash-plugin install logstash-input-github
 
 After a plugin is successfully installed, you can use it in your configuration file.
 
+### Installing plugins from a file [installing-plugins-gemfile]
+
+To install several plugins at once, list them in a file that uses Gemfile syntax and pass it with `--gemfile`. Version requirements use the same operators as a Gemfile.
+
+```ruby
+gem "logstash-integration-kafka", "~> 12.0"
+gem "logstash-filter-translate", ">= 3.4", "< 4"
+gem "logstash-filter-geoip"
+```
+
+```shell
+bin/logstash-plugin install --gemfile plugins.rb
+```
+
+`--gemfile` cannot be combined with plugin names or `--version`.
+
 
 ## Updating plugins [updating-plugins]
 

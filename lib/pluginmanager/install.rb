@@ -31,6 +31,7 @@ class LogStash::PluginManager::Install < LogStash::PluginManager::Command
   option "--development", :flag, "install all development dependencies of currently installed plugins", :default => false
   option "--local", :flag, "force local-only plugin installation. see bin/logstash-plugin package|unpack", :default => false
   option "--[no-]conservative", :flag, "do a conservative update of plugin's dependencies", :default => true
+  option "--gemfile", "FILE", "install the plugins listed in a file that uses Gemfile syntax", :attribute_name => :plugins_gemfile
 
   # the install logic below support installing multiple plugins with each a version specification
   # but the argument parsing does not support it for now so currently if specifying --version only
@@ -116,7 +117,12 @@ class LogStash::PluginManager::Install < LogStash::PluginManager::Command
     if development?
       signal_usage_error("Cannot specify plugin(s) with --development, it will add the development dependencies of the currently installed plugins") unless plugins_arg.empty?
     else
-      signal_usage_error("No plugin specified") if plugins_arg.empty? && verify?
+      if plugins_gemfile
+        signal_usage_error("Cannot specify plugin(s) with --gemfile") unless plugins_arg.empty?
+        signal_usage_error("Cannot specify --version with --gemfile, put the version in the file") if version
+        signal_error("File #{plugins_gemfile} does not exist") unless ::File.file?(plugins_gemfile)
+      end
+      signal_usage_error("No plugin specified") if plugins_arg.empty? && plugins_gemfile.nil? && verify?
       # TODO: find right syntax to allow specifying list of plugins with optional version specification for each
       signal_usage_error("Only 1 plugin name can be specified with --version") if version && plugins_arg.size > 1
     end
@@ -128,8 +134,8 @@ class LogStash::PluginManager::Install < LogStash::PluginManager::Command
   def verify_remote!(gems)
     gems_swap = {}
     options = { :rubygems_source => gemfile.gemset.sources }
-    gems.each do |plugin, version|
-      puts("Validating #{[plugin, version].compact.join("-")}")
+    gems.each do |plugin, version, _gem_options|
+      puts("Validating #{[plugin, version].flatten.compact.join(" ")}")
       next if validate_plugin(plugin, version, options)
 
       signal_usage_error("Installs of an alias doesn't require version specification --version") if version
@@ -147,8 +153,8 @@ class LogStash::PluginManager::Install < LogStash::PluginManager::Command
     end
 
     # substitute in gems the list the alias plugin with the original
-    gems.collect do |plugin, version|
-      [gems_swap.fetch(plugin, plugin), version]
+    gems.collect do |plugin, version, gem_options|
+      [gems_swap.fetch(plugin, plugin), version, gem_options]
     end
   end
 
@@ -175,7 +181,15 @@ class LogStash::PluginManager::Install < LogStash::PluginManager::Command
   end
 
   def plugins_gems
+    return plugins_gemfile_gems if plugins_gemfile
     version ? [plugins_arg << version] : plugins_arg.map { |plugin| [plugin, nil] }
+  end
+
+  # Each `gem` line becomes [name, requirements, options]. `source` lines add gem sources.
+  def plugins_gemfile_gems
+    gemset = LogStash::DSL.parse(::File.read(plugins_gemfile))
+    gemset.sources.each { |source| gemfile.gemset.sources << source unless gemfile.gemset.sources.include?(source) }
+    gemset.gems.map { |gem| [gem.name, gem.requirements.empty? ? nil : gem.requirements, gem.options] }
   end
 
   def local_gem?
@@ -215,10 +229,10 @@ class LogStash::PluginManager::Install < LogStash::PluginManager::Command
       if preserve?
         puts("Preserving Gemfile gem options for plugin #{plugin}") if plugin_gem && !plugin_gem.options.empty?
         # if the plugin exists and no version was specified, keep the existing requirements
-        requirements = (plugin_gem && version.nil? ? plugin_gem.requirements : [version]).compact
+        requirements = (plugin_gem && version.nil? ? plugin_gem.requirements : Array(version)).compact
         gemfile.update(plugin, *requirements, options)
       else
-        gemfile.overwrite(plugin, version, options)
+        gemfile.overwrite(plugin, *version, options)
       end
     end
 
