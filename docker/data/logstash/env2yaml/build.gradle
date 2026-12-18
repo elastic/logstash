@@ -11,10 +11,10 @@ repositories {
 }
 
 dependencies {
-    implementation 'org.snakeyaml:snakeyaml-engine:2.9'
+    implementation 'org.snakeyaml:snakeyaml-engine:3.2'
 }
 
-tasks.register('copyRuntimeLibs', Copy) {
+tasks.register('copyRuntimeLibs', Sync) {
     from configurations.runtimeClasspath
     into "${projectDir}/lib"
  }

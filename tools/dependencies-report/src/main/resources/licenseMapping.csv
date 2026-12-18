@@ -153,6 +153,7 @@ dependency,dependencyUrl,licenseOverride,copyright,sourceURL
 "org.apache.logging.log4j:log4j-core:",https://logging.apache.org/log4j/2.x/index.html,Apache-2.0
 "org.apache.logging.log4j:log4j-jcl:",https://logging.apache.org/log4j/2.x/index.html,Apache-2.0
 "org.apache.logging.log4j:log4j-slf4j-impl:",https://logging.apache.org/log4j/2.x/index.html,Apache-2.0
+"org.apache.logging.log4j:log4j-slf4j2-impl:",https://logging.apache.org/log4j/2.x/index.html,Apache-2.0
 "org.bouncycastle:bc-fips:",https://www.bouncycastle.org,MIT
 "org.bouncycastle:bcpkix-fips:",https://www.bouncycastle.org,MIT
 "org.bouncycastle:bctls-fips:",https://www.bouncycastle.org,MIT

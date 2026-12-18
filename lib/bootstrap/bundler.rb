@@ -236,11 +236,13 @@ module LogStash
       platforms.find_all {|plat| plat.is_a?(::Gem::Platform) && plat.os == 'java' && !plat.cpu.nil?}
     end
 
-    def genericize_platform
-      output = LogStash::Bundler.invoke!({:add_platform => 'java'})
+    # @param without [Array] Bundler groups to keep excluded; must match the caller's
+    #   so later Bundler calls in the same process do not expect those groups installed
+    def genericize_platform(without: [:development])
+      output = LogStash::Bundler.invoke!({:add_platform => 'java', :without => without})
       specific_platforms(::Bundler.definition.platforms).each do |platform|
         begin
-          output << LogStash::Bundler.invoke!({:remove_platform => platform.to_s})
+          output << LogStash::Bundler.invoke!({:remove_platform => platform.to_s, :without => without})
         rescue => e
           # Ignore errors if platform doesn't exist in lockfile
           $stderr.puts("Note: Could not remove platform #{platform}: #{e.message}") if ENV["DEBUG"]

@@ -255,5 +255,14 @@ describe LogStash::Bundler do
 
       LogStash::Bundler.genericize_platform
     end
+
+    it "keeps the excluded groups it is given" do
+      lock_definition = double("bundler_definition", :platforms => [Gem::Platform.new("java"), Gem::Platform.new("universal-java")])
+      allow(::Bundler).to receive(:definition).and_return(lock_definition)
+      expect(LogStash::Bundler).to receive(:invoke!).with(hash_including(:add_platform => "java", :without => [:build, :development])).ordered.and_return("")
+      expect(LogStash::Bundler).to receive(:invoke!).with(hash_including(:remove_platform => "universal-java", :without => [:build, :development])).ordered.and_return("")
+
+      LogStash::Bundler.genericize_platform(without: [:build, :development])
+    end
   end
 end

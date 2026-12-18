@@ -106,6 +106,8 @@ en:
         Logstash could not be started because there is already another instance using the configured data directory.  If you wish to run multiple instances, you must change the "path.data" setting.
       invalid-shell: >-
         Invalid option for interactive Ruby shell. Use either "irb" or "pry"
+      pry-not-installed: >-
+        The pry gem is not bundled with Logstash. Use "irb", or add pry to the Gemfile.
       configtest-flag-information: |-
         You may be interested in the '--configtest' flag which you can use to validate
         logstash's configuration before you choose to restart a running system.

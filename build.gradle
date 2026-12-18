@@ -88,15 +88,10 @@ allprojects {
   }
 
   tasks.withType(Test).configureEach {
-    // Add Exports to enable tests to run in JDK17
+    // Module access needed by tests on JDK 17+
     jvmArgs = [
       "-Djruby.compile.invokedynamic=true",
       "-Dlog4j2.isThreadContextMapInheritable=true",
-      "--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
-      "--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED",
-      "--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED",
-      "--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED",
-      "--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED",
       "--add-opens=java.base/java.lang=ALL-UNNAMED",
       "--add-opens=java.base/java.util=ALL-UNNAMED"
     ]

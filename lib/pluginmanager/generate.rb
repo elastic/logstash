@@ -18,7 +18,6 @@
 require "pluginmanager/command"
 require "pluginmanager/templates/render_context"
 require "erb"
-require "ostruct"
 require "fileutils"
 require "pathname"
 
@@ -97,7 +96,7 @@ class LogStash::PluginManager::Generate < LogStash::PluginManager::Command
   end
 
   def get_git_info
-    git = OpenStruct.new
+    git = Struct.new(:author, :email).new
     git.author = %x{git config --get user.name}.strip rescue "your_username"
     git.email  = %x{git config --get user.email}.strip rescue "your_username@example.com"
     git

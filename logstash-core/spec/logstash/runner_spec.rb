@@ -187,6 +187,16 @@ describe LogStash::Runner do
     end
   end
 
+  context "--interactive pry" do
+    subject { LogStash::Runner.new("") }
+
+    it "fails with a usage error when pry is not installed" do
+      allow(subject).to receive(:require).and_call_original
+      allow(subject).to receive(:require).with('pry').and_raise(LoadError)
+      expect { subject.start_shell("pry", binding) }.to raise_error(Clamp::UsageError, /pry gem is not bundled/)
+    end
+  end
+
   context "--auto-reload" do
     subject { LogStash::Runner.new("") }
     context "when -e is given" do

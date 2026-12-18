@@ -65,7 +65,7 @@ class LogStash::PluginManager::Remove < LogStash::PluginManager::Command
     end
 
     exit(1) unless ::Bundler::LogstashUninstall.uninstall!(plugin_list)
-    LogStash::Bundler.genericize_platform
+    LogStash::Bundler.genericize_platform(without: [:build, :development])
     remove_unused_locally_installed_gems!
     remove_orphan_dependencies!
   rescue => exception

@@ -18,7 +18,6 @@
 require "uri"
 require "java"
 require "erb"
-require "ostruct"
 require "fileutils"
 require "stud/temporary"
 require "jar-dependencies"
@@ -37,10 +36,12 @@ SETTINGS_TEMPLATE = ::File.join(::File.dirname(__FILE__), "settings.xml.erb")
 SETTINGS_TARGET = ::File.join(Dir.home, ".m2")
 
 class ProxyTemplateData
+  Proxy = Struct.new(:protocol, :host, :port, :username, :password, keyword_init: true)
+
   attr_reader :proxies
 
   def initialize(proxies)
-    @proxies = proxies.collect { |proxy| OpenStruct.new(proxy) }
+    @proxies = proxies.collect { |proxy| Proxy.new(**proxy) }
   end
 
   def get_binding

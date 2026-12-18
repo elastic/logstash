@@ -29,7 +29,7 @@ class LogStash::PluginManager::Pack < LogStash::PluginManager::PackCommand
     puts("Packaging plugins for offline usage")
 
     validate_target_file
-    LogStash::Bundler.invoke!({:package => true, :all => true})
+    LogStash::Bundler.invoke!({:package => true, :all => true, :without => [:build, :development]})
     archive_manager.compress(LogStash::Environment::CACHE_PATH, target_file)
     FileUtils.rm_rf(LogStash::Environment::CACHE_PATH) if clean?
 

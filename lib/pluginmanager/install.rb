@@ -186,13 +186,14 @@ class LogStash::PluginManager::Install < LogStash::PluginManager::Command
     return if !verify? || preserve? || development? || local? || local_gem?
 
     puts "Resolving mixin dependencies"
-    LogStash::Bundler.prepare
+    LogStash::Bundler.prepare({:without => [:build, :development]})
     plugins_to_update = install_list.map(&:first)
     unlock_dependencies = LogStash::Bundler.expand_logstash_mixin_dependencies(plugins_to_update) - plugins_to_update
 
     if unlock_dependencies.any?
       puts "Updating mixin dependencies #{unlock_dependencies.join(', ')}"
       LogStash::Bundler.invoke! update: unlock_dependencies,
+                                without: [:build, :development],
                                 rubygems_source: gemfile.gemset.sources,
                                 conservative: conservative?
     end
@@ -225,15 +226,15 @@ class LogStash::PluginManager::Install < LogStash::PluginManager::Command
     # Sync gemfiles changes to disk to make them available to the `bundler install`'s API
     gemfile.save
 
-    bundler_options = {:install => true}
-    bundler_options[:without] = [] if development?
+    bundler_options = {:install => true, :without => [:build, :development]}
+    bundler_options[:without] = [:build] if development?
     bundler_options[:rubygems_source] = gemfile.gemset.sources
     bundler_options[:local] = true if local?
     output = nil
     # Unfreeze the bundle when installing gems
     Bundler.settings.temporary({:frozen => false}) do
       output = LogStash::Bundler.invoke!(bundler_options)
-      output << LogStash::Bundler.genericize_platform.to_s
+      output << LogStash::Bundler.genericize_platform(without: bundler_options[:without]).to_s
     end
     puts("Installation successful")
   rescue => exception
