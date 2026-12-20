@@ -27,6 +27,15 @@ public class InTest {
     }
 
     @Test
+    public void preservesTruthyFieldRenderingInsideCompositeHashes() throws InvalidIRException {
+        Expression enabled = DSL.eTruthy(DSL.eEventValue("[enabled]"));
+        Expression count = DSL.eGt(DSL.eEventValue("[count]"), DSL.eValue(5L));
+        Expression nested = DSL.eAnd(enabled, count);
+        assertEquals("((event.get('[enabled]'))&&(event.getField('[count]')>5))", nested.hashSource());
+        assertEquals(nested.toRubyString(), nested.hashSource());
+    }
+
+    @Test
     public void rendersComparisonsInOperandOrder() {
         Expression count = DSL.eEventValue("[count]");
         Expression limit = DSL.eValue(5L);

@@ -23,6 +23,7 @@ package org.logstash.config.ir.expression.unary;
 import org.logstash.config.ir.SourceComponent;
 import org.logstash.config.ir.InvalidIRException;
 import org.logstash.common.SourceWithMetadata;
+import org.logstash.config.ir.expression.BooleanExpression;
 import org.logstash.config.ir.expression.Expression;
 import org.logstash.config.ir.expression.UnaryBooleanExpression;
 
@@ -38,7 +39,9 @@ public class Truthy extends UnaryBooleanExpression {
 
     @Override
     public String legacyRubyString() {
-        return "(" + this.getExpression().legacyRubyString() + ")";
+        // Truthy historically interpolated the child via toString(), not toRubyString().
+        Expression child = getExpression();
+        return "(" + (child instanceof BooleanExpression ? child.legacyRubyString() : child.toString()) + ")";
     }
 
     @Override
