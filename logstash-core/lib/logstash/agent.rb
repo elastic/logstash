@@ -451,12 +451,12 @@ class LogStash::Agent
           converge_result.add(action, action_result)
 
           unless action_result.successful?
-            logger.error("Failed to execute action",
-              :id => action.pipeline_id,
-              :action_type => action_result.class,
-              :message => action_result.message,
-              :backtrace => action_result.backtrace
-            )
+            error = action_result.exception if action_result.respond_to?(:exception)
+            details = { :id => action.pipeline_id, :action_type => action_result.class, :message => action_result.message }
+            if logger.debug? || !error || !configuration_error?(error, error.cause)
+              details[:backtrace] = action_result.backtrace
+            end
+            logger.error("Failed to execute action", details)
           end
         rescue SystemExit, Exception => e
           cause = e.cause

@@ -116,6 +116,19 @@ describe LogStash::Agent do
         end
       end
 
+      it "keeps reload configuration backtraces only in the failure result by default" do
+        action = LogStash::PipelineAction::Reload.new(double(:pipeline_id => :main), nil)
+        registry = subject.instance_variable_get(:@pipelines_registry)
+        allow(registry).to receive(:get_pipeline).with(:main).and_return(double(:reloadable? => true))
+        allow(LogStash::AbstractPipeline).to receive(:new).and_raise(LogStash::ConfigurationError, "invalid reload")
+        result = subject.send(:converge_state_with_resolved_actions, [action])
+        expect(result.failed_actions[action].backtrace).not_to be_empty
+        expect(logger).to have_received(:error).with("Failed to execute action", anything) do |_, details|
+          expect(details[:message]).to eq("invalid reload")
+          expect(details).not_to have_key(:backtrace)
+        end
+      end
+
       it "keeps both backtraces for unexpected plugin failures" do
         cause = java.lang.RuntimeException.new("unexpected failure")
         error = java.lang.IllegalStateException.new("Unable to configure plugins", cause)
