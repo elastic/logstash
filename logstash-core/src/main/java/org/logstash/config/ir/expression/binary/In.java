@@ -38,10 +38,4 @@ public class In extends BinaryBooleanExpression {
     public String toRubyString() {
         return "(" + getRight().toRubyString() + rubyOperator() + "(" + getLeft().toRubyString() + "))";
     }
-
-    @Override
-    public String hashSource() {
-        // Preserve the original infix representation used to hash nested expressions.
-        return super.toRubyString();
-    }
 }

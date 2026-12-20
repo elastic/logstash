@@ -18,6 +18,15 @@ public class InTest {
     }
 
     @Test
+    public void hashesNestedMembershipWithLegacyOperandOrder() throws InvalidIRException {
+        Expression nested = DSL.eAnd(DSL.eIn(DSL.eValue("debug"), DSL.eEventValue("[tags]")),
+            DSL.eGt(DSL.eEventValue("[count]"), DSL.eValue(5L)));
+        String legacy = "(('debug'.include?event.getField('[tags]'))&&(event.getField('[count]')>5))";
+        assertEquals(legacy, nested.hashSource());
+        assertEquals("org.logstash.config.ir.expression.unary.Not[" + legacy + "]", DSL.eNot(nested).hashSource());
+    }
+
+    @Test
     public void rendersComparisonsInOperandOrder() {
         Expression count = DSL.eEventValue("[count]");
         Expression limit = DSL.eValue(5L);
