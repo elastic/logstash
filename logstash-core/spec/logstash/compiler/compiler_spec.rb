@@ -78,6 +78,47 @@ describe LogStash::Compiler do
         settings.set_value("config.support_escapes", process_escape_sequences)
       end
 
+      it_behaves_like "preserving an embedded quote after two backslashes"
+
+      context "with backslashes before quotes" do
+        let(:source) do
+          <<~'CONFIG'
+            filter {
+              mutate {
+                split => { "message" => "\\" }
+                gsub => [ 'path', '\\\\', '\\' ]
+                add_field => { "prefix" => "C:\logs\\" }
+              }
+            }
+          CONFIG
+        end
+
+        let(:arguments) do
+          vertex = compiled[:filter].toGraph(cve).vertices.toArray.first
+          vertex.getPluginDefinition.arguments
+        end
+
+        context "with escape processing enabled" do
+          let(:process_escape_sequences) { true }
+
+          it "decodes each trailing backslash pair once" do
+            expect(arguments["split"]["message"]).to eq("\\")
+            expect(arguments["gsub"]).to eq(["path", "\\\\", "\\"])
+            expect(arguments["add_field"]["prefix"]).to eq("C:\\logs\\")
+          end
+        end
+
+        context "with escape processing disabled" do
+          let(:process_escape_sequences) { false }
+
+          it "preserves each trailing backslash pair" do
+            expect(arguments["split"]["message"]).to eq("\\\\")
+            expect(arguments["gsub"]).to eq(["path", "\\" * 4, "\\\\"])
+            expect(arguments["add_field"]["prefix"]).to eq("C:\\logs\\\\")
+          end
+        end
+      end
+
       context "is enabled" do
         let(:process_escape_sequences) { true }
 

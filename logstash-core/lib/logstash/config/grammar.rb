@@ -3,6 +3,7 @@
 
 require "treetop/runtime"
 require "logstash/config/config_ast"
+require "logstash/config/quoted_strings"
 
 module LogStashConfig
   include Treetop::Runtime
@@ -10,6 +11,8 @@ module LogStashConfig
   def root
     @root ||= :config
   end
+
+  include LogStashConfig::QuotedStrings
 
   module Config0
     def cs
@@ -1060,6 +1063,15 @@ module LogStashConfig
   module DoubleQuotedString1
   end
 
+  module DoubleQuotedString2
+  end
+
+  module DoubleQuotedString3
+  end
+
+  module DoubleQuotedString4
+  end
+
   def _nt_double_quoted_string
     start_index = index
     if node_cache[:double_quoted_string].has_key?(index)
@@ -1081,86 +1093,207 @@ module LogStashConfig
     end
     s0 << r1
     if r1
-      s2, i2 = [], index
-      loop do
-        i3 = index
-        if (match_len = has_terminal?('\"', false, index))
-          r4 = instantiate_node(SyntaxNode,input, index...(index + match_len))
-          @index += match_len
-        else
-          terminal_parse_failure('\'\\"\'')
-          r4 = nil
-        end
-        if r4
-          r4 = SyntaxNode.new(input, (index-1)...index) if r4 == true
-          r3 = r4
-        else
-          i5, s5 = index, []
-          i6 = index
-          if (match_len = has_terminal?('"', false, index))
-            r7 = true
+      i2 = index
+      i3, s3 = index, []
+      i4 = index
+      r5 = lambda { |_| !@pair_backslashes }.call(s3)
+      if !r5
+        terminal_parse_failure("<semantic predicate>")
+      end
+      if r5
+        @index = i4
+        r4 = instantiate_node(SyntaxNode,input, index...index)
+      else
+        @index = i4
+        r4 = nil
+      end
+      s3 << r4
+      if r4
+        s6, i6 = [], index
+        loop do
+          i7 = index
+          if (match_len = has_terminal?('\"', false, index))
+            r8 = instantiate_node(SyntaxNode,input, index...(index + match_len))
             @index += match_len
           else
-            terminal_parse_failure('\'"\'')
-            r7 = nil
+            terminal_parse_failure('\'\\"\'')
+            r8 = nil
+          end
+          if r8
+            r8 = SyntaxNode.new(input, (index-1)...index) if r8 == true
+            r7 = r8
+          else
+            i9, s9 = index, []
+            i10 = index
+            if (match_len = has_terminal?('"', false, index))
+              r11 = true
+              @index += match_len
+            else
+              terminal_parse_failure('\'"\'')
+              r11 = nil
+            end
+            if r11
+              @index = i10
+              r10 = nil
+              terminal_parse_failure('\'"\'', true)
+            else
+              @terminal_failures.pop
+              @index = i10
+              r10 = instantiate_node(SyntaxNode,input, index...index)
+            end
+            s9 << r10
+            if r10
+              if index < input_length
+                r12 = true
+                @index += 1
+              else
+                terminal_parse_failure("any character")
+                r12 = nil
+              end
+              s9 << r12
+            end
+            if s9.last
+              r9 = instantiate_node(SyntaxNode,input, i9...index, s9)
+              r9.extend(DoubleQuotedString0)
+            else
+              @index = i9
+              r9 = nil
+            end
+            if r9
+              r9 = SyntaxNode.new(input, (index-1)...index) if r9 == true
+              r7 = r9
+            else
+              @index = i7
+              r7 = nil
+            end
           end
           if r7
-            @index = i6
-            r6 = nil
-            terminal_parse_failure('\'"\'', true)
+            s6 << r7
           else
-            @terminal_failures.pop
-            @index = i6
-            r6 = instantiate_node(SyntaxNode,input, index...index)
+            break
           end
-          s5 << r6
-          if r6
+        end
+        r6 = instantiate_node(SyntaxNode,input, i6...index, s6)
+        s3 << r6
+      end
+      if s3.last
+        r3 = instantiate_node(SyntaxNode,input, i3...index, s3)
+        r3.extend(DoubleQuotedString1)
+      else
+        @index = i3
+        r3 = nil
+      end
+      if r3
+        r3 = SyntaxNode.new(input, (index-1)...index) if r3 == true
+        r2 = r3
+      else
+        s13, i13 = [], index
+        loop do
+          i14 = index
+          i15, s15 = index, []
+          if (match_len = has_terminal?('\\', false, index))
+            r16 = true
+            @index += match_len
+          else
+            terminal_parse_failure('\'\\\\\'')
+            r16 = nil
+          end
+          s15 << r16
+          if r16
             if index < input_length
-              r8 = true
+              r17 = true
               @index += 1
             else
               terminal_parse_failure("any character")
-              r8 = nil
+              r17 = nil
             end
-            s5 << r8
+            s15 << r17
           end
-          if s5.last
-            r5 = instantiate_node(SyntaxNode,input, i5...index, s5)
-            r5.extend(DoubleQuotedString0)
+          if s15.last
+            r15 = instantiate_node(SyntaxNode,input, i15...index, s15)
+            r15.extend(DoubleQuotedString2)
           else
-            @index = i5
-            r5 = nil
+            @index = i15
+            r15 = nil
           end
-          if r5
-            r5 = SyntaxNode.new(input, (index-1)...index) if r5 == true
-            r3 = r5
+          if r15
+            r15 = SyntaxNode.new(input, (index-1)...index) if r15 == true
+            r14 = r15
           else
-            @index = i3
-            r3 = nil
+            i18, s18 = index, []
+            i19 = index
+            if (match_len = has_terminal?('"', false, index))
+              r20 = true
+              @index += match_len
+            else
+              terminal_parse_failure('\'"\'')
+              r20 = nil
+            end
+            if r20
+              @index = i19
+              r19 = nil
+              terminal_parse_failure('\'"\'', true)
+            else
+              @terminal_failures.pop
+              @index = i19
+              r19 = instantiate_node(SyntaxNode,input, index...index)
+            end
+            s18 << r19
+            if r19
+              if index < input_length
+                r21 = true
+                @index += 1
+              else
+                terminal_parse_failure("any character")
+                r21 = nil
+              end
+              s18 << r21
+            end
+            if s18.last
+              r18 = instantiate_node(SyntaxNode,input, i18...index, s18)
+              r18.extend(DoubleQuotedString3)
+            else
+              @index = i18
+              r18 = nil
+            end
+            if r18
+              r18 = SyntaxNode.new(input, (index-1)...index) if r18 == true
+              r14 = r18
+            else
+              @index = i14
+              r14 = nil
+            end
+          end
+          if r14
+            s13 << r14
+          else
+            break
           end
         end
-        if r3
-          s2 << r3
+        r13 = instantiate_node(SyntaxNode,input, i13...index, s13)
+        if r13
+          r13 = SyntaxNode.new(input, (index-1)...index) if r13 == true
+          r2 = r13
         else
-          break
+          @index = i2
+          r2 = nil
         end
       end
-      r2 = instantiate_node(SyntaxNode,input, i2...index, s2)
       s0 << r2
       if r2
         if (match_len = has_terminal?('"', false, index))
-          r9 = true
+          r22 = true
           @index += match_len
         else
           terminal_parse_failure('\'"\'')
-          r9 = nil
+          r22 = nil
         end
-        s0 << r9
+        s0 << r22
       end
     end
     if s0.last
       r0 = instantiate_node(LogStash::Config::AST::String,input, i0...index, s0)
-      r0.extend(DoubleQuotedString1)
+      r0.extend(DoubleQuotedString4)
     else
       @index = i0
       r0 = nil
@@ -1175,6 +1308,15 @@ module LogStashConfig
   end
 
   module SingleQuotedString1
+  end
+
+  module SingleQuotedString2
+  end
+
+  module SingleQuotedString3
+  end
+
+  module SingleQuotedString4
   end
 
   def _nt_single_quoted_string
@@ -1198,86 +1340,207 @@ module LogStashConfig
     end
     s0 << r1
     if r1
-      s2, i2 = [], index
-      loop do
-        i3 = index
-        if (match_len = has_terminal?("\\'", false, index))
-          r4 = instantiate_node(SyntaxNode,input, index...(index + match_len))
-          @index += match_len
-        else
-          terminal_parse_failure('"\\\\\'"')
-          r4 = nil
-        end
-        if r4
-          r4 = SyntaxNode.new(input, (index-1)...index) if r4 == true
-          r3 = r4
-        else
-          i5, s5 = index, []
-          i6 = index
-          if (match_len = has_terminal?("'", false, index))
-            r7 = true
+      i2 = index
+      i3, s3 = index, []
+      i4 = index
+      r5 = lambda { |_| !@pair_backslashes }.call(s3)
+      if !r5
+        terminal_parse_failure("<semantic predicate>")
+      end
+      if r5
+        @index = i4
+        r4 = instantiate_node(SyntaxNode,input, index...index)
+      else
+        @index = i4
+        r4 = nil
+      end
+      s3 << r4
+      if r4
+        s6, i6 = [], index
+        loop do
+          i7 = index
+          if (match_len = has_terminal?("\\'", false, index))
+            r8 = instantiate_node(SyntaxNode,input, index...(index + match_len))
             @index += match_len
           else
-            terminal_parse_failure('"\'"')
-            r7 = nil
+            terminal_parse_failure('"\\\\\'"')
+            r8 = nil
+          end
+          if r8
+            r8 = SyntaxNode.new(input, (index-1)...index) if r8 == true
+            r7 = r8
+          else
+            i9, s9 = index, []
+            i10 = index
+            if (match_len = has_terminal?("'", false, index))
+              r11 = true
+              @index += match_len
+            else
+              terminal_parse_failure('"\'"')
+              r11 = nil
+            end
+            if r11
+              @index = i10
+              r10 = nil
+              terminal_parse_failure('"\'"', true)
+            else
+              @terminal_failures.pop
+              @index = i10
+              r10 = instantiate_node(SyntaxNode,input, index...index)
+            end
+            s9 << r10
+            if r10
+              if index < input_length
+                r12 = true
+                @index += 1
+              else
+                terminal_parse_failure("any character")
+                r12 = nil
+              end
+              s9 << r12
+            end
+            if s9.last
+              r9 = instantiate_node(SyntaxNode,input, i9...index, s9)
+              r9.extend(SingleQuotedString0)
+            else
+              @index = i9
+              r9 = nil
+            end
+            if r9
+              r9 = SyntaxNode.new(input, (index-1)...index) if r9 == true
+              r7 = r9
+            else
+              @index = i7
+              r7 = nil
+            end
           end
           if r7
-            @index = i6
-            r6 = nil
-            terminal_parse_failure('"\'"', true)
+            s6 << r7
           else
-            @terminal_failures.pop
-            @index = i6
-            r6 = instantiate_node(SyntaxNode,input, index...index)
+            break
           end
-          s5 << r6
-          if r6
+        end
+        r6 = instantiate_node(SyntaxNode,input, i6...index, s6)
+        s3 << r6
+      end
+      if s3.last
+        r3 = instantiate_node(SyntaxNode,input, i3...index, s3)
+        r3.extend(SingleQuotedString1)
+      else
+        @index = i3
+        r3 = nil
+      end
+      if r3
+        r3 = SyntaxNode.new(input, (index-1)...index) if r3 == true
+        r2 = r3
+      else
+        s13, i13 = [], index
+        loop do
+          i14 = index
+          i15, s15 = index, []
+          if (match_len = has_terminal?('\\', false, index))
+            r16 = true
+            @index += match_len
+          else
+            terminal_parse_failure('\'\\\\\'')
+            r16 = nil
+          end
+          s15 << r16
+          if r16
             if index < input_length
-              r8 = true
+              r17 = true
               @index += 1
             else
               terminal_parse_failure("any character")
-              r8 = nil
+              r17 = nil
             end
-            s5 << r8
+            s15 << r17
           end
-          if s5.last
-            r5 = instantiate_node(SyntaxNode,input, i5...index, s5)
-            r5.extend(SingleQuotedString0)
+          if s15.last
+            r15 = instantiate_node(SyntaxNode,input, i15...index, s15)
+            r15.extend(SingleQuotedString2)
           else
-            @index = i5
-            r5 = nil
+            @index = i15
+            r15 = nil
           end
-          if r5
-            r5 = SyntaxNode.new(input, (index-1)...index) if r5 == true
-            r3 = r5
+          if r15
+            r15 = SyntaxNode.new(input, (index-1)...index) if r15 == true
+            r14 = r15
           else
-            @index = i3
-            r3 = nil
+            i18, s18 = index, []
+            i19 = index
+            if (match_len = has_terminal?("'", false, index))
+              r20 = true
+              @index += match_len
+            else
+              terminal_parse_failure('"\'"')
+              r20 = nil
+            end
+            if r20
+              @index = i19
+              r19 = nil
+              terminal_parse_failure('"\'"', true)
+            else
+              @terminal_failures.pop
+              @index = i19
+              r19 = instantiate_node(SyntaxNode,input, index...index)
+            end
+            s18 << r19
+            if r19
+              if index < input_length
+                r21 = true
+                @index += 1
+              else
+                terminal_parse_failure("any character")
+                r21 = nil
+              end
+              s18 << r21
+            end
+            if s18.last
+              r18 = instantiate_node(SyntaxNode,input, i18...index, s18)
+              r18.extend(SingleQuotedString3)
+            else
+              @index = i18
+              r18 = nil
+            end
+            if r18
+              r18 = SyntaxNode.new(input, (index-1)...index) if r18 == true
+              r14 = r18
+            else
+              @index = i14
+              r14 = nil
+            end
+          end
+          if r14
+            s13 << r14
+          else
+            break
           end
         end
-        if r3
-          s2 << r3
+        r13 = instantiate_node(SyntaxNode,input, i13...index, s13)
+        if r13
+          r13 = SyntaxNode.new(input, (index-1)...index) if r13 == true
+          r2 = r13
         else
-          break
+          @index = i2
+          r2 = nil
         end
       end
-      r2 = instantiate_node(SyntaxNode,input, i2...index, s2)
       s0 << r2
       if r2
         if (match_len = has_terminal?("'", false, index))
-          r9 = true
+          r22 = true
           @index += match_len
         else
           terminal_parse_failure('"\'"')
-          r9 = nil
+          r22 = nil
         end
-        s0 << r9
+        s0 << r22
       end
     end
     if s0.last
       r0 = instantiate_node(LogStash::Config::AST::String,input, i0...index, s0)
-      r0.extend(SingleQuotedString1)
+      r0.extend(SingleQuotedString4)
     else
       @index = i0
       r0 = nil
