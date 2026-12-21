@@ -128,7 +128,7 @@ This section summarizes the changes in the following releases:
 
 ==== Updates to dependencies
 
-* Update Jackson to 2.21.9 https://github.com/elastic/logstash/pull/20011[#20011]
+* Update Jackson to 2.21.10 and jrjackson to 0.5.8 https://github.com/elastic/logstash/pull/20052[#20052]
 
 * Update bundled JDK to 21.0.13.1 build 2 https://github.com/elastic/logstash/pull/19956[#19956]
 
