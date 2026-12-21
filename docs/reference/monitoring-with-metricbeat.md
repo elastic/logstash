@@ -41,7 +41,7 @@ To override automatic values, or if your pipeline does not contain any [{{es}} o
 monitoring.cluster_uuid: PRODUCTION_ES_CLUSTER_UUID
 ```
 
-Refer to [{{es}} cluster stats page](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-cluster-stats) to figure out how to get your cluster `cluster_uuid`.
+Refer to [{{es}} cluster stats page](https://www.elastic.co/docs/api/elasticsearch/operation/operation-cluster-stats) to figure out how to get your cluster `cluster_uuid`.
 
 
 ## Install and configure {{metricbeat}} [configure-metricbeat]

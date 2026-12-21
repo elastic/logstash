@@ -312,7 +312,7 @@ For security reasons, we recommend using a unique API key per {{ls}} instance. Y
 
 #### Create an API key [ls-create-api-key]
 
-You can create API keys using either the [Create API key API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key) or the [Kibana UI](docs-content://deploy-manage/api-keys/elasticsearch-api-keys.md). This section walks you through creating an API key using the [Create API key API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key). The privileges needed are the same for either approach.
+You can create API keys using either the [Create API key API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key) or the [Kibana UI](docs-content://deploy-manage/api-keys/elasticsearch-api-keys.md). This section walks you through creating an API key using the [Create API key API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key). The privileges needed are the same for either approach.
 
 Here is an example that shows how to create an API key for publishing to {{es}} using the [Elasticsearch output plugin](logstash-docs-md://lsr/plugins-outputs-elasticsearch.md).
 
@@ -367,7 +367,7 @@ output {
 }
 ```
 
-1. The format of the value is `id:api_key`, where `id` and `api_key` are the values returned by the [Create API key API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key)
+1. The format of the value is `id:api_key`, where `id` and `api_key` are the values returned by the [Create API key API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key)
 
 
 
@@ -385,7 +385,7 @@ input {
 }
 ```
 
-1. The format of the value is `id:api_key`, where `id` and `api_key` are the values returned by the [Create API key API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key)
+1. The format of the value is `id:api_key`, where `id` and `api_key` are the values returned by the [Create API key API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key)
 
 
 
@@ -403,13 +403,13 @@ filter {
 }
 ```
 
-1. The format of the value is `id:api_key`, where `id` and `api_key` are the values returned by the [Create API key API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key)
+1. The format of the value is `id:api_key`, where `id` and `api_key` are the values returned by the [Create API key API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key)
 
 
 
 ##### Create an API key for monitoring [ls-api-key-monitor]
 
-To create an API key to use for sending monitoring data to {{es}}, use the [Create API key API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key). For example:
+To create an API key to use for sending monitoring data to {{es}}, use the [Create API key API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key). For example:
 
 ```console
 POST /_security/api_key
@@ -453,13 +453,13 @@ Now you can use this API key in your logstash.yml configuration file:
 xpack.monitoring.elasticsearch.api_key: TiNAGG4BaaMdaH1tRfuU:KnR6yE41RrSowb0kQ0HWoA <1>
 ```
 
-1. The format of the value is `id:api_key`, where `id` and `api_key` are the values returned by the [Create API key API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key)
+1. The format of the value is `id:api_key`, where `id` and `api_key` are the values returned by the [Create API key API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key)
 
 
 
 ##### Create an API key for central management [ls-api-key-man]
 
-To create an API key to use for central management, use the [Create API key API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key). For example:
+To create an API key to use for central management, use the [Create API key API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key). For example:
 
 ```console
 POST /_security/api_key
@@ -497,7 +497,7 @@ Now you can use this API key in your logstash.yml configuration file:
 xpack.management.elasticsearch.api_key: TiNAGG4BaaMdaH1tRfuU:KnR6yE41RrSowb0kQ0HWoA <1>
 ```
 
-1. The format of the value is `id:api_key`, where `id` and `api_key` are the values returned by the [Create API key API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key)
+1. The format of the value is `id:api_key`, where `id` and `api_key` are the values returned by the [Create API key API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key)
 
 
 
@@ -505,8 +505,8 @@ xpack.management.elasticsearch.api_key: TiNAGG4BaaMdaH1tRfuU:KnR6yE41RrSowb0kQ0H
 
 See the {{es}} API key documentation for more information:
 
-* [Create API key](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key)
-* [Get API key information](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-get-api-key)
-* [Invalidate API key](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-invalidate-api-key)
+* [Create API key](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key)
+* [Get API key information](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-get-api-key)
+* [Invalidate API key](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-invalidate-api-key)
 
 See [API Keys](docs-content://deploy-manage/api-keys/elasticsearch-api-keys.md) for info on managing API keys through {{kib}}.
