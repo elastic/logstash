@@ -21,7 +21,7 @@ GeoIP database management is a licensed feature of Logstash, and is only availab
 
 ## Database Metrics [logstash-geoip-database-management-metrics]
 
-You can monitor the managed database’s status through the [Node Stats API](https://www.elastic.co/docs/api/doc/logstash/operation/operation-nodestats).
+You can monitor the managed database’s status through the [Node Stats API](https://www.elastic.co/docs/api/logstash/operation/operation-nodestats).
 
 The following request returns a JSON document containing database manager stats, including:
 
