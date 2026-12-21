@@ -111,7 +111,7 @@ Make sure you've read the <<performance-troubleshooting>> before modifying these
 * The `pipeline.batch.size` setting defines the maximum number of events an individual worker thread collects from the queue before attempting to execute filters and outputs.
   Larger batch sizes are generally more efficient, but increase memory overhead.
   Output plugins can process each batch as a logical unit.
-  The Elasticsearch output, for example, attempts to send a single https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-bulk.html[bulk request] for each batch received.
+  The Elasticsearch output, for example, attempts to send a single https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-bulk[bulk request] for each batch received.
   Tuning the `pipeline.batch.size` setting adjusts the size of bulk requests sent to Elasticsearch.
 
 * The `pipeline.batch.delay` setting rarely needs to be tuned.

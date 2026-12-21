@@ -151,4 +151,4 @@ those settings should not be used.
 Authenticate using an Elasticsearch API key. Note that this option also requires using SSL.
 
 The API key Format is `id:api_key` where `id` and `api_key` are as returned by the Elasticsearch
-https://www.elastic.co/guide/en/elasticsearch/reference/current/security-api-create-api-key.html[Create API key API].
+https://www.elastic.co/docs/api/elasticsearch/v8/operation/operation-security-create-api-key[Create API key API].
