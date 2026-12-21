@@ -27,11 +27,11 @@ Alternatively, you can:
 
 Logstash provides monitoring APIs for retrieving runtime information about Logstash:
 
-* [Node info API](https://www.elastic.co/docs/api/doc/logstash/group/endpoint-node-info)
-* [Plugins info API](https://www.elastic.co/docs/api/doc/logstash/group/endpoint-plugin-info)
-* [Node stats API](https://www.elastic.co/docs/api/doc/logstash/group/endpoint-node-stats)
-* [Hot threads API](https://www.elastic.co/docs/api/doc/logstash/group/endpoint-hot-threads)
-* [Health report API](https://www.elastic.co/docs/api/doc/logstash/group/endpoint-health)
+* [Node info API](https://www.elastic.co/docs/api/logstash/group/endpoint-node-info)
+* [Plugins info API](https://www.elastic.co/docs/api/logstash/group/endpoint-plugin-info)
+* [Node stats API](https://www.elastic.co/docs/api/logstash/group/endpoint-node-stats)
+* [Hot threads API](https://www.elastic.co/docs/api/logstash/group/endpoint-hot-threads)
+* [Health report API](https://www.elastic.co/docs/api/logstash/group/endpoint-health)
 
 You can use the root resource to retrieve general information about the Logstash instance, including
 the host and version.
