@@ -58,6 +58,22 @@ To check for security updates, go to [Security announcements for the Elastic sta
 * Fix that avoids random null fields on table read [#98](https://github.com/logstash-plugins/logstash-integration-snmp/pull/98)
 * Expose `max_repetitions` config option to the SNMP input plugin, allowing users to control the max-repetitions field in GETBULK PDUs used by walk and table operations [#97](https://github.com/logstash-plugins/logstash-integration-snmp/pull/97)
 
+## 9.5.9 [logstash-9.5.9-release-notes]
+
+### Updates to dependencies [logstash-9.5.9-dependencies]
+
+* Update Jackson to 2.21.10 and jrjackson to 0.5.8 [#20051](https://github.com/elastic/logstash/pull/20051)
+
+### Plugins [logstash-plugin-9.5.9-changes]
+
+**Elastic_integration Filter - 9.5.9**
+
+* Update jackson dependency to 3.1.9 [#546](https://github.com/elastic/logstash-filter-elastic_integration/pull/546)
+
+**Azure_event_hubs Input - 1.5.13**
+
+* Update Jackson to 2.21.9 [#127](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/127)
+
 ## 9.5.8 [logstash-9.5.8-release-notes]
 
 ### Updates to dependencies [logstash-9.5.8-dependencies]
