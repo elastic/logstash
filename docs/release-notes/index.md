@@ -21,6 +21,49 @@ To check for security updates, go to [Security announcements for the Elastic sta
 % ### Fixes [logstash-next-fixes]
 % *
 
+## 9.5.9 [logstash-9.5.9-release-notes]
+
+### Features and enhancements [logstash-9.5.9-features-enhancements]
+
+---------- GENERATED CONTENT STARTS HERE ------------
+=== Logstash Pull Requests with label v9.5.9
+
+=== Logstash Commits between 9.5 and 9.5.8
+
+Computed with "git log --pretty=format:'%h -%d %s (%cr) <%an>' --abbrev-commit --date=relative v9.5.8..9.5"
+
+be206659a - (HEAD -> 9.5, origin/9.5) [Docs] Link directly to the current API reference pages (#20072) (#20077) (2 hours ago) <mergify[bot]>
+fe0730683 - chore: deps(updatecli): Bump updatecli version to v0.127.0 (#20070) (#20074) (2 hours ago) <mergify[bot]>
+c7d5ed38f - [9.5] Update Jackson to 2.21.10 (#20051) (5 days ago) <João Duarte>
+26c6b38b0 - Make stats spec independent of pipeline iteration order (#20043) (#20047) (5 days ago) <mergify[bot]>
+4277745d4 - Bump logstash version 9.5.9 (#20041) (6 days ago) <github-actions[bot]>
+5a35a5900 - Sync agentic workflow files from elastic/oblt-aw (#20037) (#20039) (6 days ago) <mergify[bot]>
+66d6e3463 - Release notes for 9.5.8 (#20026) (7 days ago) <github-actions[bot]>
+35d9a3ab2 - Doc: Note that upgrading Logstash resets plugins (#20027) (#20034) (7 days ago) <mergify[bot]>
+2d4f8d442 - chore: deps(updatecli): Bump updatecli version to v0.126.0 (#20023) (#20030) (7 days ago) <mergify[bot]>
+d4ecdda9e - Log errors swallowed by stats API rescue blocks (#20006) (#20021) (10 days ago) <mergify[bot]>
+462106e46 - [9.5] Update Jackson to 2.21.9 (#20010) (10 days ago) <Cas Donoghue>
+8558982c0 - Update patch plugin versions in gemfile lock and NOTICE.txt (#20015) (11 days ago) <github-actions[bot]>
+d5291d39f - Updates ubi8 to ubi9 in license mapping file since dockerfile.erb uses ubi9. (#20003) (#20004) (2 weeks ago) <mergify[bot]>
+
+=== Logstash Plugin Release Changelogs ===
+Computed from "git diff v9.5.8..9.5 *.release"
+Changed plugin versions:
+logstash-filter-elastic_integration: 9.5.8 -> 9.5.9
+logstash-input-azure_event_hubs: 1.5.12 -> 1.5.13
+---------- GENERATED CONTENT ENDS HERE ------------
+
+### Plugins [logstash-plugin-9.5.9-changes]
+
+**Elastic_integration Filter - 9.5.9**
+
+* Update jackson dependency to 3.1.9 [#546](https://github.com/elastic/logstash-filter-elastic_integration/pull/546)
+
+**Azure_event_hubs Input - 1.5.13**
+
+* Update Jackson to 2.21.9 [#127](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/127)
+
+
 ## 9.5.8 [logstash-9.5.8-release-notes]
 
 ### Updates to dependencies [logstash-9.5.8-dependencies]
