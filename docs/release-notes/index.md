@@ -27,29 +27,29 @@ To check for security updates, go to [Security announcements for the Elastic sta
 
 * Update Jackson to 2.21.10 and jrjackson to 0.5.8 [#20051](https://github.com/elastic/logstash/pull/20051)
 
-## 9.5.8 [logstash-9.5.8-release-notes]
-
-### Updates to dependencies [logstash-9.5.8-dependencies]
-
-* Update Jackson to 2.21.9 [#20010](https://github.com/elastic/logstash/pull/20010)
-
-* Update bundled JDK to 21.0.13.1 build 2 [#19954](https://github.com/elastic/logstash/pull/19954)
-
-### Plugins [logstash-plugin-9.5.8-changes]
+### Plugins [logstash-plugin-9.5.9-changes]
 
 **Elastic_integration Filter - 9.5.9**
 
 * Update jackson dependency to 3.1.9 [#546](https://github.com/elastic/logstash-filter-elastic_integration/pull/546)
+
+**Azure_event_hubs Input - 1.5.13**
+
+* Update Jackson to 2.21.9 [#127](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/127)
+
+## 9.5.8 [logstash-9.5.8-release-notes]
+
+### Updates to dependencies [logstash-9.5.8-dependencies]
+
+* Update bundled JDK to 21.0.13.1 build 2 [#19954](https://github.com/elastic/logstash/pull/19954)
+
+### Plugins [logstash-plugin-9.5.8-changes]
 
 **Kv Filter - 4.7.2**
 
 * Limit the nesting depth of `recursive` parsing to 100 levels. Deeper input is tagged with `tag_on_failure` [#108](https://github.com/logstash-plugins/logstash-filter-kv/pull/108)
 
 * Improved action call-out of log warning when this plugin cannot enforce timeouts [#93](https://github.com/logstash-plugins/logstash-filter-kv/pull/93)
-
-**Azure_event_hubs Input - 1.5.13**
-
-* Update Jackson to 2.21.9 [#127](https://github.com/logstash-plugins/logstash-input-azure_event_hubs/pull/127)
 
 **Beats Input - 7.0.16**
 
