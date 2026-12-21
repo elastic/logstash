@@ -274,4 +274,4 @@ This setting can be used only if `xpack.monitoring.elasticsearch.ssl.certificate
 `xpack.monitoring.elasticsearch.api_key`
 :   Authenticate using an Elasticsearch API key. Note that this option also requires using SSL.
 
-The API key Format is `id:api_key` where `id` and `api_key` are as returned by the Elasticsearch [Create API key API](https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-security-create-api-key).
+The API key Format is `id:api_key` where `id` and `api_key` are as returned by the Elasticsearch [Create API key API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-security-create-api-key).
