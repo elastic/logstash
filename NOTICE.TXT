@@ -749,7 +749,7 @@ Notice for: aws-eventstream-1.4.1
    limitations under the License.
 
 ==========
-Notice for: aws-partitions-1.1319.0
+Notice for: aws-partitions-1.1326.0
 ----------
 
 
@@ -956,7 +956,7 @@ Notice for: aws-partitions-1.1319.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-cloudfront-1.173.0
+Notice for: aws-sdk-cloudfront-1.175.0
 ----------
 
 
@@ -1163,7 +1163,7 @@ Notice for: aws-sdk-cloudfront-1.173.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-cloudwatch-1.164.0
+Notice for: aws-sdk-cloudwatch-1.166.0
 ----------
 
 
@@ -1370,7 +1370,7 @@ Notice for: aws-sdk-cloudwatch-1.164.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-core-3.275.0
+Notice for: aws-sdk-core-3.278.0
 ----------
 
 
@@ -1577,7 +1577,7 @@ Notice for: aws-sdk-core-3.275.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-kms-1.146.0
+Notice for: aws-sdk-kms-1.149.0
 ----------
 
 
@@ -1784,7 +1784,7 @@ Notice for: aws-sdk-kms-1.146.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-resourcegroups-1.115.0
+Notice for: aws-sdk-resourcegroups-1.117.0
 ----------
 
 
@@ -1991,7 +1991,7 @@ Notice for: aws-sdk-resourcegroups-1.115.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-s3-1.247.0
+Notice for: aws-sdk-s3-1.249.0
 ----------
 
 
@@ -2198,7 +2198,7 @@ Notice for: aws-sdk-s3-1.247.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-sns-1.134.0
+Notice for: aws-sdk-sns-1.136.1
 ----------
 
 
@@ -2405,7 +2405,7 @@ Notice for: aws-sdk-sns-1.134.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-sqs-1.132.0
+Notice for: aws-sdk-sqs-1.134.0
 ----------
 
 
@@ -10703,7 +10703,7 @@ terms of Ruby’s licence or the Simplified BSD licence.
 * Portions copyright 2004 Mauricio Julio Fernández Pradier.
 
 ==========
-Notice for: msgpack-1.8.7
+Notice for: msgpack-1.8.8
 ----------
 
 source: https://github.com/msgpack/msgpack-ruby/blob/v1.2.4/ext/msgpack/
@@ -11792,7 +11792,7 @@ Eclipse Public License - v 2.0
 
     You may add additional accurate notices of copyright ownership.
 ==========
-Notice for: org.logstash:jvm-options-parser-8.19.27
+Notice for: org.logstash:jvm-options-parser-8.19.28
 ----------
 
 Copyright (c) 2022 Elasticsearch B.V. <http://www.elastic.co>
@@ -12951,7 +12951,7 @@ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 SUCH DAMAGE.
 
 ==========
-Notice for: rexml-3.4.7
+Notice for: rexml-3.4.9
 ----------
 
 source: https://github.com/ruby/rexml/blob/v3.2.5/LICENSE.txt
