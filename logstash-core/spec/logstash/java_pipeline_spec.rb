@@ -238,6 +238,51 @@ describe LogStash::JavaPipeline do
     pipeline_settings.each {|k, v| pipeline_settings_obj.set(k, v) }
   end
 
+  describe "codec metrics" do
+    let(:collector) { LogStash::Instrument::Collector.new }
+    let(:metric) { LogStash::Instrument::Metric.new(collector) }
+    let(:pipeline) { mock_java_pipeline_from_string(config, pipeline_settings_obj, metric) }
+    let(:config) { "input { stdin { #{codec_setting} } } output { stdout { #{codec_setting} } }" }
+    let(:codec_metrics) do
+      collector.snapshot_metric.metric_store.get_shallow(:stats, :pipelines, :main, :plugins, :codecs)
+    end
+
+    def codec_stats(codec)
+      entries = codec_metrics.select { |id, _| id.to_s == codec.id }
+      expect(entries.size).to eq(1)
+      entries.values.first
+    end
+
+    after { pipeline.close }
+
+    {
+      "with the default codec" => "",
+      "with a codec name" => "codec => plain",
+      "with an empty codec block" => "codec => plain {}",
+      "with a configured codec" => "codec => plain { charset => 'UTF-8' }"
+    }.each do |description, setting|
+      context description do
+        let(:codec_setting) { setting }
+
+        it "counts input codec decodes and emitted events once" do
+          codec = pipeline.inputs.first.codec
+          codec.decode("test\n") { |event| expect(event.get("message").strip).to eq("test") }
+
+          stats = codec_stats(codec)
+          expect(stats.dig(:decode, :writes_in)&.value).to eq(1)
+          expect(stats.dig(:decode, :out)&.value).to eq(1)
+        end
+
+        it "counts each output codec encode once" do
+          codec = pipeline.outputs.first.ruby_plugin.codec
+          codec.multi_encode([LogStash::Event.new("message" => "test")])
+
+          expect(codec_stats(codec).dig(:encode, :writes_in)&.value).to eq(1)
+        end
+      end
+    end
+  end
+
   describe "#ephemeral_id" do
     it "creates an ephemeral_id at creation time" do
       pipeline = mock_java_pipeline_from_string("input { generator { count =>  1 } } output { null {} }")

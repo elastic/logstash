@@ -96,15 +96,17 @@ module LogStash::Config::Mixin
       params[name.to_s] = deep_replace(value, true)
     end
 
-    # Intercept codecs that have not been instantiated
+    # Resolve codec names and instrument Ruby codecs, including those built by the plugin factory.
     params.each do |name, value|
       validator = self.class.validator_find(name)
-      next unless validator && validator[:validate] == :codec && value.kind_of?(String)
+      next unless validator && validator[:validate] == :codec
 
-      codec_klass = LogStash::Plugin.lookup("codec", value)
-      codec_instance = LogStash::Plugins::Contextualizer.initialize_plugin(execution_context, codec_klass)
+      if value.is_a?(String)
+        codec_klass = LogStash::Plugin.lookup("codec", value)
+        value = LogStash::Plugins::Contextualizer.initialize_plugin(execution_context, codec_klass)
+      end
 
-      params[name.to_s] = LogStash::Codecs::Delegator.new(codec_instance)
+      params[name.to_s] = LogStash::Codecs::Delegator.new(value) if value.is_a?(LogStash::Codecs::Base)
     end
 
     if !self.class.validate(params)
