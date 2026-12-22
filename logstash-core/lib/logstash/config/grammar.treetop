@@ -1,7 +1,10 @@
 require "treetop/runtime"
 require "logstash/config/config_ast"
+require "logstash/config/quoted_strings"
 
 grammar LogStashConfig
+  include LogStashConfig::QuotedStrings
+
   rule config
     cs plugin_section cs (cs plugin_section)* cs <LogStash::Config::AST::Config>
   end
@@ -77,12 +80,18 @@ grammar LogStashConfig
     <LogStash::Config::AST::Bareword>
   end
 
+  # The fallback consumes backslashes in pairs so only an odd run escapes
+  # the following quote. The AST handles decoding in both modes.
   rule double_quoted_string
-    ( '"' ( '\"' / !'"' . )* '"' <LogStash::Config::AST::String>)
+    ( '"' ( &{ |_| !@pair_backslashes } ( '\"' / !'"' . )*
+          / ( '\\' . / !'"' . )*
+          ) '"' <LogStash::Config::AST::String>)
   end
 
   rule single_quoted_string
-    ( "'" ( "\\'" / !"'" . )* "'" <LogStash::Config::AST::String>)
+    ( "'" ( &{ |_| !@pair_backslashes } ( "\\'" / !"'" . )*
+          / ( '\\' . / !"'" . )*
+          ) "'" <LogStash::Config::AST::String>)
   end
 
   rule string

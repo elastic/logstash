@@ -211,6 +211,15 @@ Example:
   name => 'It\'s a beautiful day'
 ```
 
+To end a quoted string with a backslash, set `config.support_escapes` to `true` and write `"\\"` or `'\\'`.
+With the default setting of `false`, these strings contain two literal backslashes.
+
+For compatibility, Logstash first treats a matching quote immediately after a backslash as part of the string.
+If the entire configuration fails to parse, Logstash tries pairing consecutive backslashes so that a quote after an even number can close the string.
+This retry applies to every quoted string in that configuration file.
+For example, if another value ends in `"\\"`, the `#` in `"a\\" # tail "` can start a comment on retry.
+Use the opposite quote style, `'a\\" # tail '`, to keep the embedded quote and the rest of the text in both cases.
+
 
 ### Field reference [field-reference]
 

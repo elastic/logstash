@@ -188,3 +188,41 @@ shared_examples 'times out waiting for target status (or better)' do
     expect(response.body).to include(described_class::TIMED_OUT_WAITING_FOR_STATUS_MESSAGE % [status])
   end
 end
+
+shared_examples "preserving an embedded quote after two backslashes" do
+  [true, false].each do |enabled|
+    backslashes = enabled ? '\\' : '\\\\'
+    ['"', "'"].each do |quote|
+      ["b", " # tail "].each do |tail|
+        literal = "#{quote}a\\\\#{quote}#{tail}#{quote}"
+
+        context "with #{literal} and config.support_escapes set to #{enabled}" do
+          let(:source) { "input { foo { bar => #{literal}\n} }" }
+          let(:process_escape_sequences) { enabled }
+
+          it "keeps the quote and the rest of the value" do
+            expect(compiled_string).to eq("a#{backslashes}#{quote}#{tail}")
+          end
+        end
+      end
+
+      # The second value forces a retry for the whole file, including the first value.
+      terminal = "#{quote}\\\\#{quote}"
+      other_quote = quote == '"' ? "'" : '"'
+      {
+        quote => "a#{backslashes}",
+        other_quote => "a#{backslashes}#{quote} # tail "
+      }.each do |delimiter, expected|
+        literal = "#{delimiter}a\\\\#{quote} # tail #{delimiter}"
+        context "when #{literal} precedes #{terminal} and config.support_escapes is #{enabled}" do
+          let(:source) { "input { foo { bar => #{literal}\nbaz => #{terminal}\n} }" }
+          let(:process_escape_sequences) { enabled }
+
+          it 'keeps the comment marker in the first value only with the opposite delimiter' do
+            expect(compiled_string).to eq(expected)
+          end
+        end
+      end
+    end
+  end
+end

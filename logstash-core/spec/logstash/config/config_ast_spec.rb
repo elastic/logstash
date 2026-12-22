@@ -25,6 +25,22 @@ describe LogStashConfigParser do
 
   context '#parse' do
     context "valid configuration" do
+      ['"', "'"].each do |quote|
+        it "distinguishes escaped and closing #{quote} after backslash pairs" do
+          pair = "\\" * 2
+          escaped_quote = "\\" + quote
+          literal = "#{quote}a#{pair}#{escaped_quote}b#{pair}#{quote}"
+          source = "input { foo { bar => [#{literal}, 'next'] } }"
+
+          parser = described_class.new
+          config = parser.parse(source)
+          expect(config).not_to be_nil
+          expect(parser.index).to eq(source.length)
+          strings = config.recursive_select(LogStash::Config::AST::String)
+          expect(strings.map(&:text_value)).to eq([literal, "'next'"])
+        end
+      end
+
       it "should permit single-quoted attribute names" do
         parser = LogStashConfigParser.new
         config = parser.parse(%q(
@@ -103,6 +119,19 @@ describe LogStashConfigParser do
     end
 
     context "invalid configuration" do
+      it "reports the original error location when neither interpretation parses" do
+        source = <<~'CONFIG'
+          filter {
+            mutate { a => "a\\"b"
+            broken => }
+          }
+        CONFIG
+        parser = described_class.new
+
+        expect(parser.parse(source)).to be_nil
+        expect([parser.failure_line, parser.failure_column]).to eq([3, 13])
+      end
+
       it "rejects duplicate hash key" do
         parser = LogStashConfigParser.new
         config = parser.parse(%q(
@@ -193,6 +222,11 @@ describe LogStashConfigParser do
 
       before do
         config.process_escape_sequences = escapes
+      end
+
+      it_behaves_like "preserving an embedded quote after two backslashes" do
+        let(:config) { parser.parse(source) }
+        let(:escapes) { process_escape_sequences }
       end
 
       context "is enabled" do
