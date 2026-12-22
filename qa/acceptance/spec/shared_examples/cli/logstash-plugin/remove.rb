@@ -30,6 +30,18 @@ shared_examples "logstash remove" do |logstash|
       logstash.uninstall
     end
 
+    it "keeps the YAML parser available after removing the translate filter" do
+      plugin = "logstash-filter-translate"
+      expect(logstash).to have_installed?(plugin)
+
+      result = logstash.run_sudo_command_in_path("bin/logstash-plugin remove #{plugin}")
+      expect(result.stdout).not_to include("cleaned orphaned dependency psych ")
+      expect(logstash).not_to have_installed?(plugin)
+
+      lockfile = logstash.run_sudo_command("cat #{ServiceTester::Base::LOGSTASH_PATH}Gemfile.lock")
+      expect(lockfile.stdout).to match(/^    psych \(/)
+    end
+
     context "when the plugin isn't installed" do
       it "fails to remove it" do
         result = logstash.run_sudo_command_in_path("bin/logstash-plugin remove logstash-filter-qatest")
