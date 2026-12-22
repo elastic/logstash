@@ -180,6 +180,16 @@ module LogStash; class JavaPipeline < AbstractPipeline
     end
 
     status
+  ensure
+    # the pipeline thread closes the queue when it terminates; if it was never started,
+    # close the queue here so that its lock is released and the pipeline can be created again
+    if @thread.nil?
+      begin
+        close
+      rescue => e
+        logger.error("Pipeline close error, ignoring", exception_logging_keys(e))
+      end
+    end
   end
 
   def wait_until_started
