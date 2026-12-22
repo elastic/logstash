@@ -19,3 +19,5 @@ jobs:
       issues: write
       pull-requests: write
     uses: elastic/oblt-aw/.github/workflows/obs-aw-event-issues.yml@v0 # ratchet:exclude
+    secrets:
+      BUILDKITE_LOGS_API_TOKEN: ${{ secrets.BUILDKITE_LOGS_API_TOKEN }}
