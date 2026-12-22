@@ -75,6 +75,14 @@ COPY config/ /usr/share/logstash/config/
 
 Be sure to replace or delete `logstash.conf` in your custom image, so that you don’t retain the example config from the base image.
 
+To add plugins to a custom image, list them in a file and install them with [`--gemfile`](/reference/working-with-plugins.md#installing-plugins-gemfile):
+
+```dockerfile
+FROM docker.elastic.co/logstash/logstash:9.0.0
+COPY plugins.rb /usr/share/logstash/plugins.rb
+RUN bin/logstash-plugin install --gemfile /usr/share/logstash/plugins.rb
+```
+
 
 ### Environment variable configuration [docker-env-config]
 

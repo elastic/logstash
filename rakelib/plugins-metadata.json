@@ -45,15 +45,18 @@
   },
   "logstash-codec-json": {
     "default-plugins": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-codec-json_lines": {
     "default-plugins": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-codec-line": {
     "default-plugins": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-codec-msgpack": {
     "default-plugins": true,
@@ -70,11 +73,13 @@
   "logstash-codec-plain": {
     "default-plugins": true,
     "core-specs": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-codec-rubydebug": {
     "default-plugins": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-filter-aggregate": {
     "default-plugins": true,
@@ -100,7 +105,8 @@
   "logstash-filter-date": {
     "default-plugins": true,
     "core-specs": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-filter-de_dot": {
     "default-plugins": true,
@@ -117,7 +123,8 @@
   "logstash-filter-drop": {
     "default-plugins": true,
     "core-specs": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-filter-elastic_integration": {
     "default-plugins": true,
@@ -143,7 +150,8 @@
   },
   "logstash-filter-grok": {
     "default-plugins": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-filter-http": {
     "default-plugins": true,
@@ -164,7 +172,8 @@
   "logstash-filter-json": {
     "default-plugins": true,
     "core-specs": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-filter-kv": {
     "default-plugins": true,
@@ -185,7 +194,8 @@
   "logstash-filter-mutate": {
     "default-plugins": true,
     "core-specs": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-filter-prune": {
     "default-plugins": true,
@@ -248,7 +258,8 @@
   "logstash-input-beats": {
     "default-plugins": true,
     "core-specs": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-input-couchdb_changes": {
     "default-plugins": true,
@@ -293,7 +304,8 @@
   "logstash-input-generator": {
     "default-plugins": true,
     "core-specs": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-input-graphite": {
     "default-plugins": true,
@@ -309,7 +321,8 @@
   },
   "logstash-input-http": {
     "default-plugins": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-input-http_poller": {
     "default-plugins": true,
@@ -386,7 +399,8 @@
   "logstash-input-stdin": {
     "default-plugins": true,
     "core-specs": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-input-syslog": {
     "default-plugins": true,
@@ -468,7 +482,8 @@
   "logstash-output-elasticsearch": {
     "default-plugins": true,
     "core-specs": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-output-email": {
     "default-plugins": true,
@@ -563,7 +578,8 @@
   "logstash-output-stdout": {
     "default-plugins": true,
     "core-specs": true,
-    "skip-list": false
+    "skip-list": false,
+    "minimal-plugins": true
   },
   "logstash-output-tcp": {
     "default-plugins": true,
