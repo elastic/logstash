@@ -29,7 +29,7 @@ steps:
           version: "2.88.1"
           wait: true
           workflow-file: "bump-logstash.yml"
-          workflow-ref: "main"
+          workflow-ref: "${BRANCH}"
           workflow-inputs:
             logstash-version: "${NEW_VERSION}"
             logstash-branch: "${BRANCH}"
