@@ -70,6 +70,28 @@ describe LogStash::PluginManager::Install do
     end
   end
 
+  context "when installing gems" do
+    let(:gemfile) { double("gemfile", :find => nil, :overwrite => nil, :save => nil, :restore! => nil, :gemset => double("gemset", :sources => ["https://rubygems.org"])) }
+
+    before(:each) do
+      allow(cmd).to receive(:gemfile).and_return(gemfile)
+      allow(cmd).to receive(:puts)
+    end
+
+    it "excludes the build and development groups" do
+      expect(LogStash::Bundler).to receive(:invoke!).with(hash_including(:without => [:build, :development])).and_return("")
+      expect(LogStash::Bundler).to receive(:genericize_platform).with(:without => [:build, :development]).and_return("")
+      cmd.send(:install_gems_list!, [["logstash-input-dummy", nil, {}]])
+    end
+
+    it "excludes only the build group with --development" do
+      cmd.development = true
+      expect(LogStash::Bundler).to receive(:invoke!).with(hash_including(:without => [:build])).and_return("")
+      expect(LogStash::Bundler).to receive(:genericize_platform).with(:without => [:build]).and_return("")
+      cmd.send(:install_gems_list!, [["logstash-input-dummy", nil, {}]])
+    end
+  end
+
   context "pack" do
     let(:cmd) { LogStash::PluginManager::Install.new("install my-super-pack") }
     before do

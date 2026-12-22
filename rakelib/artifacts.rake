@@ -124,7 +124,42 @@ namespace "artifact" do
     @exclude_paths << 'docker/data/logstash/env2yaml/**/*.java'
     @exclude_paths << 'docker/data/logstash/env2yaml/build.gradle'
     @exclude_paths << 'docker/data/logstash/env2yaml/settings.gradle'
+
+    # gems only needed to build Logstash (Gemfile :build group)
+    @exclude_paths.concat(build_only_gem_exclude_paths)
     @exclude_paths.freeze
+  end
+
+  # Gems reachable from the Gemfile :build group but not from the :default group.
+  def build_only_gem_specs
+    require "bundler"
+    require "set"
+    definition = ::Bundler::Definition.build("Gemfile", "Gemfile.lock", nil)
+    locked_specs = ::Bundler::LockfileParser.new(::Bundler.read_file("Gemfile.lock")).specs.group_by(&:name)
+    closure = lambda do |names|
+      seen = Set.new
+      pending = names.to_a
+      until pending.empty?
+        name = pending.pop
+        next unless seen.add?(name)
+        Array(locked_specs[name]).each { |spec| pending.concat(spec.dependencies.map(&:name)) }
+      end
+      seen
+    end
+    roots = ->(group) { definition.dependencies.select { |dep| dep.groups.include?(group) }.map(&:name) }
+    build_only = closure.call(roots.call(:build)) - closure.call(roots.call(:default))
+    build_only.flat_map { |name| Array(locked_specs[name]) }
+  end
+
+  def build_only_gem_exclude_paths
+    build_only_gem_specs.flat_map do |spec|
+      full_name = spec.full_name
+      installed = Dir.glob("vendor/bundle/jruby/*/specifications/#{full_name}.gemspec").map { |path| Gem::Specification.load(path) }.compact
+      executables = installed.flat_map(&:executables).map { |exe| "vendor/bundle/jruby/*/bin/#{exe}" }
+      %w(gems doc extensions/**).flat_map { |dir| ["vendor/bundle/jruby/*/#{dir}/#{full_name}", "vendor/bundle/jruby/*/#{dir}/#{full_name}/**/*"] } +
+        ["vendor/bundle/jruby/*/specifications/#{full_name}.gemspec", "vendor/bundle/jruby/*/build_info/#{full_name}.info"] +
+        executables
+    end
   end
 
   def oss_exclude_paths
