@@ -49,7 +49,12 @@ public abstract class Expression extends BaseSourceComponent implements Hashable
 
     public abstract String toRubyString();
 
-    public String hashSource() {
+    // Preserve the original Ruby rendering inside composite hash inputs.
+    public String legacyRubyString() {
         return toRubyString();
+    }
+
+    public String hashSource() {
+        return legacyRubyString();
     }
 }

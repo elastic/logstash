@@ -37,6 +37,11 @@ public class Not extends UnaryBooleanExpression {
     }
 
     @Override
+    public String legacyRubyString() {
+        return "!(" + getExpression().legacyRubyString() + ")";
+    }
+
+    @Override
     public boolean sourceComponentEquals(SourceComponent sourceComponent) {
         return sourceComponent != null &&
                 (sourceComponent instanceof Not &&

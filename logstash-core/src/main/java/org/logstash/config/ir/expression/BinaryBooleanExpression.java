@@ -63,6 +63,11 @@ public abstract class BinaryBooleanExpression extends BooleanExpression {
         return "(" + getLeft().toRubyString() + rubyOperator() + getRight().toRubyString() + ")";
     }
 
+    @Override
+    public String legacyRubyString() {
+        return "(" + getLeft().legacyRubyString() + rubyOperator() + getRight().legacyRubyString() + ")";
+    }
+
     public String uniqueHash() {
         return Util.digest(this.getClass().getCanonicalName() + "[" + getLeft().hashSource() + "|" + getRight().hashSource() + "]");
     }

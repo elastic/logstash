@@ -33,4 +33,9 @@ public class In extends BinaryBooleanExpression {
     public String rubyOperator() {
         return ".include?";
     }
+
+    @Override
+    public String toRubyString() {
+        return "(" + getRight().toRubyString() + rubyOperator() + "(" + getLeft().toRubyString() + "))";
+    }
 }
