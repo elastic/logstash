@@ -169,6 +169,12 @@ public class ConvergeResultExt extends RubyObject {
 
         private transient IRubyObject message;
         private transient IRubyObject backtrace;
+        private transient IRubyObject exception;
+
+        @JRubyMethod(name = "exception")
+        public IRubyObject getException(final ThreadContext context) {
+            return exception == null ? context.nil : exception;
+        }
 
         public FailedActionExt(Ruby runtime, RubyClass metaClass) {
             super(runtime, metaClass);
@@ -198,7 +204,9 @@ public class ConvergeResultExt extends RubyObject {
             final IRubyObject[] args = new IRubyObject[]{
                     exception.callMethod(context, "message"), exception.callMethod(context, "backtrace")
             };
-            return new FailedActionExt(context.runtime, RubyUtil.FAILED_ACTION_CLASS).initialize(context, args);
+            final FailedActionExt failed = new FailedActionExt(context.runtime, RubyUtil.FAILED_ACTION_CLASS).initialize(context, args);
+            failed.exception = exception;
+            return failed;
         }
 
         @JRubyMethod(name = "from_action", meta = true)

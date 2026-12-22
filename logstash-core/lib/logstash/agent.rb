@@ -451,19 +451,21 @@ class LogStash::Agent
           converge_result.add(action, action_result)
 
           unless action_result.successful?
-            logger.error("Failed to execute action",
-              :id => action.pipeline_id,
-              :action_type => action_result.class,
-              :message => action_result.message,
-              :backtrace => action_result.backtrace
-            )
+            error = action_result.exception if action_result.respond_to?(:exception)
+            details = { :id => action.pipeline_id, :action_type => action_result.class, :message => action_result.message }
+            if logger.debug? || !error || !configuration_error?(error, error.cause)
+              details[:backtrace] = action_result.backtrace
+            end
+            logger.error("Failed to execute action", details)
           end
         rescue SystemExit, Exception => e
-          error_details = { :action => action, :exception => e.class.name, :message => e.message, :backtrace => e.backtrace }
           cause = e.cause
+          include_backtrace = logger.debug? || !configuration_error?(e, cause)
+          error_details = { :action => action, :exception => e.class.name, :message => e.message }
+          error_details[:backtrace] = e.backtrace if include_backtrace
           if cause && e != cause
             error_details[:cause] = { :exception => cause.class, :message => cause.message }
-            error_details[:cause][:backtrace] = cause.backtrace if cause.backtrace
+            error_details[:cause][:backtrace] = cause.backtrace if include_backtrace && cause.backtrace
           end
           logger.error('Failed to execute action', error_details)
           converge_result.add(action, LogStash::ConvergeResult::FailedAction.from_exception(e))
@@ -478,6 +480,15 @@ class LogStash::Agent
     )
 
     converge_result
+  end
+
+  def configuration_error?(error, cause)
+    return true if error.is_a?(LogStash::ConfigurationError)
+    return false unless error.is_a?(Java::JavaLang::IllegalStateException)
+
+    # CompiledPipeline wraps plugin setup failures, including JRuby's RaiseException.
+    cause = cause.getException if cause.is_a?(Java::OrgJrubyExceptions::RaiseException)
+    cause.is_a?(LogStash::ConfigurationError)
   end
 
   def resolve_actions(pipeline_configs)

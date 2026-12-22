@@ -83,6 +83,63 @@ describe LogStash::Agent do
     describe "adding a new pipeline" do
       let(:agent_args) { { "config.string" => config_string } }
 
+      context "when plugin configuration is invalid" do
+        let(:config_string) { 'input { generator { unknown_setting => true } } output { }' }
+
+        it "reports the action and wrapped error without either backtrace by default" do
+          expect(subject.converge_state_and_update).not_to be_a_successful_converge
+          expect(logger).to have_received(:error).with("Failed to execute action", anything) do |_, details|
+            expect(details[:action]).to be_a(LogStash::PipelineAction::Create)
+            expect(details[:message]).to include("Unable to configure plugins")
+            expect(details[:cause]).to include(:exception, :message)
+            expect(details).not_to have_key(:backtrace)
+            expect(details[:cause]).not_to have_key(:backtrace)
+          end
+        end
+
+        it "includes both backtraces at debug level" do
+          allow(logger).to receive(:debug?).and_return(true)
+          subject.converge_state_and_update
+          expect(logger).to have_received(:error).with("Failed to execute action", anything) do |_, details|
+            expect(details[:backtrace]).not_to be_empty
+            expect(details[:cause][:backtrace]).not_to be_empty
+          end
+        end
+      end
+
+      it "omits the backtrace for a direct configuration error" do
+        allow(LogStash::JavaPipeline).to receive(:new).and_raise(LogStash::ConfigurationError, "invalid configuration")
+        subject.converge_state_and_update
+        expect(logger).to have_received(:error).with("Failed to execute action", anything) do |_, details|
+          expect(details[:message]).to eq("invalid configuration")
+          expect(details).not_to have_key(:backtrace)
+        end
+      end
+
+      it "keeps reload configuration backtraces only in the failure result by default" do
+        action = LogStash::PipelineAction::Reload.new(double(:pipeline_id => :main), nil)
+        registry = subject.instance_variable_get(:@pipelines_registry)
+        allow(registry).to receive(:get_pipeline).with(:main).and_return(double(:reloadable? => true))
+        allow(LogStash::AbstractPipeline).to receive(:new).and_raise(LogStash::ConfigurationError, "invalid reload")
+        result = subject.send(:converge_state_with_resolved_actions, [action])
+        expect(result.failed_actions[action].backtrace).not_to be_empty
+        expect(logger).to have_received(:error).with("Failed to execute action", anything) do |_, details|
+          expect(details[:message]).to eq("invalid reload")
+          expect(details).not_to have_key(:backtrace)
+        end
+      end
+
+      it "keeps both backtraces for unexpected plugin failures" do
+        cause = java.lang.RuntimeException.new("unexpected failure")
+        error = java.lang.IllegalStateException.new("Unable to configure plugins", cause)
+        allow(LogStash::JavaPipeline).to receive(:new).and_raise(error)
+        subject.converge_state_and_update
+        expect(logger).to have_received(:error).with("Failed to execute action", anything) do |_, details|
+          expect(details[:backtrace]).not_to be_empty
+          expect(details[:cause][:backtrace]).not_to be_empty
+        end
+      end
+
       it "should delegate settings to new pipeline" do
         expect(LogStash::JavaPipeline).to receive(:new) do |arg1, arg2|
           expect(arg1.to_s).to eq(config_string)
