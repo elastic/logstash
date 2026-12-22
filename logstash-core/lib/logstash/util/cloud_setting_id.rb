@@ -15,8 +15,6 @@
 # specific language governing permissions and limitations
 # under the License.
 
-require "base64"
-
 module LogStash; module Util
     java_import "org.logstash.util.CloudSettingId"
 end; end

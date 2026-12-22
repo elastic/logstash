@@ -103,19 +103,6 @@ module LogStash::PluginManager
     ::Gem::Dependency.new(gem_name, version || ::Gem::Requirement.default)
   end
 
-  # Fetch latest version information as in rubygems
-  # @param [String] The plugin name
-  # @param [Hash] Set of available options when fetching the information
-  # @option options [Boolean] :pre Include pre release versions in the search (default: false)
-  # @return [Hash] The plugin version information as returned by rubygems
-  def self.fetch_latest_version_info(plugin, options = {})
-    exclude_prereleases = options.fetch(:pre, false)
-    versions = LogStash::Rubygems.versions(plugin)
-    raise ValidationError.new("Something went wrong with the validation. You can skip the validation with the --no-verify option") if !versions.is_a?(Array) || versions.empty?
-    versions = versions.select { |version| !version["prerelease"] } if !exclude_prereleases
-    versions.first
-  end
-
   # @param spec [Gem::Specification] plugin gem specification
   # @return [Boolean] true if this spec is for an installable logstash plugin
   def self.logstash_plugin_gem_spec?(spec)

@@ -18,6 +18,7 @@
 require "spec_helper"
 require 'ostruct'
 require "bootstrap/util/compress"
+require "zip" # compress.rb loads rubyzip lazily, the examples stub Zip::File directly
 require "stud/temporary"
 require "fileutils"
 

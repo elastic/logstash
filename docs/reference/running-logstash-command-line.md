@@ -131,7 +131,7 @@ Logstash has the following flags. You can use the `--help` flag to display this 
     :::
 
 **`-i, --interactive SHELL`**
-:   Drop to shell instead of running as normal. Valid shells are "irb" and "pry".
+:   Drop to shell instead of running as normal. Valid shells are "irb" and "pry". The pry gem is not bundled with Logstash. Add it to the Gemfile to use "pry".
 
 **`-V, --version`**
 :   Emit the version of Logstash and its friends, then exit.

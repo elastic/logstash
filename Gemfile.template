@@ -13,10 +13,10 @@ gem "logstash-output-elasticsearch", ">= 11.14.0"
 gem "polyglot", require: false
 gem "treetop", require: false
 gem "minitar", "~> 1", :group => :build
-gem "childprocess", "~> 4", :group => :build
+gem "childprocess", :group => :build
 gem "fpm", "~> 1", ">= 1.14.1", :group => :build # compound due to bugfix https://github.com/jordansissel/fpm/pull/1856
-gem "gems", "~> 1", :group => :build
-gem "octokit", "~> 4.25", :group => :build
+gem "gems", :group => :build
+gem "octokit", :group => :build
 gem "rubyzip", "~> 3", :group => :build
 gem "stud", "~> 0.0.22", :group => :build
 gem "rubocop", :group => :development
@@ -26,14 +26,14 @@ gem "belzebuth", :group => :development
 gem "benchmark-ips", :group => :development
 gem "ci_reporter_rspec", "~> 1", :group => :development
 gem "flores", "~> 0.0.8", :group => :development
-gem "json-schema", "~> 2", :group => :development
+gem "json-schema", :group => :development
 gem "logstash-devutils", "~> 2.6.0", :group => :development
 gem "rack-test", :require => "rack/test", :group => :development
 gem "rspec", "~> 3.5", :group => :development
-gem "webmock", "~> 3", :group => :development
-gem "simplecov", "~> 0.22.0", :group => :development
+gem "webmock", :group => :development
+gem "elasticsearch", ">= 8", "< 10", :group => :development # x-pack integration test helpers
+gem "simplecov", :group => :development
+gem "http_parser.rb", "~> 0.6.0", :group => :development # 0.6.0 is the last release with a java build
 gem "simplecov-json", require: false, :group => :development
-gem "murmurhash3", "= 0.1.6" # Pins until version 0.1.7-java is released
-gem "thwait"
-gem "bigdecimal", "~> 3.1"
+gem "bigdecimal", ">= 3.1"
 gem "jar-dependencies", "= 0.5.4" # Pin to avoid conflict with default

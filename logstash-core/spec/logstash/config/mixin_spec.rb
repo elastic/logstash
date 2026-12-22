@@ -147,6 +147,23 @@ describe LogStash::Config::Mixin do
     end
   end
 
+  context "when parsing byte sizes" do
+    {
+      "512" => 512, "512b" => 512, "1kb" => 1000, "1KB" => 1000, "1 KiB" => 1024, "0.5 KiB" => 512,
+      "1.5 MB" => 1_500_000, "1 MiB" => 1_048_576, "2gib" => 2_147_483_648, "3 TB" => 3_000_000_000_000
+    }.each do |input, expected|
+      it "parses #{input.inspect} as #{expected}" do
+        expect(LogStash::Config::Mixin.parse_bytes(input)).to eq(expected)
+      end
+    end
+
+    ["10 XB", "10  kib", "1 KiBs"].each do |input|
+      it "rejects #{input.inspect}" do
+        expect { LogStash::Config::Mixin.parse_bytes(input) }.to raise_error(ArgumentError)
+      end
+    end
+  end
+
   context "when raising configuration errors while validating" do
     it "should raise configuration error when provided with invalid units" do
       expect {
