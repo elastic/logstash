@@ -34,7 +34,7 @@ To process events in the dead letter queue, create a Logstash pipeline configura
 
 **HTTP request failure.** If the HTTP request fails (because {{es}} is unreachable or because it returned an HTTP error code), the {{es}} output retries the entire request indefinitely. In these scenarios, the dead letter queue has no opportunity to intercept.
 
-**HTTP request success.** The [{{es}} Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) can perform multiple actions using the same request. If the Bulk API request is successful, it returns `200 OK`, even if some documents in the batch have [failed](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk#bulk-failures-ex). In this situation, the `errors` flag for the request will be `true`.
+**HTTP request success.** The [{{es}} Bulk API](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk) can perform multiple actions using the same request. If the Bulk API request is successful, it returns `200 OK`, even if some documents in the batch have [failed](https://www.elastic.co/docs/api/elasticsearch/operation/operation-bulk#res-200-errors). In this situation, the `errors` flag for the request will be `true`.
 
 The response body can include metadata indicating that one or more specific actions in the bulk request could not be performed, along with an HTTP-style status code per entry to indicate why the action could not be performed. If the DLQ is configured, individual indexing failures are routed there.
 
