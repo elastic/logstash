@@ -907,7 +907,7 @@ class JDKDetails {
         // Ask details to catalog https://jvm-catalog.elastic.co/jdk and return the url to download the JDK
 
         // arch x86_64 is default, aarch64 if macos or linux
-        def url = "https://jvm-catalog.elastic.co/jdk/adoptiumjdk-${revision}+${build}-${osName}"
+        def url = "https://jvm-catalog.elastic.co/jdk/${vendor}-${revision}+${build}-${osName}"
 
         // Append the cpu's arch only if not x86_64, which is the default
         if (arch == "aarch64") {
