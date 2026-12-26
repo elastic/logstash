@@ -488,21 +488,34 @@ module LogStash
 
     class StringArray < ArrayCoercible
       def initialize(name, default, strict = true, possible_strings = [], &validator_proc)
-        @possible_strings = possible_strings
-        super(name, ::String, default, strict, &validator_proc)
+        @klass = ::Array
+        default = coerce(default) if strict
+        setting = Java::org.logstash.settings.StringArray
+        @wrapped_setting = if validator_proc
+          setting.new(name, default, strict, possible_strings, ->(values) { !!validator_proc.call(values) })
+        else
+          setting.new(name, default, strict, possible_strings)
+        end
+      rescue java.lang.IllegalArgumentException => e
+        raise ArgumentError, e.message
+      end
+
+      def set(value)
+        values = coerce(value)
+        @wrapped_setting.set(values)
+        values
+      rescue java.lang.IllegalArgumentException => e
+        raise ArgumentError, e.message
       end
 
       protected
 
       def validate(value)
-        super(value)
-        return unless @possible_strings&.any?
+        return super unless value.is_a?(::Array)
 
-        invalid_value = coerce(value).reject { |val| @possible_strings.include?(val) }
-        return unless invalid_value.any?
-
-        raise ArgumentError,
-          "Failed to validate the setting \"#{@wrapped_setting.name}\" value(s): #{invalid_value.inspect}. Valid options are: #{@possible_strings.inspect}"
+        @wrapped_setting.validate(value)
+      rescue java.lang.IllegalArgumentException => e
+        raise ArgumentError, e.message
       end
     end
 
