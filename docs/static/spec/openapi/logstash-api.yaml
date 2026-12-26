@@ -2416,6 +2416,13 @@ components:
               - $ref: "#/components/schemas/PipelineFlowStats"
               - type: object
                 properties:
+                  events:
+                    type: object
+                    properties:
+                      conditional_dropped:
+                        type: integer
+                        format: int64
+                        description: Events cancelled by a conditional evaluation error without a successful dead letter queue write.
                   plugins:
                     type: object
                     properties:

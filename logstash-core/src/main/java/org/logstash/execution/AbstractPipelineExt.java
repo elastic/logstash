@@ -187,32 +187,36 @@ public class AbstractPipelineExt extends RubyBasicObject {
     }
 
     public final class LogErrorEvaluationListener implements ConditionalEvaluationListener {
+        private final LongCounter conditionalDropped;
+
+        public LogErrorEvaluationListener() {
+            final ThreadContext context = RubyUtil.RUBY.getCurrentContext();
+            conditionalDropped = LongCounter.fromRubyBase(
+                metric.namespace(context, pipelineNamespacedPath(context, EVENTS_KEY)), CONDITIONAL_DROPPED_KEY);
+        }
+
         @Override
         public void notify(ConditionalEvaluationError err) {
-            lastErrorEvaluationReceived = err.getCause().getMessage();
-            if (isDLQEnabled()) {
-                LOGGER.warn("{}. Failing event was sent to dead letter queue", lastErrorEvaluationReceived);
-            } else {
-                LOGGER.warn("{}. Event was dropped, enable debug logging to see the event's payload", lastErrorEvaluationReceived);
-            }
-            LOGGER.debug("Event generating the fault: {}", err.failedEvent().toMap().toString());
-
-            // logs the exception at debug level
+            final String message = err.getCause().getMessage();
+            lastErrorEvaluationReceived = message;
             if (LOGGER.isDebugEnabled()) {
+                LOGGER.debug("Event generating the fault: {}", err.failedEvent().toMap());
                 debugLogStackTrace(err);
             }
 
-            if (isDLQEnabled()) {
+            if (javaDlqWriter != null) {
                 try {
-                    javaDlqWriter.writeEntry(err.failedEvent(), "if-statement", "if-statement", "condition evaluation error, " + lastErrorEvaluationReceived);
+                    if (javaDlqWriter.tryWriteEntry(err.failedEvent(), "if-statement", "if-statement",
+                            "condition evaluation error, " + message)) {
+                        LOGGER.warn("{}. Failing event was sent to dead letter queue", message);
+                        return;
+                    }
                 } catch (IOException ioex) {
                     LOGGER.error("Can't write in DLQ", ioex);
                 }
             }
-        }
-
-        private boolean isDLQEnabled() {
-            return javaDlqWriter != null;
+            conditionalDropped.increment();
+            LOGGER.warn("{}. Event was dropped, enable debug logging to see the event's payload", message);
         }
 
         private void debugLogStackTrace(ConditionalEvaluationError err) {

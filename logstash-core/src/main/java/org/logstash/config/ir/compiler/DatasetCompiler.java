@@ -66,8 +66,6 @@ public final class DatasetCompiler {
         final ValueSyntaxElement ifData = fields.add("ifData", new ArrayList<>());
         final ValueSyntaxElement elseData = fields.add("elseData", new ArrayList<>());
         final ValueSyntaxElement right = fields.add(DatasetCompiler.Complement.class);
-        final VariableDefinition event =
-            new VariableDefinition(JrubyEventExtLibrary.RubyEvent.class, "event");
         fields.addAfterInit(
             Closure.wrap(
                 SyntaxFactory.assignment(
@@ -84,31 +82,18 @@ public final class DatasetCompiler {
         final DatasetCompiler.ComputeAndClear compute;
 
         final ValueSyntaxElement errorNotifier = fields.add(conditionalErrListener);
-        Closure exceptionHandlerBlock = Closure.wrap(
-                new SyntaxFactory.MethodCallReturnValue(SyntaxFactory.value("this"), "setDone"),
-                errorNotifier.call("notify", SyntaxFactory.value("ex")),
-                SyntaxFactory.ret(ifData));
-        ValueSyntaxElement exception = SyntaxFactory.value("ex");
-
         if (parents.isEmpty()) {
-            MethodLevelSyntaxElement safeLoop = SyntaxFactory.tryBlock(
-                    conditionalLoop(event, BATCH_ARG, conditionField, ifData, elseData),
-                    ConditionalEvaluationError.class, exceptionHandlerBlock, exception
-            );
             compute = withOutputBuffering(
-                Closure.wrap(safeLoop),
+                conditionalLoop(BATCH_ARG, conditionField, ifData, elseData, errorNotifier),
                 Closure.wrap(clear(elseData)), ifData, fields
             );
         } else {
             final Collection<ValueSyntaxElement> parentFields =
                 parents.stream().map(fields::add).collect(Collectors.toList());
             final ValueSyntaxElement inputBuffer = fields.add("inputBuffer", new ArrayList<>());
-            MethodLevelSyntaxElement safeLoop = SyntaxFactory.tryBlock(
-                    conditionalLoop(event, inputBuffer, conditionField, ifData, elseData),
-                    ConditionalEvaluationError.class, exceptionHandlerBlock, exception);
             compute = withOutputBuffering(
                 withInputBuffering(
-                    Closure.wrap(safeLoop),
+                    conditionalLoop(inputBuffer, conditionField, ifData, elseData, errorNotifier),
                     parentFields, inputBuffer
                 ),
                 clearSyntax(parentFields).add(clear(elseData)).add(clear(inputBuffer)), ifData, fields
@@ -327,17 +312,17 @@ public final class DatasetCompiler {
         return body;
     }
 
-    private static Closure conditionalLoop(final VariableDefinition event,
-        final MethodLevelSyntaxElement inputBuffer, final ValueSyntaxElement condition,
-        final ValueSyntaxElement ifData, final ValueSyntaxElement elseData) {
-        final ValueSyntaxElement eventVal = event.access();
+    private static Closure conditionalLoop(final MethodLevelSyntaxElement inputBuffer,
+        final ValueSyntaxElement condition, final ValueSyntaxElement ifData,
+        final ValueSyntaxElement elseData, final ValueSyntaxElement errorNotifier) {
         return Closure.wrap(
             SyntaxFactory.value("org.logstash.config.ir.compiler.Utils").call(
                 "filterEvents",
                 inputBuffer,
                 condition,
                 ifData,
-                elseData
+                elseData,
+                errorNotifier
             )
         );
     }
