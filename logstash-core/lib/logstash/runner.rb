@@ -138,6 +138,11 @@ class LogStash::Runner < Clamp::StrictCommand
     :attribute_name => "pipeline.ecs_compatibility",
     :default => LogStash::SETTINGS.get_default('pipeline.ecs_compatibility')
 
+  option ["--queue.drain"], "ENABLED",
+    I18n.t("logstash.runner.flag.queue_drain"),
+    :attribute_name => "queue.drain",
+    :default => LogStash::SETTINGS.get_default("queue.drain")
+
   # Data Path Setting
   option ["--path.data"], "PATH",
     I18n.t("logstash.runner.flag.datapath"),
