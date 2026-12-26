@@ -66,6 +66,37 @@ describe LogStash::Runner do
       allow(LogStash::SETTINGS).to receive(:read_yaml).and_return(settings_yml_hash)
     end
 
+    context "--queue.drain" do
+      let(:settings_yml_hash) { {} }
+
+      def run_with_queue_options(*options)
+        expect(LogStash::Agent).to receive(:new) do |settings|
+          yield settings
+          agent
+        end
+        subject.run("bin/logstash", ["-e", config, *options])
+      end
+
+      [true, false].each do |value|
+        it "sets queue.drain to #{value}" do
+          run_with_queue_options("--queue.drain", value.to_s) do |settings|
+            expect(settings.set?("queue.drain")).to be(true)
+            expect(settings.get("queue.drain")).to be(value)
+          end
+        end
+      end
+
+      context "when enabled in logstash.yml" do
+        let(:settings_yml_hash) { { "queue.drain" => true } }
+
+        it "allows an explicit false to override the configured value" do
+          run_with_queue_options("--queue.drain", "false") do |settings|
+            expect(settings.get("queue.drain")).to be(false)
+          end
+        end
+      end
+    end
+
     it "favors the last occurence of an option" do
       expect(LogStash::Agent).to receive(:new) do |settings|
         expect(settings.get("config.string")).to eq(config)

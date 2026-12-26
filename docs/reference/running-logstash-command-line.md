@@ -103,6 +103,9 @@ Logstash has the following flags. You can use the `--help` flag to display this 
 **`--pipeline.unsafe_shutdown`**
 :   Force Logstash to exit during shutdown even if there are still inflight events in memory. By default, Logstash will refuse to quit until all received events have been pushed to the outputs. Enabling this option can lead to data loss during shutdown.
 
+**`--queue.drain ENABLED`**
+:   Set to `true` to wait for the [persistent queue](/reference/persistent-queues.md) to drain before Logstash shuts down. This can delay shutdown if outputs are unavailable. With `false` (the default), Logstash leaves unprocessed events in the queue for the next startup. In-memory queues always drain on normal shutdown.
+
 **`--path.data PATH`**
 :   This should point to a writable directory. Logstash will use this directory whenever it needs to store data. Plugins will also have access to this path. The default is the `data` directory under Logstash home.
 
