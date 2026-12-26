@@ -81,6 +81,7 @@ public final class MetricKeys {
 
     public static final RubySymbol LAST_ERROR_KEY = RubyUtil.RUBY.newSymbol("last_error");
 
+    public static final RubySymbol CONDITIONAL_DROPPED_KEY = RubyUtil.RUBY.newSymbol("conditional_dropped");
     public static final RubySymbol FILTERED_KEY = RubyUtil.RUBY.newSymbol("filtered");
 
     public static final RubySymbol STATS_KEY = RubyUtil.RUBY.newSymbol("stats");

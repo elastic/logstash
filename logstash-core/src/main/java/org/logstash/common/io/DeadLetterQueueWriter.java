@@ -439,7 +439,12 @@ public final class DeadLetterQueueWriter implements Closeable {
     }
 
     public void writeEntry(Event event, String pluginName, String pluginId, String reason) throws IOException {
-        writeEntry(new DLQEntry(event, pluginName, pluginId, reason));
+        tryWriteEntry(event, pluginName, pluginId, reason);
+    }
+
+    /** Returns false if the event was already processed or rejected by the storage policy. */
+    public boolean tryWriteEntry(Event event, String pluginName, String pluginId, String reason) throws IOException {
+        return tryWriteEntry(new DLQEntry(event, pluginName, pluginId, reason));
     }
 
     @Override
@@ -477,32 +482,37 @@ public final class DeadLetterQueueWriter implements Closeable {
 
     @VisibleForTesting
     void writeEntry(DLQEntry entry) throws IOException {
+        tryWriteEntry(entry);
+    }
+
+    private boolean tryWriteEntry(DLQEntry entry) throws IOException {
         lock.lock();
         try {
             Timestamp entryTimestamp = Timestamp.now();
             if (entryTimestamp.compareTo(lastEntryTimestamp) < 0) {
                 entryTimestamp = lastEntryTimestamp;
             }
-            innerWriteEntry(entry);
+            final boolean written = innerWriteEntry(entry);
             lastEntryTimestamp = entryTimestamp;
+            return written;
         } finally {
             lock.unlock();
         }
     }
 
-    private void innerWriteEntry(DLQEntry entry) throws IOException {
+    private boolean innerWriteEntry(DLQEntry entry) throws IOException {
         Event event = entry.getEvent();
 
         if (alreadyProcessed(event)) {
             logger.warn("Event previously submitted to dead letter queue. Skipping...");
-            return;
+            return false;
         }
         byte[] record = entry.serialize();
         int eventPayloadSize = RECORD_HEADER_SIZE + record.length;
         executeAgeRetentionPolicy();
         boolean skipWrite = executeStoragePolicy(eventPayloadSize);
         if (skipWrite) {
-            return;
+            return false;
         }
 
         if (exceedSegmentSize(eventPayloadSize)) {
@@ -510,6 +520,7 @@ public final class DeadLetterQueueWriter implements Closeable {
         }
         long writtenBytes = currentWriter.writeEvent(record);
         currentQueueSize.getAndAdd(writtenBytes);
+        return true;
     }
 
     private boolean exceedSegmentSize(int eventPayloadSize) throws IOException {

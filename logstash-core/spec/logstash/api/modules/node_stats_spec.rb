@@ -111,6 +111,7 @@ describe LogStash::Api::Modules::NodeStats do
    "pipelines" => {
      "main" => {
        "events" => {
+         "conditional_dropped" => Numeric,
          "duration_in_millis" => Numeric,
          "in" => Numeric,
          "filtered" => Numeric,

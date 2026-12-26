@@ -291,6 +291,11 @@ filter {
 
 If an expression generates an error when it is evaluated, event processing stops and a warning message is written to the log. For example, comparing integer value `100` with string value `"100"` cannot be evaluated with certainty, and so processing stops and the error is logged.
 
+Processing continues for the remaining events in the batch.
+The pipeline stats API (`GET /_node/stats/pipelines`) reports conditional drops in `pipelines.<pipeline_id>.events.conditional_dropped`.
+This counter measures cancellations at the failing condition. It does not indicate whether an independent output received the event.
+The counter excludes events routed to the dead letter queue and includes events that the queue rejects or fails to write because of an I/O error.
+
 To capture the full content of the message at the time the error occurs, set the log level to `debug`. Check out [Logging](/reference/logging.md) for more information about how to configure logging and available log levels.
 
 You can specify multiple expressions in a single condition:

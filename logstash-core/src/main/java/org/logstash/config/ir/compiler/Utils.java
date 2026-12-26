@@ -22,6 +22,7 @@ package org.logstash.config.ir.compiler;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.logstash.execution.AbstractPipelineExt.ConditionalEvaluationListener;
 import org.logstash.ext.JrubyEventExtLibrary;
 
 import java.util.Collection;
@@ -46,14 +47,26 @@ public class Utils {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void filterEvents(Collection<JrubyEventExtLibrary.RubyEvent> input, EventCondition filter,
                                     List fulfilled, List unfulfilled) {
+        filterEvents(input, filter, fulfilled, unfulfilled, error -> { throw error; });
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void filterEvents(Collection<JrubyEventExtLibrary.RubyEvent> input, EventCondition filter,
+                                    List fulfilled, List unfulfilled, ConditionalEvaluationListener listener) {
         for (JrubyEventExtLibrary.RubyEvent e : input) {
+            // Independent output splits can share a batch. A previous split may
+            // already have reported and cancelled this event.
+            if (e.getEvent().isCancelled()) {
+                continue;
+            }
             boolean isFulfilled;
             try {
                 isFulfilled = filter.fulfilled(e);
             } catch (org.jruby.exceptions.TypeError | IllegalArgumentException | org.jruby.exceptions.ArgumentError ex) {
                 // in case of error evaluation of an if condition, cancel the event
                 e.getEvent().cancel();
-                throw new ConditionalEvaluationError(ex, e.getEvent());
+                listener.notify(new ConditionalEvaluationError(ex, e.getEvent()));
+                continue;
             }
             if (isFulfilled) {
                 fulfilled.add(e);

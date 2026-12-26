@@ -450,15 +450,39 @@ describe LogStash::JavaPipeline do
         end
 
         context "given a pipeline executing an event that would trigger an evaluation error" do
+          let(:metric) { LogStash::Instrument::Metric.new(LogStash::Instrument::Collector.new) }
+          let(:conditional_dropped) do
+            id = pipeline.pipeline_id.to_s.to_sym
+            metric.collector.snapshot_metric.metric_store.get_shallow(:stats, :pipelines, id, :events).fetch(:conditional_dropped)
+          end
+
+          let(:pipeline_config) { "input { spec_sampler_input {} }\n output { if [path][to][value] > 100 { spec_sampler_output {} } #{else_branch} }" }
+          let(:else_branch) { "" }
+
+          shared_context "a single mixed batch" do
+            let(:else_branch) { 'else { spec_sampler_output { id => "fallback" } }' }
+            let(:valid) { LogStash::Event.new("path" => {"to" => {"value" => 101}}) }
+            let(:batch) { [event.first, valid, LogStash::Event.new("path" => {"to" => {"value" => "102"}})] }
+
+            let(:results) do
+              pipeline.send(:maybe_setup_out_plugins)
+              # Bypass queue scheduling so both branches consume the same split.
+              pipeline.lir_execution.buildExecution(false).compute(batch, false, false)
+              PipelineHelpers::SpecSamplerOutput.seen
+            ensure
+              pipeline.shutdown_workers
+            end
+          end
+
           let(:pipeline) do
             LogStash::JavaPipeline.new(
               org.logstash.config.ir.PipelineConfig.new(
                 LogStash::Config::Source::Local, :main,
                 SourceWithMetadata.new(
                   "config_string", "config_string",
-                  "input { spec_sampler_input {} }\n output { if [path][to][value] > 100 { spec_sampler_output {} } }"
+                  pipeline_config
                 ), settings
-              )
+              ), metric
             )
           end
           let(:event) do
@@ -484,6 +508,43 @@ describe LogStash::JavaPipeline do
 
             subject {results.length > 1 ? results : results.first}
 
+            context "when both split branches consume the batch" do
+              include_context "a single mixed batch"
+
+              it "counts each failure once and outputs only the valid event" do
+                expect { results }.to change { conditional_dropped.value }.from(0).to(2)
+                expect(results).to eq([valid])
+              end
+            end
+
+            context "when two output conditions examine the same events" do
+              include_context "a single mixed batch"
+              let(:else_branch) { 'if [path][to][value] > 200 { spec_sampler_output { id => "other" } }' }
+
+              it "does not count the same cancelled event twice" do
+                expect { results }.to change { conditional_dropped.value }.from(0).to(2)
+                expect(results).to eq([valid])
+              end
+            end
+
+            context "when the condition runs after a filter" do
+              include_context "a single mixed batch"
+              let(:pipeline_config) do
+                'input { spec_sampler_input {} }
+                 filter { mutate { add_tag => "checked" } }
+                 output { if [path][to][value] > 100 { spec_sampler_output {} } }'
+              end
+
+              it "keeps processing valid events in a buffered batch" do
+                expect { results }.to change { conditional_dropped.value }.from(0).to(2)
+                expect(results).to eq([valid])
+              end
+            end
+
+            it "counts the dropped event exactly once" do
+              expect { results }.to change { conditional_dropped.value }.from(0).to(1)
+            end
+
             it "should raise an error without killing the pipeline" do
               expect(subject).to be nil
               expect(pipeline.last_error_evaluation_received).to match(/no implicit conversion from nil to integer/)
@@ -508,8 +569,43 @@ describe LogStash::JavaPipeline do
 
             subject {results.length > 1 ? results : results.first}
 
-            it "should raise an error without killing the pipeline and insert the event into DLQ" do
+            it "counts a previously processed event rejected by the DLQ" do
+              event.first.set("[@metadata][dead_letter_queue]", {"reason" => "previous failure"})
+              expect { results }.to change { conditional_dropped.value }.from(0).to(1)
+            end
+
+            it "counts a write that raises an IOException" do
+              # Closing an untouched segment leaves its channel open. Write first to seal it on close.
+              writer = pipeline.dlq_writer
+              writer.writeEntry(org.logstash.Event.new, "test", "test", "seed")
+              writer.close
+              expect { results }.to change { conditional_dropped.value }.from(0).to(1)
+            end
+
+            context "with a mixed batch and drop_newer storage policy" do
+              include_context "a single mixed batch"
+
+              let(:settings) do
+                super().tap do |s|
+                  s.set_value("dead_letter_queue.max_bytes", "4kb")
+                  s.set_value("dead_letter_queue.storage_policy", "drop_newer")
+                end
+              end
+
+              it "counts only the oversized failure rejected by the DLQ" do
+                batch.first.set("message", "x" * 8192)
+                initial_size = pipeline.dlq_writer.getCurrentQueueSize
+                expect { results }.to change { conditional_dropped.value }.from(0).to(1)
+                expect(results).to eq([valid])
+                expect(pipeline.dlq_writer.getDroppedEvents).to eq(1)
+                expect(pipeline.dlq_writer.getCurrentQueueSize).to be > initial_size
+              end
+            end
+
+            it "routes the event to the DLQ without counting a drop" do
+              expect(conditional_dropped.value).to eq(0)
               expect(subject).to be nil
+              expect(conditional_dropped.value).to eq(0)
               expect(pipeline.last_error_evaluation_received).to match(/no implicit conversion from nil to integer/)
               dlq_path = java.nio.file.Paths.get(settings.get_value("path.dead_letter_queue"), "test_dlq")
               dlq_reader = org.logstash.common.io.DeadLetterQueueReader.new(dlq_path)
@@ -518,6 +614,8 @@ describe LogStash::JavaPipeline do
               expect(entry.reason).to match(/condition evaluation error.*no implicit conversion from nil to integer/)
               expect(entry.plugin_id).to eq("if-statement")
               expect(entry.plugin_type).to eq("if-statement")
+            ensure
+              dlq_reader&.close
             end
           end
         end
