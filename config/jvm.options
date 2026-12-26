@@ -6,6 +6,14 @@
 -Xms1g
 -Xmx1g
 
+# -XX:MaxDirectMemorySize=<size> limits direct memory used for off-heap
+# buffers, including those used by plugins for network I/O.
+# The limit defaults to the maximum heap size (-Xmx). Consider half the
+# heap size (512m for the 1g heap above) or tune it for your workload.
+# See https://www.elastic.co/docs/reference/logstash/jvm-settings#memory-size-calculation
+# Related issue: https://github.com/elastic/logstash/issues/12621
+#-XX:MaxDirectMemorySize=512m
+
 ################################################################
 ## Expert settings
 ################################################################
