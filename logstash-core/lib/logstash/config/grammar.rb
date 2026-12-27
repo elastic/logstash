@@ -1563,13 +1563,20 @@ module LogStashConfig
   end
 
   module Array1
-    def value
+    def cs
       elements[0]
     end
 
   end
 
   module Array2
+    def value
+      elements[0]
+    end
+
+  end
+
+  module Array3
     def cs1
       elements[1]
     end
@@ -1646,10 +1653,38 @@ module LogStashConfig
           end
           r6 = instantiate_node(SyntaxNode,input, i6...index, s6)
           s4 << r6
+          if r6
+            i13, s13 = index, []
+            r14 = _nt_cs
+            s13 << r14
+            if r14
+              if (match_len = has_terminal?(",", false, index))
+                r15 = true
+                @index += match_len
+              else
+                terminal_parse_failure('","')
+                r15 = nil
+              end
+              s13 << r15
+            end
+            if s13.last
+              r13 = instantiate_node(SyntaxNode,input, i13...index, s13)
+              r13.extend(Array1)
+            else
+              @index = i13
+              r13 = nil
+            end
+            if r13
+              r12 = r13
+            else
+              r12 = instantiate_node(SyntaxNode,input, index...index)
+            end
+            s4 << r12
+          end
         end
         if s4.last
           r4 = instantiate_node(SyntaxNode,input, i4...index, s4)
-          r4.extend(Array1)
+          r4.extend(Array2)
         else
           @index = i4
           r4 = nil
@@ -1661,24 +1696,24 @@ module LogStashConfig
         end
         s0 << r3
         if r3
-          r12 = _nt_cs
-          s0 << r12
-          if r12
+          r16 = _nt_cs
+          s0 << r16
+          if r16
             if (match_len = has_terminal?("]", false, index))
-              r13 = true
+              r17 = true
               @index += match_len
             else
               terminal_parse_failure('"]"')
-              r13 = nil
+              r17 = nil
             end
-            s0 << r13
+            s0 << r17
           end
         end
       end
     end
     if s0.last
       r0 = instantiate_node(LogStash::Config::AST::Array,input, i0...index, s0)
-      r0.extend(Array2)
+      r0.extend(Array3)
     else
       @index = i0
       r0 = nil
@@ -3641,5 +3676,5 @@ module LogStashConfig
   end
 end
 
-LogStashConfigParser = LogStashConfig::Parser
+(remove_const(:LogStashConfigParser) if const_defined?(:LogStashConfigParser)) rescue nil; LogStashConfigParser = LogStashConfig::Parser
 

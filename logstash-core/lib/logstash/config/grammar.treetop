@@ -102,7 +102,7 @@ grammar LogStashConfig
     "["
     cs
     (
-      value (cs "," cs value)*
+      value (cs "," cs value)* (cs ",")?
     )?
     cs
     "]"

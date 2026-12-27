@@ -75,6 +75,8 @@ Example:
 
 Not a type in and of itself, but a property types can have. This makes it possible to type check multiple values. Plugin authors can enable list checking by specifying `:list => true` when declaring an argument.
 
+A list can end with a single trailing comma. This also applies to conditions such as `if [status] in ["warn", "error",]`.
+
 Example:
 
 ```js

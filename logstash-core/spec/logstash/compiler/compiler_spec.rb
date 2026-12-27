@@ -494,6 +494,21 @@ describe LogStash::Compiler do
               end
             end
 
+            describe "'in' with a trailing comma" do
+              let(:expression) do
+                <<~CONFIG
+                  [someField] in [
+                    'a',
+                    'b', # last value
+                  ]
+                CONFIG
+              end
+
+              it "compiles only the listed values" do
+                expect(c_expression).to ir_eql(j.eIn(j.eEventValue("[someField]"), j.eValue(['a', 'b'])))
+              end
+            end
+
             describe "'not in' array" do
               let(:expression) { "'foo' not in ['foo', 'bar']" }
 
