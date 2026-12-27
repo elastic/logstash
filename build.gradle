@@ -477,6 +477,8 @@ tasks.register("artifactDockerObservabilitySRE") {
 tasks.register("assembleTarDistribution") {
   dependsOn bootstrap
   dependsOn "copyAllJdks"
+  inputs.files "Gemfile.template", "versions.yml", "logstash-core/logstash-core.gemspec"
+  inputs.files fileTree(projectDir) { include "Gemfile.jruby-*.lock.release" }
   inputs.files fileTree("${projectDir}/rakelib")
   inputs.files fileTree("${projectDir}/bin")
   inputs.files fileTree("${projectDir}/config")

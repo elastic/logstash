@@ -189,6 +189,19 @@ You can build a Logstash snapshot package as tarball or zip file
 ./gradlew assembleZipDistribution
 ```
 
+When `Gemfile.jruby-<ruby-abi>.lock.release` exists, default artifact preparation
+checks the installed lockfile against it. The check allows the release script
+to omit plugin requirements and the final newline. Resolved versions must match.
+The build stops before installing plugins if the local `Gemfile` differs from
+`Gemfile.template` and its generated forms with the current development or default plugins.
+Generated gem declarations can appear in any order, including after installing
+development plugins first. Their requirements and options must still match.
+
+Save local changes to `Gemfile` and `Gemfile.lock` before running `clean`, which
+deletes both files. After an intentional dependency change, run
+`./gradlew clean installDefaultGems`, compare `Gemfile.lock` with the release
+file, and apply the expected dependency changes to the release file.
+
 OSS-only artifacts can similarly be built with their own gradle tasks:
 ```sh
 ./gradlew assembleOssTarDistribution

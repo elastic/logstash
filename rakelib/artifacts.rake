@@ -15,6 +15,7 @@
 # specific language governing permissions and limitations
 # under the License.
 
+require 'fileutils'
 require 'shellwords'
 
 namespace "artifact" do
@@ -517,7 +518,71 @@ namespace "artifact" do
 
   task "prepare" do
     if ENV['SKIP_PREPARE'] != "1"
-      ["bootstrap", "plugin:install-default", "artifact:clean-bundle-config"].each {|task| Rake::Task[task].invoke }
+      Rake::Task["bootstrap"].invoke
+      release = LogStash::Environment::RELEASE_LOCKFILE
+      if release.exist?
+        verify_default_gemfile!
+      elsif release.dirname.glob("Gemfile.jruby-*.lock.release").any?
+        raise "Found a release lockfile for a different Ruby ABI. Expected #{release.basename}."
+      end
+      Rake::Task["plugin:install-default"].invoke
+      verify_release_lockfile!(release) if release.exist?
+      Rake::Task["artifact:clean-bundle-config"].invoke
+    end
+  end
+
+  # install-default preserves existing requirements. Accept both bootstrap's
+  # template copy and Gemfiles written by the development or default installation.
+  def verify_default_gemfile!
+    require_relative "../lib/pluginmanager/gemfile"
+    gemfile = LogStash::Environment::GEMFILE
+    template = gemfile.dirname.join("Gemfile.template")
+    return unless gemfile.exist?
+    return if FileUtils.compare_file(template, gemfile)
+
+    actual = generated_gemfile_parts(gemfile.read)
+    [LogStash::RakeLib::DEFAULT_PLUGINS, LogStash::RakeLib::CORE_SPECS_PLUGINS].each do |plugins|
+      expected = template.open { |io| LogStash::Gemfile.new(io).load(false) }
+      plugins.each { |plugin| expected.add(plugin) unless expected.find(plugin) }
+      return if actual == generated_gemfile_parts(expected.generate)
+    end
+
+    raise "Gemfile differs from Gemfile.template and the default plugins. " \
+          "Save local changes before running ./gradlew clean assembleTarDistribution."
+  end
+
+  # --preserve keeps core spec plugins in their original positions. The Gemset
+  # writer emits one complete declaration per gem, including requirements and
+  # options. Compare those in any order without evaluating arbitrary local Ruby.
+  def generated_gemfile_parts(contents)
+    declarations, preamble = contents.lines.partition { |line| line.start_with?("gem ") }
+    [preamble, declarations.sort]
+  end
+
+  def verify_release_lockfile!(release)
+    generated = LogStash::Environment::LOCKFILE
+    return if generated.file? && release_lockfile_matches?(release, generated)
+
+    raise "#{release.basename} differs from #{generated.basename} after installing default plugins. " \
+          "Run ./gradlew clean installDefaultGems and review the diff before updating #{release.basename}."
+  end
+
+  def release_lockfile_matches?(release, generated)
+    # tools/release/bump_plugin_versions.rb omits the final newline and
+    # strips plugin requirements from DEPENDENCIES, never resolved specs.
+    generated.open do |installed|
+      dependencies = false
+      release.each_line do |line|
+        before = line.chomp
+        after = installed.gets&.chomp
+        dependencies = before == "DEPENDENCIES" if before.match?(/^[A-Z]/)
+        next if before == after
+        next if dependencies && before.match?(/^  logstash-\w+-\S+$/) &&
+          after&.sub(/ \([^)]+\)$/, "") == before
+
+        return false
+      end
+      installed.eof?
     end
   end
 
