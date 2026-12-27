@@ -19,6 +19,19 @@
 require "spec_helper"
 require "logstash/config/grammar"
 require "logstash/config/config_ast"
+require "logstash/compiler/lscl/lscl_grammar"
+
+[LogStashConfigParser, LogStashCompilerLSCLGrammarParser].each do |parser_class|
+  describe parser_class, "array syntax" do
+    it "allows one trailing comma after a value without allowing missing elements" do
+      parse = ->(array) { parser_class.new.parse("input { example { values => #{array} } }") }
+      expect(parse.call("[[1,], [2, 3,],]")).not_to be_nil
+      ["[,]", "[,1]", "[1,,2]", "[1,,]"].each do |array|
+        expect(parse.call(array)).to be_nil
+      end
+    end
+  end
+end
 
 describe LogStashConfigParser do
   let(:settings) { mock_settings({}) }
