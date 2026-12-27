@@ -28,68 +28,54 @@ The getter is a read-only access of field-based data in an Event.
 
 **Syntax:** `event.get(field)`
 
-**Returns:** Value for this field or nil if the field does not exist. Returned values could be a string, numeric or timestamp scalar value.
+**Returns:** The field value, or `nil` if the field does not exist.
 
-`field` is a structured field sent to Logstash or created after the transformation process. `field` can also be a nested [field reference](https://www.elastic.co/guide/en/logstash/current/field-references-deepdive.html) such as `[field][bar]`.
+`field` can be a top-level field name or a nested [field reference](https://www.elastic.co/guide/en/logstash/current/field-references-deepdive.html) such as `[foo][bar]`.
 
-Examples:
-
-```ruby
-event.get("foo" ) # => "baz"
-event.get("[foo]") # => "zab"
-event.get("[foo][bar]") # => 1
-event.get("[foo][bar]") # => 1.0
-event.get("[foo][bar]") # =>  [1, 2, 3]
-event.get("[foo][bar]") # => {"a" => 1, "b" => 2}
-event.get("[foo][bar]") # =>  {"a" => 1, "b" => 2, "c" => [1, 2]}
-```
-
-Accessing @metadata
+For example, given an event with a string, a nested object, and metadata:
 
 ```ruby
-event.get("[@metadata][foo]") # => "baz"
+event = LogStash::Event.new("message" => "hello", "foo" => {"bar" => [1, 2, 3]},
+                            "@metadata" => {"source" => "web"})
+event.get("message") # => "hello"
+event.get("[message]") # => "hello"
+event.get("[foo]") # => {"bar" => [1, 2, 3]}
+event.get("[foo][bar]") # => [1, 2, 3]
+event.get("[@metadata][source]") # => "web"
 ```
 
 **Set API**
 
-This API can be used to mutate data in an Event.
+`event.set` updates the event in place.
 
 **Syntax:** `event.set(field, value)`
 
-**Returns:**  The current Event  after the mutation, which can be used for chainable calls.
+**Returns:** The `value` argument if the call succeeds.
 
-Examples:
+Call `set` separately on the event for each field. If you chain calls, the second `set` runs on the value returned by the first call.
 
 ```ruby
-event.set("foo", "baz")
-event.set("[foo]", "zab")
-event.set("[foo][bar]", 1)
-event.set("[foo][bar]", 1.0)
-event.set("[foo][bar]", [1, 2, 3])
-event.set("[foo][bar]", {"a" => 1, "b" => 2})
-event.set("[foo][bar]", {"a" => 1, "b" => 2, "c" => [1, 2]})
-event.set("[@metadata][foo]", "baz")
+event = LogStash::Event.new
+event.set("message", "hello") # => "hello"
+event.set("[foo][bar]", 1) # => 1
+event.set("[foo][baz]", 1.5) # => 1.5
+event.set("[@metadata][source]", "web") # => "web"
 ```
 
-Mutating a collection after setting it in the Event has an undefined behaviour and is not allowed.
+Mutating a collection after setting it in the event has undefined behavior. To update a collection, set the nested field directly:
+
+```ruby
+event.set("[foo][bar]", {"a" => 1, "b" => 2, "c" => [1, 2]})
+event.set("[foo][bar][c]", [3, 4]) # => [3, 4]
+event.get("[foo][bar][c]") # => [3, 4]
+```
+
+Alternatively, pass a new collection to `set`:
 
 ```ruby
 h = {"a" => 1, "b" => 2, "c" => [1, 2]}
 event.set("[foo][bar]", h)
-
-h["c"] = [3, 4]
-event.get("[foo][bar][c]") # => undefined
-
-Suggested way of mutating collections:
-
-h = {"a" => 1, "b" => 2, "c" => [1, 2]}
-event.set("[foo][bar]", h)
-
-h["c"] = [3, 4]
-event.set("[foo][bar]", h)
-
-# Alternatively,
-event.set("[foo][bar][c]", [3, 4])
+event.set("[foo][bar]", h.merge("c" => [3, 4]))
 ```
 
 
@@ -105,4 +91,4 @@ filter {
 }
 ```
 
-This filter will lowercase the `message` field, and set it to a new field called `lowercase_field`
+For events with a string `message` field, this filter stores a lowercase copy in `lowercase_field`.
