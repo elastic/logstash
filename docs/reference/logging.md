@@ -12,6 +12,11 @@ Logstash emits internal logs during its operation, which are placed in `LS_HOME/
 
 You can configure logging for a particular subsystem, module, or plugin.
 
+With `--log.format=json`, Logstash writes the pipeline ID to the top-level field `pipeline.id` when the ID is available.
+The dot is part of the field name. To read the ID with [jq](https://jqlang.org/), use `jq '.["pipeline.id"]'`.
+Logstash omits this field when the ID is empty or missing, such as for messages outside a pipeline.
+If a plugin ID is available, Logstash writes it to the top-level field `plugin.id`.
+
 When you need to debug problems, particularly problems with plugins, consider increasing the logging level to `DEBUG` to get more verbose messages. For example, if you are debugging issues with Elasticsearch Output, you can increase log levels just for that component. This approach reduces noise from excessive logging and helps you focus on the problem area.
 
 You can configure logging using the `log4j2.properties` file or the Logstash API.
