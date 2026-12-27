@@ -14,7 +14,6 @@ require "logstash/ssl_file_tracker"
 
 describe LogStash::ConfigManagement::ElasticsearchSource do
   let(:system_indices_api) { LogStash::ConfigManagement::SystemIndicesFetcher::SYSTEM_INDICES_API_PATH }
-  let(:system_indices_url_regex) { Regexp.new("^#{system_indices_api}") }
   let(:system_indices_url_search_regex) { Regexp.new("^#{Regexp.escape(system_indices_api)}[?]id=([^=&]+)$") }
   let(:system_indices_url_all_regex) { Regexp.new("^#{Regexp.escape(system_indices_api)}/?$") }
   let(:elasticsearch_url) { ["https://localhost:9898"] }
@@ -92,22 +91,10 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
     }
   end
 
-  let(:es_version_response) { es_version_8_response }
+  let(:es_version_response) { cluster_info("9.0.0") }
   let(:es_version_8_response) { cluster_info("8.0.0-SNAPSHOT") }
   let(:es_version_8_3_response) { cluster_info("8.3.0") }
-  let(:es_version_7_9_response) { cluster_info("7.9.1") }
-
-  let(:elasticsearch_7_9_err_response) {
-    {"error" =>
-         {"root_cause" =>
-              [{"type" => "parse_exception",
-                "reason" => "request body or source parameter is required"}],
-          "type" => "parse_exception",
-          "reason" => "request body or source parameter is required"},
-     "status" => 400}
-  }
-
-  let(:elasticsearch_8_err_response) { {"error" => "Incorrect HTTP method for uri", "status" => 405} }
+  let(:elasticsearch_error_response) { {"error" => "Incorrect HTTP method for uri", "status" => 405} }
 
   before do
     extension.additionals_settings(system_settings)
@@ -229,8 +216,6 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
       let(:mock_client)  { double("http_client") }
       let(:config) { "input { generator { count => 100 } tcp { port => 6005 } } output { }}" }
       let(:es_version_8_2) { { major: 8, minor: 2} }
-      let(:es_version_8_3) { { major: 8, minor: 3} }
-      let(:es_version_9_0) { { major: 9, minor: 0} }
       let(:pipeline_id) { "super_generator" }
       let(:elasticsearch_response) { {"#{pipeline_id}" => {"pipeline" => "#{config}"}} }
       let(:all_pipelines) { JSON.parse(::File.read(::File.join(::File.dirname(__FILE__), "fixtures", "pipelines.json"))) }
@@ -259,7 +244,7 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
             expect(subject.get_single_pipeline_setting(pipeline_id)).to eq({"pipeline" => "#{config}"})
           end
 
-          it "#fetch_config from ES v8.3 with 404->200 is empty list" do
+          it "returns no pipelines when the fallback finds no matches" do
             wildcard_search_path = "#{described_class::SYSTEM_INDICES_API_PATH}?id=#{pipeline_id}"
             expect(mock_client).to receive(:get).with(wildcard_search_path)
                                                 .and_raise(bad_response_code_error.new(404, wildcard_search_path, nil, '{}'))
@@ -267,7 +252,7 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
             expect(subject.fetch_config(es_version, [pipeline_id], mock_client)).to eq({})
           end
 
-          it "#fetch_config from ES v8.3 with 404->404 is error" do
+          it "raises when both requests return 404" do
             # 404's on Wildcard search need to be confirmed with a 404 from the get-all endpoint
             wildcard_search_path = "#{described_class::SYSTEM_INDICES_API_PATH}?id=#{pipeline_id}"
             expect(mock_client).to receive(:get).with(wildcard_search_path)
@@ -281,7 +266,7 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
       end
 
       it "#fetch_config should raise error" do
-        expect(mock_client).to receive(:get).with("#{described_class::SYSTEM_INDICES_API_PATH}/").and_return(elasticsearch_8_err_response.clone)
+        expect(mock_client).to receive(:get).with("#{described_class::SYSTEM_INDICES_API_PATH}/").and_return(elasticsearch_error_response.clone)
         expect { subject.fetch_config(es_version_8_2, ["apache", "nginx"], mock_client) }.to raise_error(LogStash::ConfigManagement::ElasticsearchSource::RemoteConfigError)
       end
 
@@ -323,92 +308,6 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
           expect(subject).to receive(:log_pipeline_not_found).with(pipeline_ids).exactly(1)
           expect(subject.fetch_config(es_version_8_2, pipeline_ids + [pipeline_id], mock_client)).to eq(elasticsearch_response)
         end
-      end
-    end
-  end
-
-  describe LogStash::ConfigManagement::LegacyHiddenIndicesFetcher do
-    subject { described_class.new }
-
-    describe "legacy api" do
-      let(:mock_client)  { double("http_client") }
-      let(:config) { "input { generator { count => 100 } tcp { port => 6005 } } output {  }}" }
-      let(:another_config) { "input { generator { count => 100 } tcp { port => 6006 } } output {  }}" }
-      let(:empty_es_version) { {
-        # will not be used
-      } }
-      let(:pipeline_id) { "super_generator" }
-      let(:another_pipeline_id) { "another_generator" }
-      let(:elasticsearch_response) {
-        {"docs" =>
-             [{"_index" => ".logstash",
-               "_id" => "#{pipeline_id}",
-               "_version" => 2,
-               "_seq_no" => 2,
-               "_primary_term" => 1,
-               "found" => true,
-               "_source" =>
-                   {"pipeline" => "#{config}"}},
-              {"_index" => ".logstash",
-               "_id" => "#{another_pipeline_id}",
-               "_version" => 2,
-               "_seq_no" => 3,
-               "_primary_term" => 1,
-               "found" => true,
-               "_source" =>
-                   {"pipeline" => "#{another_config}"}},
-              {"_index" => ".logstash", "_id" => "not_exists", "found" => false}]}
-      }
-
-      let(:formatted_es_response) {
-        {"super_generator" => {"_index" => ".logstash", "_id" => "super_generator", "_version" => 2, "_seq_no" => 2, "_primary_term" => 1, "found" => true, "_source" => {"pipeline" => "input { generator { count => 100 } tcp { port => 6005 } } output {  }}"}}}
-      }
-
-      let(:mock_logger) { double("fetcher's logger") }
-
-      before(:each) {
-        allow(subject).to receive(:logger).and_return(mock_logger)
-        allow(mock_logger).to receive(:debug)
-      }
-
-      it "#fetch_config" do
-        expect(mock_client).to receive(:post).with("#{described_class::PIPELINE_INDEX}/_mget", {}, "{\"docs\":[{\"_id\":\"#{pipeline_id}\"},{\"_id\":\"#{another_pipeline_id}\"}]}").and_return(elasticsearch_response)
-        expect(mock_logger).to receive(:warn).never
-        expect(subject.fetch_config(empty_es_version, [pipeline_id, another_pipeline_id], mock_client).size).to eq(2)
-        expect(subject.get_single_pipeline_setting(pipeline_id)).to eq({"pipeline" => "#{config}"})
-        expect(subject.get_single_pipeline_setting(another_pipeline_id)).to eq({"pipeline" => "#{another_config}"})
-      end
-
-      it "#fetch_config should raise error" do
-        expect(mock_client).to receive(:post).with("#{described_class::PIPELINE_INDEX}/_mget", {}, "{\"docs\":[{\"_id\":\"#{pipeline_id}\"},{\"_id\":\"#{another_pipeline_id}\"}]}").and_return(elasticsearch_7_9_err_response)
-        expect(mock_logger).to receive(:warn).never
-        expect { subject.fetch_config(empty_es_version, [pipeline_id, another_pipeline_id], mock_client) }.to raise_error(LogStash::ConfigManagement::ElasticsearchSource::RemoteConfigError)
-      end
-
-      it "#fetch_config should raise error when response is malformed" do
-        expect(mock_client).to receive(:post).with("#{described_class::PIPELINE_INDEX}/_mget", {}, "{\"docs\":[{\"_id\":\"#{pipeline_id}\"},{\"_id\":\"#{another_pipeline_id}\"}]}").and_return(LogStash::Json.load("{}"))
-        expect { subject.fetch_config(empty_es_version, [pipeline_id, another_pipeline_id], mock_client) }.to raise_error(LogStash::ConfigManagement::ElasticsearchSource::RemoteConfigError)
-      end
-
-      it "#fetch_config should log unmatched pipeline id" do
-        expect(mock_client).to receive(:post).with("#{described_class::PIPELINE_INDEX}/_mget", {}, "{\"docs\":[{\"_id\":\"#{pipeline_id}\"},{\"_id\":\"#{another_pipeline_id}\"},{\"_id\":\"*\"}]}").and_return(elasticsearch_response)
-        expect(subject).to receive(:log_pipeline_not_found).with(["*"]).exactly(1)
-        expect(mock_logger).to receive(:warn).with(/is not supported in Elasticsearch version < 7\.10/)
-        expect(subject.fetch_config(empty_es_version, [pipeline_id, another_pipeline_id, "*"], mock_client).size).to eq(2)
-        expect(subject.get_single_pipeline_setting(pipeline_id)).to eq({"pipeline" => "#{config}"})
-        expect(subject.get_single_pipeline_setting(another_pipeline_id)).to eq({"pipeline" => "#{another_config}"})
-      end
-
-      it "#format_response should return pipelines" do
-        result = subject.send(:format_response, elasticsearch_response)
-        expect(result.size).to eq(2)
-        expect(result.has_key?(pipeline_id)).to be_truthy
-        expect(result.has_key?(another_pipeline_id)).to be_truthy
-      end
-
-      it "should log wildcard warning" do
-        expect(mock_logger).to receive(:warn).with("wildcard '*' in xpack.management.pipeline.id is not supported in Elasticsearch version < 7.10")
-        subject.send(:log_wildcard_unsupported, [pipeline_id, another_pipeline_id, "*"])
       end
     end
   end
@@ -468,69 +367,43 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
         "type" => "logstash_pipeline",
       }
     end
-    let(:elasticsearch_response) { elasticsearch_8_response }
-    let(:elasticsearch_8_response) do
-      {
-        pipeline_id => {
-          username: username,
-          modified_timestamp: "2017-02-28T23:02:17.023Z",
-          pipeline_metadata: pipeline_metadata,
-          pipeline: config,
-          pipeline_settings: pipeline_settings,
+    let(:pipelines) { { pipeline_id => config } }
+    let(:elasticsearch_response) do
+      pipelines.transform_values do |pipeline_config|
+        {
+          "username" => username,
+          "modified_timestamp" => "2017-02-28T23:02:17.023Z",
+          "pipeline_metadata" => pipeline_metadata,
+          "pipeline" => pipeline_config,
+          "pipeline_settings" => pipeline_settings,
         }
-      }.to_json
+      end
     end
-
-    let(:elasticsearch_7_9_response) do
-      {
-        docs: [{
-                 _index: ".logstash",
-                 _type: "pipelines",
-                 _id: pipeline_id,
-                 _version: 8,
-                 found: true,
-                 _source: {
-                   id: pipeline_id,
-                   description: "Process apache logs",
-                   modified_timestamp: "2017-02-28T23:02:17.023Z",
-                   pipeline_metadata: pipeline_metadata.merge(username: username),
-                   pipeline: config,
-                   pipeline_settings: pipeline_settings,
-                 }
-               }]
-      }.to_json
-    end
-    let(:legacy_api) { ".logstash/_mget" }
-    let(:request_body_string) { LogStash::Json.dump({ "docs" => [{ "_id" => pipeline_id }] }) }
 
     before do
-      allow(mock_client).to receive(:get).with(system_indices_url_regex).and_return(LogStash::Json.load(elasticsearch_response))
       allow(mock_client).to receive(:get).with("/").and_return(es_version_response)
-      allow(mock_client).to receive(:post).with(legacy_api, {}, request_body_string).and_return(LogStash::Json.load(elasticsearch_7_9_response))
       allow(mock_license_client).to receive(:get).with('_xpack').and_return(valid_xpack_response)
       allow(mock_license_client).to receive(:get).with('/').and_return(cluster_info(LOGSTASH_VERSION))
 
       allow_any_instance_of(LogStash::LicenseChecker::LicenseReader).to receive(:client).and_return(mock_license_client)
     end
 
-    describe "system indices [8] and legacy api [7.9]" do
-      [8, 7.9].each { |es_version|
-        let(:elasticsearch_response) { (es_version >= 8) ? elasticsearch_8_response : elasticsearch_7_9_response }
+    { "9.0.0" => :search, "8.0.0" => :all }.each do |es_version, strategy|
+      context "with Elasticsearch #{es_version}" do
+        let(:es_version_response) { cluster_info(es_version) }
 
-        before :each do
-          allow(mock_client).to receive(:get).with("/").and_return(es_version >= 8 ? es_version_response : es_version_7_9_response)
+        before do
+          endpoint = strategy == :search ? system_indices_url_search_regex : system_indices_url_all_regex
+          allow(mock_client).to receive(:get).with(endpoint).and_return(elasticsearch_response)
         end
 
-        context "with one `pipeline_id` configured [#{es_version}]" do
+        context "with one `pipeline_id` configured" do
           context "when successfully fetching a remote configuration" do
             let(:logger_stub) { double("Logger").as_null_object }
             before :each do
               expect_any_instance_of(described_class).to receive(:build_client).and_return(mock_client)
               allow_any_instance_of(described_class).to receive(:logger).and_return(logger_stub)
-              allow(mock_client).to receive(:post).with(legacy_api, {}, request_body_string).and_return(LogStash::Json.load(elasticsearch_7_9_response))
             end
-
-            let(:config) { "input { generator {} } filter { mutate {} } output { }" }
 
             it "returns a valid pipeline config" do
               pipeline_config = subject.pipeline_configs
@@ -565,7 +438,7 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
             end
           end
 
-          context "when the license has expired [#{es_version}]" do
+          context "when the license has expired" do
             let(:license_status) { 'expired'}
             let(:license_expiry_date) { Time.now - (60 * 60 * 24)}
 
@@ -581,7 +454,7 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
             end
           end
 
-          context "when the license server is not available [#{es_version}]" do
+          context "when the license server is not available" do
             before :each do
               allow(mock_license_client).to receive(:get).with('_xpack').and_raise("An error is here")
               allow_any_instance_of(LogStash::LicenseChecker::LicenseReader).to receive(:build_client).and_return(mock_license_client)
@@ -592,7 +465,7 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
             end
           end
 
-          context "when the xpack is not installed [#{es_version}]" do
+          context "when the xpack is not installed" do
             before :each do
               expect(mock_license_client).to receive(:get).with('_xpack').and_return(no_xpack_response)
               allow_any_instance_of(LogStash::LicenseChecker::LicenseReader).to receive(:build_client).and_return(mock_license_client)
@@ -613,7 +486,7 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
             end
           end
 
-          describe "security enabled/disabled in Elasticsearch [#{es_version}]" do
+          describe "security enabled/disabled in Elasticsearch" do
             let(:xpack_response) do
               {
                   "license" => {
@@ -637,14 +510,14 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
               allow_any_instance_of(LogStash::LicenseChecker::LicenseReader).to receive(:build_client).and_return(mock_license_client)
             end
 
-            context "when security is disabled in Elasticsearch [#{es_version}]" do
+            context "when security is disabled in Elasticsearch" do
               let(:security_enabled) { false }
               it 'should raise an error' do
                 expect { subject.pipeline_configs }.to raise_error(LogStash::LicenseChecker::LicenseError)
               end
             end
 
-            context "when security is enabled in Elasticsearch [#{es_version}]" do
+            context "when security is enabled in Elasticsearch" do
               let(:security_enabled) { true }
               it 'should not raise an error' do
                 expect_any_instance_of(described_class).to receive(:build_client).and_return(mock_client)
@@ -653,7 +526,7 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
             end
           end
 
-          context "With an invalid basic license, it should raise an error [#{es_version}]" do
+          context "With an invalid basic license, it should raise an error" do
             let(:license_type) { 'basic' }
 
             it 'should raise an error' do
@@ -663,7 +536,7 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
 
           # config management can be used with any license type except basic
           (::LogStash::LicenseChecker::LICENSE_TYPES - ["basic"]).each do |license_type|
-            context "With a valid #{license_type} license, it should return a pipeline  [#{es_version}]" do
+            context "With a valid #{license_type} license, it should return a pipeline " do
               before do
                 expect_any_instance_of(described_class).to receive(:build_client).and_return(mock_client)
               end
@@ -680,12 +553,12 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
           end
         end
 
-        context "with multiples `pipeline_id` configured [#{es_version}]" do
+        context "with multiple pipeline IDs configured" do
           before do
             expect_any_instance_of(described_class).to receive(:build_client).and_return(mock_client)
           end
 
-          context "when successfully fetching multiple remote configuration" do
+          context "when successfully fetching multiple remote configurations" do
             let(:pipelines) do
               {
                   "apache" => config_apache,
@@ -696,24 +569,6 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
 
             let(:config_apache) { "input { generator { id => '123'} } filter { mutate {} } output { }" }
             let(:config_firewall) { "input { generator { id => '321' } } filter { mutate {} } output { }" }
-            let(:elasticsearch_response) do
-              content = "{"
-              content << pipelines.collect do |pipeline_id, config|
-                "\"#{pipeline_id}\":{\"username\":\"log.stash\",\"modified_timestamp\":\"2017-02-28T23:02:17.023Z\",\"pipeline_metadata\":{\"version\":5,\"type\":\"logstash_pipeline\"},\"pipeline\":\"#{config}\",\"pipeline_settings\":{\"pipeline.batch.delay\":\"50\"}}"
-              end.join(",")
-              content << "}"
-              content
-            end
-
-            let(:elasticsearch_7_9_response) do
-              content = "{ \"docs\":["
-              content << pipelines.collect do |pipeline_id, config|
-                "{\"_index\":\".logstash\",\"_type\":\"pipelines\",\"_id\":\"#{pipeline_id}\",\"_version\":8,\"found\":true,\"_source\":{\"id\":\"apache\",\"description\":\"Process apache logs\",\"modified_timestamp\":\"2017-02-28T23:02:17.023Z\",\"pipeline_metadata\":{\"version\":5,\"type\":\"logstash_pipeline\",\"username\":\"elastic\"},\"pipeline\":\"#{config}\"}}"
-              end.join(",")
-              content << "]}"
-              content
-            end
-            let(:request_body_string) { LogStash::Json.dump({ "docs" => pipeline_id.collect { |pipeline_id| { "_id" => pipeline_id } } }) }
 
             it "returns a valid pipeline config" do
               pipeline_config = subject.pipeline_configs
@@ -724,9 +579,8 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
           end
         end
 
-        context "when the configuration is not found [#{es_version}]" do
-          let(:elasticsearch_8_response) { "{}" }
-          let(:elasticsearch_7_9_response) { "{ \"docs\": [{\"_index\":\".logstash\",\"_type\":\"pipelines\",\"_id\":\"donotexist\",\"found\":false}]}" }
+        context "when the configuration is not found" do
+          let(:elasticsearch_response) { {} }
 
           before do
             expect_any_instance_of(described_class).to receive(:build_client).and_return(mock_client)
@@ -737,9 +591,8 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
           end
         end
 
-        context "when any error returned from elasticsearch [#{es_version}]" do
-          let(:elasticsearch_8_response) {"{\"error\" : \"no handler found for uri [/_logstash/pipelines?pretty] and method [GET]\"}" }
-          let(:elasticsearch_7_9_response) { '{ "error":{"root_cause":[{"type":"illegal_argument_exception","reason":"No endpoint or operation is available at [testing_ph]"}],"type":"illegal_argument_exception","reason":"No endpoint or operation is available at [testing_ph]"},"status":400}' }
+        context "when any error returned from elasticsearch" do
+          let(:elasticsearch_response) { elasticsearch_error_response }
 
           before do
             expect_any_instance_of(described_class).to receive(:build_client).and_return(mock_client)
@@ -749,47 +602,26 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
             expect { subject.pipeline_configs }.to raise_error LogStash::ConfigManagement::ElasticsearchSource::RemoteConfigError
           end
         end
-      }
-    end
-
-    describe "create pipeline fetcher by es version" do
-      it "should give SystemIndicesFetcher in [8]" do
-        expect(subject.get_pipeline_fetcher({ major: 8, minor: 2 })).to be_an_instance_of LogStash::ConfigManagement::SystemIndicesFetcher
-      end
-
-      it "should give SystemIndicesFetcher in [7.10]" do
-        expect(subject.get_pipeline_fetcher({ major: 7, minor: 10 })).to be_an_instance_of LogStash::ConfigManagement::SystemIndicesFetcher
-      end
-
-      it "should give LegacyHiddenIndicesFetcher in [7.9]" do
-        expect(subject.get_pipeline_fetcher({ major: 7, minor: 9 })).to be_an_instance_of LogStash::ConfigManagement::LegacyHiddenIndicesFetcher
       end
     end
 
-    describe "when exception occur" do
-      let(:elasticsearch_response) { "" }
+    describe "when fetching pipelines fails" do
       let(:bad_response_404) { LogStash::Outputs::ElasticSearch::HttpClient::Pool::BadResponseCodeError.new(404, "url", "request_body", "response_body") }
 
       before do
         expect_any_instance_of(described_class).to receive(:build_client).and_return(mock_client)
       end
 
-      it "raises the exception upstream in [8]" do
-        allow(mock_client).to receive(:get).with("/").and_return(es_version_response)
-        allow(mock_client).to receive(:get).with(system_indices_url_regex).and_raise("Something bad")
-        expect { subject.pipeline_configs }.to raise_error /Something bad/
-      end
-
-      it "raises the exception upstream in [7.9]" do
-        allow(mock_client).to receive(:get).with("/").and_return(es_version_7_9_response)
-        expect(mock_client).to receive(:post).with(legacy_api, {}, request_body_string).and_raise("Something bad")
+      it "propagates unexpected errors from Elasticsearch 9" do
+        expect(mock_client).to receive(:get).with(system_indices_url_search_regex).and_raise("Something bad")
         expect { subject.pipeline_configs }.to raise_error /Something bad/
       end
 
       context "8.0" do
-        it "returns empty pipeline when ES client raise BadResponseCodeError in [8]" do
-          allow(mock_client).to receive(:get).with("/").and_return(es_version_response)
-          expect(mock_client).to receive(:get).with(system_indices_url_regex).and_raise(bad_response_404)
+        let(:es_version_response) { es_version_8_response }
+
+        it "raises when the get-all request returns 404" do
+          expect(mock_client).to receive(:get).with(system_indices_url_all_regex).and_raise(bad_response_404)
           expect { subject.pipeline_configs }.to raise_error /response code '404'/
         end
       end
@@ -809,12 +641,6 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
           expect { subject.pipeline_configs }.to raise_error /response code '404'/
         end
       end
-
-      it "returns empty pipeline when ES client raise BadResponseCodeError in [7.9]" do
-        allow(mock_client).to receive(:get).with("/").and_return(es_version_7_9_response)
-        expect(mock_client).to receive(:post).with(legacy_api, {}, request_body_string).and_raise(bad_response_404)
-        expect(subject.pipeline_configs).to be_empty
-      end
     end
   end
 
@@ -828,20 +654,20 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
       allow_any_instance_of(LogStash::LicenseChecker::LicenseReader).to receive(:client).and_return(mock_license_client)
     end
 
-    it "responses [7.10] ES version" do
-      expected_version = { major: 7, minor: 10 }
-      allow(mock_client).to receive(:get).with("/").and_return(cluster_info("7.10.0-SNAPSHOT"))
+    it "parses an Elasticsearch 9 snapshot version" do
+      expected_version = { major: 9, minor: 0 }
+      allow(mock_client).to receive(:get).with("/").and_return(cluster_info("9.0.0-SNAPSHOT"))
       expect(subject.get_es_version).to eq expected_version
     end
 
-    it "responses [8.0] ES version" do
+    it "parses an Elasticsearch 8 snapshot version" do
       expected_version = { major: 8, minor: 0 }
       allow(mock_client).to receive(:get).with("/").and_return(es_version_8_response)
       expect(subject.get_es_version).to eq expected_version
     end
 
     it "responses with an error" do
-      allow(mock_client).to receive(:get).with("/").and_return(elasticsearch_8_err_response)
+      allow(mock_client).to receive(:get).with("/").and_return(elasticsearch_error_response)
       expect { subject.get_es_version }.to raise_error(LogStash::ConfigManagement::ElasticsearchSource::RemoteConfigError)
     end
   end
@@ -865,28 +691,24 @@ describe LogStash::ConfigManagement::ElasticsearchSource do
 
     it "invalidates the CPM client when the tracker reports stale during pipeline_configs" do
       allow(tracker).to receive(:consume_stale).with(described_class::SSL_TRACK_ID_CPM).and_yield
-      fetcher = double("fetcher", fetch_config: nil, get_pipeline_ids: [])
       instance = described_class.new(system_settings, tracker)
       allow(instance).to receive(:license_check)
-      allow(instance).to receive(:get_es_version).and_return(major: 8, minor: 0)
-      allow(instance).to receive(:get_pipeline_fetcher).and_return(fetcher)
+      allow(instance).to receive(:get_es_version).and_return(major: 9, minor: 0)
 
       old_client = double("old_client")
       expect(old_client).to receive(:close)
       instance.instance_variable_get(:@es_client_holder).instance_variable_set(:@client, old_client)
-      allow(instance).to receive(:build_client).and_return(double("new_client"))
+      allow(instance).to receive(:build_client).and_return(double("new_client", get: {}))
 
       instance.pipeline_configs
     end
 
     it "does not invalidate the client when the tracker reports not stale" do
-      fetcher = double("fetcher", fetch_config: nil, get_pipeline_ids: [])
       instance = described_class.new(system_settings, tracker)
       allow(instance).to receive(:license_check)
-      allow(instance).to receive(:get_es_version).and_return(major: 8, minor: 0)
-      allow(instance).to receive(:get_pipeline_fetcher).and_return(fetcher)
+      allow(instance).to receive(:get_es_version).and_return(major: 9, minor: 0)
 
-      old_client = double("old_client")
+      old_client = double("old_client", get: {})
       expect(old_client).not_to receive(:close)
       instance.instance_variable_get(:@es_client_holder).instance_variable_set(:@client, old_client)
 

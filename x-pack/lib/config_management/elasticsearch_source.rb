@@ -5,7 +5,6 @@
 require "logstash/config/source/base"
 require "logstash/config/source_loader"
 require "logstash/outputs/elasticsearch"
-require "logstash/json"
 require 'helpers/elasticsearch_options'
 require 'helpers/loggable_try'
 require 'logstash/ssl_file_tracker'
@@ -66,17 +65,12 @@ module LogStash
         false
       end
 
-      # decide using system indices api (7.10+) or legacy api (< 7.10) base on elasticsearch server version
-      def get_pipeline_fetcher(es_version)
-        (es_version[:major] >= 8 || (es_version[:major] == 7 && es_version[:minor] >= 10)) ? SystemIndicesFetcher.new : LegacyHiddenIndicesFetcher.new
-      end
-
       def pipeline_configs
         logger.trace("Fetch remote config pipeline", :pipeline_ids => pipeline_ids)
 
         license_check(true)
         es_version = get_es_version
-        fetcher = get_pipeline_fetcher(es_version)
+        fetcher = SystemIndicesFetcher.new
 
         fetcher.fetch_config(es_version, pipeline_ids, client)
 
@@ -198,25 +192,14 @@ module LogStash
       end
     end
 
-    module Fetcher
+    class SystemIndicesFetcher
       include LogStash::Util::Loggable
+
+      SYSTEM_INDICES_API_PATH = "_logstash/pipeline"
 
       def get_pipeline_ids
         @pipelines.keys
       end
-
-      def fetch_config(es_version, pipeline_ids, client) end
-      def get_single_pipeline_setting(pipeline_id) end
-
-      def log_pipeline_not_found(pipeline_ids)
-        logger.debug("Could not find a remote configuration for specific `pipeline_id`", :pipeline_ids => pipeline_ids) if pipeline_ids.any?
-      end
-    end
-
-    class SystemIndicesFetcher
-      include LogStash::Util::Loggable, Fetcher
-
-      SYSTEM_INDICES_API_PATH = "_logstash/pipeline"
 
       def fetch_config(es_version, pipeline_ids, client)
         # if we are talking with an Elasticsearch that supports wildcard search, and get
@@ -270,6 +253,11 @@ module LogStash
       end
 
       private
+
+      def log_pipeline_not_found(pipeline_ids)
+        logger.debug("Could not find a remote configuration for specific `pipeline_id`", :pipeline_ids => pipeline_ids) if pipeline_ids.any?
+      end
+
       # get pipelines if pipeline_ids match wildcard patterns
       # split user pipeline id setting into wildcard and non wildcard pattern
       # take the non wildcard pipelines. take the wildcard pipelines by matching with glob pattern
@@ -294,64 +282,6 @@ module LogStash
         log_pipeline_not_found((fix_pids - fix_id_pipelines.keys) + (wildcard_patterns - wildcard_matched_patterns.to_a))
 
         fix_id_pipelines.merge(wildcard_pipelines)
-      end
-    end
-
-    # clean up LegacyHiddenIndicesFetcher https://github.com/elastic/logstash/issues/12291
-    class LegacyHiddenIndicesFetcher
-      include LogStash::Util::Loggable, Fetcher
-
-      PIPELINE_INDEX = ".logstash"
-
-      def fetch_config(es_version, pipeline_ids, client)
-        deprecation_logger.deprecated("Fetching pipeline configs from Elasticsearch #{es_version}; Central Management will soon require Elasticsearch 8.x+")
-        request_body_string = LogStash::Json.dump({ "docs" => pipeline_ids.collect { |pipeline_id| { "_id" => pipeline_id } } })
-        retry_handler = ::LogStash::Helpers::LoggableTry.new(logger, 'fetch pipelines from Central Management')
-        response = retry_handler.try(10.times, ::LogStash::Outputs::ElasticSearch::HttpClient::Pool::HostUnreachableError) do
-          begin
-            client.post("#{PIPELINE_INDEX}/_mget", {}, request_body_string)
-          rescue LogStash::Outputs::ElasticSearch::HttpClient::Pool::BadResponseCodeError => e
-            raise e unless e.response_code == 404
-            @pipelines = {}
-            return @pipelines
-          end
-        end
-
-        if response["error"]
-          raise ElasticsearchSource::RemoteConfigError, "Cannot find find configuration for pipeline_id: #{pipeline_ids}, server returned status: `#{response["status"]}`, message: `#{response["error"]}`"
-        end
-
-        if response["docs"].nil?
-          logger.debug("Server returned an unknown or malformed document structure", :response => response)
-          raise ElasticsearchSource::RemoteConfigError, "Elasticsearch returned an unknown or malformed document structure"
-        end
-
-        @pipelines = format_response(response)
-
-        log_wildcard_unsupported(pipeline_ids)
-        log_pipeline_not_found(pipeline_ids - @pipelines.keys)
-
-        @pipelines
-      end
-
-      def get_single_pipeline_setting(pipeline_id)
-        @pipelines.fetch(pipeline_id, {}).fetch("_source", {})
-      end
-
-      private
-      # transform legacy response to be similar to system indices response
-      def format_response(response)
-        response["docs"].map { |pipeline|
-          {pipeline["_id"] => pipeline} if pipeline.fetch("found", false)
-        }.compact
-        .reduce({}, :merge)
-      end
-
-      def log_wildcard_unsupported(pipeline_ids)
-        has_wildcard = pipeline_ids.any? { |id| id.include?("*") }
-        if has_wildcard
-          logger.warn("wildcard '*' in xpack.management.pipeline.id is not supported in Elasticsearch version < 7.10")
-        end
       end
     end
   end
