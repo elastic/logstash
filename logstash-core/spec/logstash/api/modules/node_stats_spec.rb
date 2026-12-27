@@ -178,5 +178,18 @@ describe LogStash::Api::Modules::NodeStats do
     root_structure["process"]["cpu"]["load_average"] = { "1m" => Numeric }
   end
 
+  it "reports the same persisted queue sample in both sets of fields" do
+    # Simulate a sample that differs from the live gauges at serialization time.
+    allow(LogStash::Config::PipelinesInfo).to receive(:format_queue_stats).and_wrap_original do |method, *args|
+      method.call(*args).merge(:events_count => 7, :queue_size_in_bytes => 250, :max_queue_size_in_bytes => 1000)
+    end
+
+    get "/pipelines/main"
+    queue = LogStash::Json.load(last_response.body).fetch("pipelines").fetch("main").fetch("queue")
+    expect(queue).to include("events_count" => 7, "events" => 7,
+                             "queue_size_in_bytes" => 250, "max_queue_size_in_bytes" => 1000)
+    expect(queue.fetch("capacity")).to include("queue_size_in_bytes" => 250, "max_queue_size_in_bytes" => 1000)
+  end
+
   test_api_and_resources(root_structure)
 end

@@ -278,6 +278,21 @@ module LogStash
           end
           private :reshape_histogram_percentiles_for_window
 
+          def queue_stats(queue, summary)
+            return queue unless summary
+
+            result = (queue || {}).merge(summary)
+            return result unless summary[:type] == "persisted"
+
+            # Live gauges can change before JSON serialization. Use the sampled
+            # values for both representations without modifying the metric store.
+            result[:events] = summary[:events_count]
+            result[:capacity] = (result[:capacity] || {}).merge(
+              summary.slice(:queue_size_in_bytes, :max_queue_size_in_bytes)
+            )
+            result
+          end
+
           def report(stats, extended_stats = nil, opts = {})
             ret = {
               :events => stats[:events],
@@ -289,7 +304,7 @@ module LogStash
                 :outputs => plugin_stats(stats, :outputs)
               },
               :reloads => stats[:reloads],
-              :queue => stats[:queue],
+              :queue => queue_stats(stats[:queue], extended_stats&.dig("queue")),
               :pipeline => {
                 :workers => stats.dig(:config, :workers),
                 :batch_size => stats.dig(:config, :batch_size),
@@ -301,7 +316,6 @@ module LogStash
 
             # if extended_stats were provided, enrich the return value
             if extended_stats
-              ret[:queue].merge!(extended_stats["queue"]) if extended_stats.include?("queue")
               ret[:hash] = extended_stats["hash"]
               ret[:ephemeral_id] = extended_stats["ephemeral_id"]
               if opts[:vertices] && extended_stats.include?("vertices")

@@ -2526,12 +2526,15 @@ components:
                   type: integer
                   format: int64
                 events_count:
+                  description: Same sampled event count as `events`.
                   type: integer
                   format: int64
                 queue_size_in_bytes:
+                  description: Same sampled byte count as `capacity.queue_size_in_bytes`.
                   type: integer
                   format: int64
                 max_queue_size_in_bytes:
+                  description: Same size limit as `capacity.max_queue_size_in_bytes`.
                   type: integer
                   format: int64
                 compression:
@@ -2603,12 +2606,15 @@ components:
                   enum:
                     - memory
                 events_count:
+                  description: Always zero for a memory queue. This field does not measure the number of queued events.
                   type: integer
                   format: int64
                 queue_size_in_bytes:
+                  description: Always zero for a memory queue. This field does not measure memory usage.
                   type: integer
                   format: int64
                 max_queue_size_in_bytes:
+                  description: Always zero for a memory queue. This field does not represent a byte limit.
                   type: integer
                   format: int64
           discriminator:
