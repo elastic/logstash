@@ -104,7 +104,7 @@ describe "artifact:prepare" do
   end
 
   it "allows packaging immediately after installing development gems" do
-    release.write(installed)
+    release.write("DEPENDENCIES\n  example\n  logstash-codec-avro\n  logstash-codec-plain\n  logstash-filter-date\n")
     core = %w[logstash-codec-plain logstash-filter-date]
     stub_const("LogStash::RakeLib::CORE_SPECS_PLUGINS", core)
     require_relative "../../lib/bootstrap/artifact_inputs"
@@ -112,8 +112,27 @@ describe "artifact:prepare" do
       install_plugins_preserving_requirements([["example", "~> 3.0"], ["dev-only", ">= 1"]])
       install_plugins_preserving_requirements(core)
     end
+    LogStash::ArtifactInputs.track_install { install_plugins_preserving_requirements(defaults) }
+    development = gemfile.read
+    Rake::Task["plugin:install-default"].clear
+    Rake::Task["plugin:install-default"].enhance do
+      install_plugins_preserving_requirements(defaults)
+      expect(gemfile.read).not_to include("dev-only")
+      expect(gemfile.read).not_to include("~> 3.0")
+      generated.write("DEPENDENCIES\n" + gemfile.read.scan(/^gem ["']([^"']+)/).flatten.sort.map { |name| "  #{name}\n" }.join)
+    end
     Rake::Task["artifact:prepare"].invoke
-    expect(generated.read).to eq(release.read)
+    expect(gemfile.read).to eq(development)
+    expect(@root.join("build/Gemfile.lock").read).to eq(release.read)
+    expect(@root.join("build/Gemfile").read).not_to include("dev-only")
+  end
+
+  it "invalidates a tracked install after a default plugin is removed" do
+    release.write(installed)
+    require_relative "../../lib/bootstrap/artifact_inputs"
+    LogStash::ArtifactInputs.track_install { install_plugins_preserving_requirements(defaults) }
+    defaults.shift
+    expect { LogStash::ArtifactInputs.check! }.to raise_error(RuntimeError, /Gemfile differs/)
   end
 
   it "rejects a changed template after a development install" do

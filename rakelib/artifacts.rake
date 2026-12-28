@@ -36,7 +36,8 @@ namespace "artifact" do
     "jdk-#{os_name}-#{normalized_arch}"
   end
 
-  def transform_jdk_path(path)
+  def transform_package_path(path)
+    return File.basename(path) if @prepared_bundle && %w[build/Gemfile build/Gemfile.lock].include?(path)
     return path unless @target_os && @target_arch
     jdk_folder = jdk_folder_for_platform(@target_os, @target_arch)
     return path unless path.start_with?("#{jdk_folder}/")
@@ -83,8 +84,7 @@ namespace "artifact" do
       # so including these files JRuby run with modules opened to private introspection.
       "vendor/jruby/bin/.jruby.java_opts",
       "vendor/jruby/bin/.jruby.module_opts",
-      "Gemfile",
-      "Gemfile.lock",
+      *(@prepared_bundle ? %w[build/Gemfile build/Gemfile.lock] : %w[Gemfile Gemfile.lock]),
       "x-pack/lib/**/*",
     ]
     if @bundles_jdk && @target_os && @target_arch
@@ -521,8 +521,16 @@ namespace "artifact" do
       require_relative "../lib/bootstrap/artifact_inputs"
       release = LogStash::ArtifactInputs.check!
       Rake::Task["bootstrap"].invoke
-      LogStash::ArtifactInputs.track_install { Rake::Task["plugin:install-default"].invoke }
-      verify_release_lockfile!(release) if release.exist?
+      install = proc do
+        Rake::Task["plugin:install-default"].invoke
+        verify_release_lockfile!(release) if release.exist?
+      end
+      @prepared_bundle = false
+      if release.exist?
+        @prepared_bundle = LogStash::ArtifactInputs.prepare_bundle(&install)
+      else
+        install.call
+      end
       Rake::Task["artifact:clean-bundle-config"].invoke
     end
   end
@@ -555,12 +563,14 @@ namespace "artifact" do
   end
 
   task "prepare-oss" do
+    @prepared_bundle = false
     if ENV['SKIP_PREPARE'] != "1"
       %w[bootstrap plugin:install-default plugin:remove-non-oss-plugins artifact:clean-bundle-config].each {|task| Rake::Task[task].invoke }
     end
   end
 
   task "prepare-observabilitySRE" do
+    @prepared_bundle = false
     if ENV['SKIP_PREPARE'] != "1"
       Rake::Task['bootstrap'].invoke
       Rake::Task['plugin:install-default'].invoke
@@ -595,7 +605,7 @@ namespace "artifact" do
     Minitar::Writer.open(gz) do |tar|
       dedicated_directory_tarball = DedicatedDirectoryTarball.new(tar, "logstash-#{LOGSTASH_VERSION}#{PACKAGE_SUFFIX}")
       files(exclude_paths).each do |path|
-        dest_path = transform_jdk_path(path)
+        dest_path = transform_package_path(path)
         dedicated_directory_tarball.write(path, dest_path)
       end
 
@@ -699,7 +709,7 @@ namespace "artifact" do
     File.unlink(zippath) if File.exist?(zippath)
     Zip::File.open(zippath, create: true) do |zipfile|
       files(exclude_paths).each do |path|
-        dest_path = transform_jdk_path(path)
+        dest_path = transform_package_path(path)
         path_in_zip = "logstash-#{LOGSTASH_VERSION}#{PACKAGE_SUFFIX}/#{dest_path}"
         zipfile.add(path_in_zip, path)
       end
@@ -755,7 +765,7 @@ namespace "artifact" do
       # Omit any config dir from /usr/share/logstash for packages, since we're
       # using /etc/logstash below
       next if path.start_with?("config/")
-      dest_path = transform_jdk_path(path)
+      dest_path = transform_package_path(path)
       dir.input("#{path}=/usr/share/logstash/#{dest_path}")
     end
 

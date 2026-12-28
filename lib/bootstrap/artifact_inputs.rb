@@ -19,8 +19,32 @@ module LogStash::ArtifactInputs
   # the local Gemfile to determine whether it is safe to package.
   def fingerprint
     file = LogStash::Environment::GEMFILE
-    [file.dirname.join("Gemfile.template"), file, LogStash::Environment::RELEASE_LOCKFILE].
-      map { |input| Digest::SHA256.file(input.to_s).hexdigest }.join(":")
+    require_relative "../../rakelib/default_plugins"
+    plugins = [LogStash::RakeLib::DEFAULT_PLUGINS, LogStash::RakeLib::CORE_SPECS_PLUGINS]
+    Digest::SHA256.hexdigest(Marshal.dump(plugins)) + ":" +
+      [file.dirname.join("Gemfile.template"), file, LogStash::Environment::RELEASE_LOCKFILE].
+        map { |input| Digest::SHA256.file(input.to_s).hexdigest }.join(":")
+  end
+
+  # Install from the template while retaining the developer's inputs. Only
+  # publish the two archive inputs after lockfile verification succeeds.
+  def prepare_bundle
+    gemfile = LogStash::Environment::GEMFILE
+    lock = LogStash::Environment::LOCKFILE
+    unless gemfile.file? && stamp.file? && stamp.read == fingerprint
+      yield
+      return false
+    end
+
+    saved = [gemfile, lock, stamp].map { |file| [file, file.file? ? file.binread : nil] }
+    begin
+      FileUtils.cp(gemfile.dirname.join("Gemfile.template"), gemfile)
+      yield
+      [gemfile, lock].each { |file| FileUtils.cp(file, stamp.dirname.join(file.basename)) }
+      true
+    ensure
+      saved.each { |file, bytes| bytes ? file.binwrite(bytes) : FileUtils.rm_f(file) }
+    end
   end
 
   def stamp
