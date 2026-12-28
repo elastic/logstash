@@ -21,6 +21,17 @@ describe LogStash::Api::Commands::Stats do
   # enable PQ to ensure PQ-related metrics are present
   include_context "api setup", {"queue.type" => "persisted"}
 
+  it "samples persisted queue statistics without modifying the stored gauges" do
+    capacity = { :queue_size_in_bytes => 10, :max_queue_size_in_bytes => 100 }.freeze
+    queue = { :events => 1, :capacity => capacity }.freeze
+    summary = { :type => "persisted", :events_count => 7, :queue_size_in_bytes => 250, :max_queue_size_in_bytes => 1000 }
+
+    result = described_class::PluginsStats.queue_stats(queue, summary)
+
+    expect(result[:events]).to eq(7)
+    expect(result[:capacity]).to include(:queue_size_in_bytes => 250, :max_queue_size_in_bytes => 1000)
+  end
+
   let(:report_method) { :run }
   let(:extended_pipeline) { nil }
   let(:opts) { {} }
