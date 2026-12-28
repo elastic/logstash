@@ -749,7 +749,7 @@ Notice for: aws-eventstream-1.4.1
    limitations under the License.
 
 ==========
-Notice for: aws-partitions-1.1326.0
+Notice for: aws-partitions-1.1327.0
 ----------
 
 
@@ -956,7 +956,7 @@ Notice for: aws-partitions-1.1326.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-cloudfront-1.175.0
+Notice for: aws-sdk-cloudfront-1.176.0
 ----------
 
 
@@ -1163,7 +1163,7 @@ Notice for: aws-sdk-cloudfront-1.175.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-cloudwatch-1.166.0
+Notice for: aws-sdk-cloudwatch-1.167.0
 ----------
 
 
@@ -1370,7 +1370,7 @@ Notice for: aws-sdk-cloudwatch-1.166.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-core-3.278.0
+Notice for: aws-sdk-core-3.278.1
 ----------
 
 
@@ -1784,7 +1784,7 @@ Notice for: aws-sdk-kms-1.149.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-resourcegroups-1.117.0
+Notice for: aws-sdk-resourcegroups-1.118.0
 ----------
 
 
@@ -1991,7 +1991,7 @@ Notice for: aws-sdk-resourcegroups-1.117.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-s3-1.249.0
+Notice for: aws-sdk-s3-1.250.0
 ----------
 
 
@@ -2198,7 +2198,7 @@ Notice for: aws-sdk-s3-1.249.0
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-sns-1.136.1
+Notice for: aws-sdk-sns-1.137.0
 ----------
 
 
@@ -2405,7 +2405,7 @@ Notice for: aws-sdk-sns-1.136.1
    limitations under the License.
 
 ==========
-Notice for: aws-sdk-sqs-1.134.0
+Notice for: aws-sdk-sqs-1.135.0
 ----------
 
 
@@ -12295,7 +12295,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==========
-Notice for: puma-8.0.5
+Notice for: puma-8.0.6
 ----------
 
 Some code copyright (c) 2005, Zed Shaw
