@@ -88,8 +88,11 @@ namespace "plugin" do
 
   task "install-development-dependencies" => "bootstrap" do
     puts("[plugin:install-development-dependencies] Installing development dependencies")
-    install_plugins("--development",  "--preserve")
-    install_plugins("--preserve", *LogStash::RakeLib::CORE_SPECS_PLUGINS)
+    require_relative "../lib/bootstrap/artifact_inputs"
+    LogStash::ArtifactInputs.track_install do
+      install_plugins("--development",  "--preserve")
+      install_plugins("--preserve", *LogStash::RakeLib::CORE_SPECS_PLUGINS)
+    end
 
     task.reenable # Allow this task to be run again
   end
@@ -156,8 +159,11 @@ namespace "plugin" do
   task "install-default" => "bootstrap" do
     puts("[plugin:install-default] Installing default plugins")
 
-    remove_lockfile # because we want to use the release lockfile
-    install_plugins("--no-verify", "--preserve", *LogStash::RakeLib::DEFAULT_PLUGINS)
+    require_relative "../lib/bootstrap/artifact_inputs"
+    LogStash::ArtifactInputs.track_install do
+      remove_lockfile # because we want to use the release lockfile
+      install_plugins("--no-verify", "--preserve", *LogStash::RakeLib::DEFAULT_PLUGINS)
+    end
 
     # Clean duplicates after full gem resolution
     Rake::Task["plugin:clean-duplicate-gems"].invoke

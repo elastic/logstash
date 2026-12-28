@@ -46,6 +46,8 @@ module LogStash
       RUBY_VERSION[/(\d+\.\d+)(\.\d+)*/, 1]
     end
 
+    RELEASE_LOCKFILE = Pathname.new(LOGSTASH_HOME).join("Gemfile.jruby-#{ruby_abi_version}.lock.release")
+
     # @return [String] jruby, ruby, rbx, ...
     def ruby_engine
       RUBY_ENGINE
