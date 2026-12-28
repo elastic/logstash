@@ -56,6 +56,59 @@ describe "LogStash::Json" do
     it "should respond to load and deserialize object" do
       expect(LogStash::Json.load(json_hash)).to eql(hash)
     end
+
+    it "rejects NDJSON instead of silently returning the last object" do
+      input = %({"apple":1}\n{"banana":2})
+      expect { LogStash::Json.load(input) }.to raise_error(LogStash::Json::ParserError)
+    end
+
+    it "rejects multiple roots with parsing options" do
+      input = %({"apple":1}\n{"banana":2})
+      [{:symbolize_keys => true}, {:use_bigdecimal => false}, {:use_smallint => true}, nil].each do |options|
+        expect { LogStash::Json.load(input, options) }.to raise_error(LogStash::Json::ParserError)
+      end
+    end
+
+    it "preserves decimal precision, large integers and UTF-8 strings" do
+      input = '{"桜":["🍎",1234567890123456789012345,0.1234567890123456789]}'
+      values = LogStash::Json.load(input).fetch("桜")
+      expect(values).to eql(["🍎", 1234567890123456789012345, BigDecimal("0.1234567890123456789")])
+      expect(values.last).to be_a(BigDecimal)
+    end
+
+    it "symbolizes nested keys and honors numeric options" do
+      input = '{"items":[{"café":1.25},4294967296]}'
+      options = {:symbolize_keys => true, :use_bigdecimal => false, :use_smallint => true}
+      result = LogStash::Json.load(input, options)
+      expect(result).to eql({:items => [{:"café" => 1.25}, 4294967296]})
+      expect(result[:items].first.fetch(:"café")).to be_a(Float)
+    end
+
+    it "returns nil for blank input and a single null" do
+      ["\t\r\n", "null"].each do |input|
+        expect(LogStash::Json.load(input)).to be_nil
+      end
+    end
+
+    it "reports truncated documents and malformed trailing input as parser errors" do
+      ['{"key":[1', '"unfinished', '{} garbage'].each do |input|
+        expect { LogStash::Json.load(input) }.to raise_error(LogStash::Json::ParserError)
+      end
+    end
+
+    it "rejects another value after a top-level null" do
+      expect { LogStash::Json.load("null\r\n[1]\r\n") }.to raise_error(LogStash::Json::ParserError)
+    end
+
+    it "rejects a second root on the same line" do
+      expect { LogStash::Json.load('false null') }.to raise_error(LogStash::Json::ParserError)
+    end
+
+    it "accepts trailing whitespace after a multiline document but rejects another root" do
+      input = %([\n  {"apple":1},\n  {"banana":2}\n]\r\n)
+      expect(LogStash::Json.load(input)).to eq([{"apple" => 1}, {"banana" => 2}])
+      expect { LogStash::Json.load(input + "true") }.to raise_error(LogStash::Json::ParserError)
+    end
   end
 
   context "jruby serialize" do

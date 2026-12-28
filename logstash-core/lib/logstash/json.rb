@@ -22,12 +22,18 @@ module LogStash
   module Json
     extend self
 
-    def jruby_load(data, options = {})
-      # TODO [guyboertje] remove these comments in 5.0
-      # options[:symbolize_keys] ? JrJackson::Raw.parse_sym(data) : JrJackson::Raw.parse_raw(data)
+    def jruby_load(data, options = nil)
+      return JrJackson::Ruby.parse(data, options) unless data.is_a?(String)
 
-      JrJackson::Ruby.parse(data, options)
-    rescue JrJackson::ParseError => e
+      # JrJackson accepts multiple roots and returns only the last one.
+      options = options.to_hash unless options.nil?
+      Java::OrgLogstash::ObjectMappers.readRubyJson(
+        data,
+        options&.fetch(:symbolize_keys, false) == true,
+        options&.fetch(:use_bigdecimal, true) != false,
+        options&.fetch(:use_smallint, false) == true
+      )
+    rescue JrJackson::ParseError, Java::JavaIo::IOException => e
       raise LogStash::Json::ParserError.new(e.message)
     end
 
