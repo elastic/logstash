@@ -88,8 +88,11 @@ namespace "plugin" do
 
   task "install-development-dependencies" => "bootstrap" do
     puts("[plugin:install-development-dependencies] Installing development dependencies")
-    install_plugins("--development",  "--preserve")
-    install_plugins("--preserve", *LogStash::RakeLib::CORE_SPECS_PLUGINS)
+    require_relative "../lib/bootstrap/artifact_inputs"
+    LogStash::ArtifactInputs.track_install do
+      install_plugins("--development",  "--preserve")
+      install_plugins("--preserve", *LogStash::RakeLib::CORE_SPECS_PLUGINS)
+    end
 
     task.reenable # Allow this task to be run again
   end

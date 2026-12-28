@@ -314,7 +314,7 @@ def assemblyDeps = [downloadAndInstallJRuby, assemble] + subprojects.collect {
 tasks.register("bootstrap") {
     dependsOn assemblyDeps
     doLast {
-      setupJruby(projectDir, buildDir)
+      setupJruby(projectDir, buildDir, gradle.taskGraph.hasTask(":assembleTarDistribution"))
   }
 }
 

@@ -82,7 +82,7 @@ describe "artifact:prepare" do
     allow(LogStash::Bundler).to receive(:genericize_platform)
     gemfile.open("r+") do |io|
       allow(installer).to receive(:gemfile).and_return(LogStash::Gemfile.new(io).load)
-      installer.send(:install_gems_list!, plugins.map { |name| [name, nil] })
+      installer.send(:install_gems_list!, plugins.map { |name| name.is_a?(Array) ? name : [name, nil] })
     end
   end
 
@@ -107,9 +107,24 @@ describe "artifact:prepare" do
     release.write(installed)
     core = %w[logstash-codec-plain logstash-filter-date]
     stub_const("LogStash::RakeLib::CORE_SPECS_PLUGINS", core)
-    install_plugins_preserving_requirements(core)
+    require_relative "../../lib/bootstrap/artifact_inputs"
+    LogStash::ArtifactInputs.track_install do
+      install_plugins_preserving_requirements([["example", "~> 3.0"], ["dev-only", ">= 1"]])
+      install_plugins_preserving_requirements(core)
+    end
     Rake::Task["artifact:prepare"].invoke
     expect(generated.read).to eq(release.read)
+  end
+
+  it "rejects a changed template after a development install" do
+    require_relative "../../lib/bootstrap/artifact_inputs"
+    release.write(installed)
+    LogStash::ArtifactInputs.track_install do
+      install_plugins_preserving_requirements([["example", "~> 3.0"]])
+      install_plugins_preserving_requirements(%w[logstash-codec-plain])
+    end
+    template.write(%(gem "example", "~> 4.0"\n))
+    expect { Rake::Task["artifact:prepare"].invoke }.to raise_error(RuntimeError, /Gemfile differs/)
   end
 
   it "accepts core spec plugins installed before the remaining defaults" do
