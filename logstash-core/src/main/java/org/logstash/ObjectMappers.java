@@ -20,6 +20,7 @@
 
 package org.logstash;
 
+import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
@@ -41,6 +42,7 @@ import com.fasterxml.jackson.dataformat.cbor.CBORGenerator;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.CharBuffer;
 import java.util.HashMap;
 
 import org.apache.logging.log4j.core.jackson.Log4jJsonObjectMapper;
@@ -101,12 +103,16 @@ public final class ObjectMappers {
     public static final ObjectMapper JSON_MAPPER =
             new ObjectMapper().registerModule(RUBY_SERIALIZERS);
 
+    // Match JrJackson for string input without changing the shared mapper.
+    private static final JsonFactory RUBY_STRING_FACTORY = JSON_MAPPER.getFactory().copy()
+            .disable(JsonFactory.Feature.FAIL_ON_SYMBOL_HASH_OVERFLOW);
+
     /** Decode one document directly into Ruby containers, without an intermediate Java tree. */
     public static IRubyObject readRubyJson(final RubyString input, final boolean symbolizeKeys,
                                            final boolean useBigDecimal, final boolean useSmallInt) throws IOException {
         final Ruby runtime = input.getRuntime();
         final ByteList bytes = input.getByteList();
-        try (JsonParser parser = JSON_MAPPER.getFactory().createParser(
+        try (JsonParser parser = RUBY_STRING_FACTORY.createParser(
                 bytes.getUnsafeBytes(), bytes.getBegin(), bytes.getRealSize())) {
             // Keep each open container on Jackson's own stack to avoid recursion on deeply nested input.
             final var context = runtime.getCurrentContext();
@@ -146,7 +152,8 @@ public final class ObjectMappers {
         return switch (token) {
             case START_OBJECT -> RubyHash.newHash(runtime);
             case START_ARRAY -> Create.newArray(context);
-            case VALUE_STRING -> RubyString.newUnicodeString(runtime, parser.getText());
+            case VALUE_STRING -> RubyString.newUnicodeString(runtime,
+                    CharBuffer.wrap(parser.getTextCharacters(), parser.getTextOffset(), parser.getTextLength()));
             case VALUE_NUMBER_INT -> !useSmallInt && parser.getNumberType() == JsonParser.NumberType.BIG_INTEGER
                     ? RubyBignum.newBignum(runtime, parser.getBigIntegerValue())
                     : runtime.newFixnum(parser.getLongValue());
