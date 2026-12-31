@@ -18,6 +18,8 @@ While Logstash originally drove innovation in log collection, its capabilities e
 Any type of event can be enriched and transformed with a broad array of input, filter, and output plugins, with many native codecs further simplifying the ingestion process.
 Logstash accelerates your insights by harnessing a greater volume and variety of data.
 
+To get started with {{ls}}, find out what's new, or browse popular topics, go to the [{{ls}} documentation hub](docs-content://products/logstash.md).
+
 ::::{admonition} {{ls}} to {{serverless-full}}
 You’ll use the {{ls}} [{{es}} output plugin](logstash-docs-md://lsr/plugins-outputs-elasticsearch.md) to send data to {{serverless-full}}.
 Note these differences between {{es-serverless}} and both {{ech}} and self-managed {{es}}:
