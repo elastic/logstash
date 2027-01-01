@@ -22,7 +22,9 @@ You can configure logging using the `log4j2.properties` file or the Logstash API
 ## Log format [log-format]
 
 To write Logstash’s own logs as Elastic Common Schema (ECS) JSON, set `log.format: ecs` in `logstash.yml` or start Logstash with `--log.format ecs`.
-Each line contains one JSON object with `service.name` set to `logstash`, the pipeline ID when available, and error details for exceptions.
+Each line contains one JSON object with `service.name` set to `logstash` and the pipeline ID when available.
+When Log4j receives a throwable, the ECS layout writes `error.type`, `error.message`, and `error.stack_trace`.
+When a Ruby pipeline logs a hash of exception details, those details appear in `message`.
 This setting leaves pipeline event data unchanged.
 
 The bundled configuration writes ECS logs to the console and to `logstash-ecs.log` and `logstash-slowlog-ecs.log` in the logs directory.

@@ -94,6 +94,34 @@ describe "Logstash log format" do
     end
   end
 
+  it "preserves pipeline exception details logged by the Ruby logger in the ECS message" do
+    with_configuration("config/log4j2.properties") do |config|
+      appender = config.getRootLogger.getAppenders.get("ecs_rolling")
+      # Route only this logger to the temporary file, leaving the suite's root logger alone.
+      name = "logstash.ecs.spec.#{object_id}"
+      context = org.apache.logging.log4j.LogManager.getContext(false)
+      active_config = context.getConfiguration
+      route = org.apache.logging.log4j.core.config.LoggerConfig.new(name, org.apache.logging.log4j.Level::ERROR, false)
+      route.addAppender(appender, nil, nil)
+      active_config.addLogger(name, route)
+      begin
+        logger = LogStash::Logging::Logger.new(name)
+        logger.error("Pipeline error", :exception => "ArgumentError", :error => "bad input",
+                     :stacktrace => "pipeline.rb:10\npipeline.rb:20")
+        lines = File.readlines(appender.getFileName)
+        expect(lines.size).to eq(1)
+        record = JSON.parse(lines.first)
+        expect(record).to include("log.logger" => name, "log.level" => "ERROR", "service.name" => "logstash")
+        expect(record.fetch("message")).to include(
+          "Pipeline error", "ArgumentError", "bad input", "pipeline.rb:10", "pipeline.rb:20"
+        )
+      ensure
+        active_config.removeLogger(name)
+        context.updateLoggers
+      end
+    end
+  end
+
   it "keeps Docker console-only by default" do
     with_configuration("docker/data/logstash/config/log4j2.properties") do |config|
       expect(config.getRootLogger.getAppenders.keySet.to_a).to eq(["ecs_console"])
