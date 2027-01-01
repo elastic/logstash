@@ -70,7 +70,7 @@ module LogStash
            Setting::BooleanSetting.new("version", false),
            Setting::BooleanSetting.new("help", false),
            Setting::BooleanSetting.new("enable-local-plugin-development", false),
-            Setting::StringSetting.new("log.format", "plain", true, ["json", "plain"]),
+            Setting::StringSetting.new("log.format", "plain", true, ["json", "plain", "ecs"]),
            Setting::BooleanSetting.new("log.format.json.fix_duplicate_message_fields", true),
            Setting::BooleanSetting.new("api.enabled", true),
             Setting::StringSetting.new("api.http.host", "127.0.0.1"),

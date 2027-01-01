@@ -27,6 +27,8 @@ dependency,dependencyUrl,licenseOverride,copyright,sourceURL
 "cabin:",https://github.com/jordansissel/ruby-cabin,Apache-2.0
 "cgi:",https://github.com/ruby/cgi,BSD-2-Clause
 "clamp:",http://github.com/mdub/clamp,MIT
+"co.elastic.logging:ecs-logging-core:",https://github.com/elastic/ecs-logging-java,Apache-2.0
+"co.elastic.logging:log4j2-ecs-layout:",https://github.com/elastic/ecs-logging-java,Apache-2.0
 "coderay:",http://coderay.rubychan.de,MIT
 "com.fasterxml.jackson.core:jackson-annotations:",https://github.com/FasterXML/jackson-annotations,Apache-2.0
 "com.fasterxml.jackson.core:jackson-core:",https://github.com/FasterXML/jackson-core,Apache-2.0

@@ -159,7 +159,7 @@ Logstash has the following flags. You can use the `--help` flag to display this 
 :   Web API http port. This option specifies the bind port for the metrics REST endpoint. The default is 9600-9700. This setting accepts a range of the format 9600-9700. Logstash will pick up the first available port.
 
 **`--log.format FORMAT`**
-:   Specify if Logstash should write its own logs in JSON form (one event per line) or in plain text (using Ruby’s Object#inspect). The default is "plain".
+:   Set the format of Logstash’s own logs to `plain` (default), `json`, or `ecs`. Use `--log.format ecs` for Elastic Common Schema (ECS) JSON. Both JSON formats write one event per line.
 
 **`--log.format.json.fix_duplicate_message_fields ENABLED`**
 :   Avoid `message` field collision using JSON log format. Possible values are `true` (default) and `false`.
