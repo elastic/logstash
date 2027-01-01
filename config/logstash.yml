@@ -380,6 +380,7 @@
 # Options for log.format:
 #   * plain (default)
 #   * json
+#   * ecs (Elastic Common Schema JSON)
 #
 # log.format: plain
 # log.format.json.fix_duplicate_message_fields: true

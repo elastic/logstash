@@ -227,6 +227,7 @@ dependencies {
     implementation "org.apache.logging.log4j:log4j-api:${log4jVersion}"
     annotationProcessor "org.apache.logging.log4j:log4j-core:${log4jVersion}"
     api "org.apache.logging.log4j:log4j-core:${log4jVersion}"
+    runtimeOnly "co.elastic.logging:log4j2-ecs-layout:1.8.0"
     runtimeOnly "org.apache.logging.log4j:log4j-slf4j-impl:${log4jVersion}"
     runtimeOnly "org.slf4j:slf4j-api:1.7.30"
     // concerns libraries such as manticore's http-client 4.5 (using commons-logging)

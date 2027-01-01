@@ -333,8 +333,8 @@ en:
           WARNING: This will include any 'password' options passed to plugin configs as plaintext, and may result
           in plaintext passwords appearing in your logs!
         log_format: |+
-          Specify if Logstash should write its own logs in JSON form (one
-          event per line) or in plain text (using Ruby's Object#inspect)
+          Set the format of Logstash's own logs to plain (default), json,
+          or ecs (Elastic Common Schema JSON).
         log_format_json_fix_duplicate_message_fields: |+
           Enable to avoid duplication of message fields in JSON form.
         debug: |+

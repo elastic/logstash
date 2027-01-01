@@ -19,6 +19,18 @@ You can configure logging using the `log4j2.properties` file or the Logstash API
 * **`log4j2.properties` file.**  Changes made through the `log4j2.properties` file require you to restart Logstash for the changes to take effect.  Changes **persist** through subsequent restarts.
 * **Logging API.** Changes made through the Logging API are effective immediately without a restart. The changes **do not persist** after Logstash is restarted.
 
+## Log format [log-format]
+
+To write Logstash’s own logs as Elastic Common Schema (ECS) JSON, set `log.format: ecs` in `logstash.yml` or start Logstash with `--log.format ecs`.
+Each line contains one JSON object with `service.name` set to `logstash` and the pipeline ID when available.
+When Log4j receives a throwable, the ECS layout writes `error.type`, `error.message`, and `error.stack_trace`.
+When a Ruby pipeline logs a hash of exception details, those details appear in `message`.
+This setting leaves pipeline event data unchanged.
+
+The bundled configuration writes ECS logs to the console and to `logstash-ecs.log` and `logstash-slowlog-ecs.log` in the logs directory.
+Docker logs to the console by default.
+If you maintain a custom `log4j2.properties`, include the corresponding ECS appenders from the bundled configuration.
+
 ## Log4j2 configuration [log4j2]
 
 Logstash ships with a `log4j2.properties` file with out-of-the-box settings, including logging to console. You can modify this file to change the rotation policy, type, and other [log4j2 configuration](https://logging.apache.org/log4j/2.x/manual/configuration.html#Loggers).
@@ -41,7 +53,8 @@ Consider using the default log4j configuration that is shipped with {{ls}}, as i
 
 ### Rollover settings [rollover]
 
-The `log4j2.properties` file has three appenders for writing to log files: one for plain text, one with json format, and one to split log lines on per pipeline basis when you set the `pipeline.separate_logs` value.
+The `log4j2.properties` file defines rolling file appenders for plain text, JSON, and ECS JSON.
+When you enable `pipeline.separate_logs`, a separate routing appender writes per-pipeline files in plain text.
 
 These appenders define:
 
